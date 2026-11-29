@@ -228,7 +228,7 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 
 /* Status sinkronisasi database bersama */
 .cloud-status{
-  display:none!important;
+  display:block;
   width:100%;box-sizing:border-box;padding:7px clamp(14px,2vw,28px);
   font-size:12px;color:#b9e7ff;background:rgba(14,165,233,.09);
   border-bottom:1px solid rgba(56,189,248,.22)
@@ -1739,64 +1739,63 @@ render();
    setCloudStatus('Menghubungkan ke Firestore...', 'info');
    const metaRef=window.ttcFirestore.doc(db,'sharedInventory','main');
    try{
-     // Periksa seluruh koleksi terlebih dahulu. Dokumen meta saja tidak membuktikan
-     // bahwa data inventori benar-benar sudah tersimpan di cloud.
      const meta=await window.ttcFirestore.getDoc(metaRef);
-     const cloudChecks=await Promise.all(COLLECTIONS.map(key=>
-       window.ttcFirestore.getDocs(window.ttcFirestore.collection(db,'sharedInventory','main',key))
-     ));
-     const cloudHasData=cloudChecks.some(snapshot=>!snapshot.empty);
      const localData=window.ttcGetInventoryData()||{};
-     const migrationData={};
+     const localHasData=COLLECTIONS.some(k=>Array.isArray(localData[k])&&localData[k].length>0);
+     const cloudRows={};
+     let cloudHasData=false;
+     // Periksa isi seluruh koleksi terlebih dahulu. Dokumen meta saja tidak
+     // membuktikan bahwa data inventori benar-benar sudah ada di cloud.
      for(const key of COLLECTIONS){
-       const byId=new Map();
-       (HP_MIGRATION_DATA[key]||[]).forEach(row=>{if(row&&row.id)byId.set(String(row.id),row);});
-       // Data lokal perangkat ini diprioritaskan atas salinan backup tertanam.
-       (localData[key]||[]).forEach(row=>{if(row&&row.id)byId.set(String(row.id),row);});
-       migrationData[key]=Array.from(byId.values());
+       const snap=await window.ttcFirestore.getDocs(
+         window.ttcFirestore.collection(db,'sharedInventory','main',key)
+       );
+       cloudRows[key]=snap.docs.map(d=>({...d.data(),id:d.id}));
+       if(cloudRows[key].length)cloudHasData=true;
      }
-     const backupRows=COLLECTIONS.flatMap(key=>(migrationData[key]||[])
-       .filter(row=>row&&row.id).map(row=>({key,row})));
 
-     // Pulihkan backup bawaan HANYA bila semua koleksi Firestore kosong.
-     // Jika ada satu saja koleksi berisi data, jangan sentuh data cloud yang ada.
-     if(!cloudHasData&&backupRows.length){
-       setCloudStatus('Database cloud kosong · memulihkan backup inventori yang tersedia...', 'info');
-       for(let i=0;i<backupRows.length;i+=450){
+     // Pulihkan hanya bila SELURUH koleksi cloud kosong dan perangkat ini
+     // memang memiliki data lokal. Data cloud yang sudah ada tidak ditimpa.
+     let migrationSource=null;
+     if(!cloudHasData){
+       if(localHasData){
+         migrationSource=localData;
+       }else if(!meta.exists()){
+         migrationSource=HP_MIGRATION_DATA;
+       }
+     }
+     if(migrationSource){
+       setCloudStatus('Memeriksa dan memulihkan data ke database bersama...', 'info');
+       const ops=[];
+       for(const key of COLLECTIONS){
+         for(const row of (migrationSource[key]||[])){
+           if(row&&row.id)ops.push({key,id:String(row.id),row});
+         }
+       }
+       // Firestore membatasi maksimal 500 operasi per batch.
+       for(let i=0;i<ops.length;i+=450){
          const batch=window.ttcFirestore.writeBatch(db);
-         backupRows.slice(i,i+450).forEach(({key,row})=>{
-           batch.set(window.ttcFirestore.doc(db,'sharedInventory','main',key,String(row.id)),row);
-         });
-         if(i===0){
+         for(const op of ops.slice(i,i+450)){
+           batch.set(window.ttcFirestore.doc(db,'sharedInventory','main',op.key,op.id),op.row);
+         }
+         if(i+450>=ops.length||ops.length===0){
            batch.set(metaRef,{
              initialized:true,
-             source:'HP_MIGRATION_DATA recovery backup',
+             source:localHasData?'existing-device-local-data':'embedded-backup-fallback',
              migratedAt:window.ttcFirestore.serverTimestamp(),
              migratedBy:user.email||user.uid,
-             schemaVersion:1,
-             recoveredEmptyCloud:true
-           });
+             schemaVersion:1
+           },{merge:true});
          }
          await batch.commit();
        }
-     }else if(!meta.exists()&&cloudHasData){
-       // Database sudah berisi dokumen tetapi belum memiliki penanda.
-       // Tandai tanpa mengimpor backup lama agar tidak menimpa data.
-       await window.ttcFirestore.setDoc(metaRef,{
-         initialized:true,
-         source:'Existing Firestore data preserved',
-         migratedAt:window.ttcFirestore.serverTimestamp(),
-         migratedBy:user.email||user.uid,
-         schemaVersion:1
-       },{merge:true});
-     }else if(!meta.exists()&&!cloudHasData){
-       await window.ttcFirestore.setDoc(metaRef,{
-         initialized:true,
-         source:'Empty database checked; backup recovery attempted',
-         migratedAt:window.ttcFirestore.serverTimestamp(),
-         migratedBy:user.email||user.uid,
-         schemaVersion:1
-       },{merge:true});
+       if(ops.length===0){
+         await window.ttcFirestore.setDoc(metaRef,{
+           initialized:true,source:'empty-initialization',
+           migratedAt:window.ttcFirestore.serverTimestamp(),
+           migratedBy:user.email||user.uid,schemaVersion:1
+         },{merge:true});
+       }
      }
 
      const initial=new Set();
@@ -1812,13 +1811,13 @@ render();
              if(initial.size===COLLECTIONS.length){
                const remote={};
                const combined={};
-               const localNow=window.ttcGetInventoryData()||{};
+               const current=window.ttcGetInventoryData()||{};
                for(const k of COLLECTIONS){
                  remote[k]=latest[k]||[];
                  const byId=new Map(remote[k].map(row=>[String(row.id),row]));
-                 // Pertahankan data lokal yang belum ada di cloud; cloud menang
-                 // bila ID yang sama sudah memiliki versi tersimpan di server.
-                 (localNow[k]||[]).forEach(row=>{
+                 // Data cloud menang untuk ID yang sama; data lokal yang belum
+                 // pernah masuk cloud tetap dipertahankan dan akan disinkronkan.
+                 (current[k]||[]).forEach(row=>{
                    if(row&&row.id&&!byId.has(String(row.id)))byId.set(String(row.id),row);
                  });
                  combined[k]=Array.from(byId.values());
