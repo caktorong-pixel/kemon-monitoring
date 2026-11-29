@@ -1400,9 +1400,19 @@ function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader
 
 function logActivity(action,category,object,before=null,after=null){
  if(!Array.isArray(data.activityLogs))data.activityLogs=[];
- data.activityLogs.unshift({id:uid(),timestamp:new Date().toISOString(),user:window.ttcCurrentUser||'Local User',action,category,object:String(object||'—'),before:before==null?null:JSON.parse(JSON.stringify(before)),after:after==null?null:JSON.parse(JSON.stringify(after))});
+ const entry={id:uid(),timestamp:new Date().toISOString(),user:window.ttcCurrentUser||'Local User',action,category,object:String(object||'—'),before:before==null?null:JSON.parse(JSON.stringify(before)),after:after==null?null:JSON.parse(JSON.stringify(after))};
+ data.activityLogs.unshift(entry);
  if(data.activityLogs.length>5000)data.activityLogs.length=5000;
+ return entry;
 }
+// Dipakai modul Firebase untuk mencatat autentikasi tanpa menunggu listener inventori.
+window.ttcCreateAuthLog=(action,email)=>{
+ window.ttcCurrentUser=email||window.ttcCurrentUser||'Unknown User';
+ const entry=logActivity(action,'SYSTEM',email||'Pengguna');
+ localStorage.setItem(KEY,JSON.stringify(data));
+ if(page==='activity')render();
+ return entry;
+};
 function linkedLabelForLog(link){
  if(!link)return 'Inventori';
  const arr=({ups:data.ups,rectifier:data.rectifiers,ipdu:data.ipdus,dcpdu:data.dcpdus,mcb:data.mcbs,rack:data.racks,device:data.devices})[link.inventoryType]||[];
@@ -1412,10 +1422,10 @@ function renderActivity(root){
  setCrumb([{label:'Overview',fn:"setPage('home')"},{label:'Activity Log'}]);
  const logs=data.activityLogs||[];
  root.innerHTML=`<div class="sectionbar"><div><div class="eyebrow">AUDIT TRAIL</div><h2>Activity Log</h2><p>Riwayat perubahan inventory, jalur listrik, panel, import, dan export.</p></div><div class="toolbar"><button class="ghost small" onclick="exportActivityLog()">⇩ Export Log</button></div></div>
- <div class="toolbar" style="margin-bottom:12px"><input id="logSearch" placeholder="Cari user, Rack, perangkat..." oninput="filterActivity()"><select id="logCategory" onchange="filterActivity()"><option value="">Semua kategori</option>${['UPS','RECTIFIER','IPDU','DCPDU','MCB','RACK','DEVICE','PANEL','ELECTRICAL LINK','BACKUP JSON','INVENTORY EXCEL','ACTIVITY LOG','SYSTEM'].map(x=>`<option>${x}</option>`).join('')}</select><select id="logAction" onchange="filterActivity()"><option value="">Semua aktivitas</option>${['ADD','EDIT','DELETE','CONNECT','DISCONNECT','IMPORT','EXPORT','RESET'].map(x=>`<option>${x}</option>`).join('')}</select><input id="logFrom" type="date" onchange="filterActivity()"><input id="logTo" type="date" onchange="filterActivity()"></div>
+ <div class="toolbar" style="margin-bottom:12px"><input id="logSearch" placeholder="Cari user, Rack, perangkat..." oninput="filterActivity()"><select id="logCategory" onchange="filterActivity()"><option value="">Semua kategori</option>${['UPS','RECTIFIER','IPDU','DCPDU','MCB','RACK','DEVICE','PANEL','ELECTRICAL LINK','BACKUP JSON','INVENTORY EXCEL','ACTIVITY LOG','SYSTEM'].map(x=>`<option>${x}</option>`).join('')}</select><select id="logAction" onchange="filterActivity()"><option value="">Semua aktivitas</option>${['LOGIN','LOGOUT','ADD','EDIT','DELETE','CONNECT','DISCONNECT','IMPORT','EXPORT','RESET'].map(x=>`<option>${x}</option>`).join('')}</select><input id="logFrom" type="date" onchange="filterActivity()"><input id="logTo" type="date" onchange="filterActivity()"></div>
  <div class="stats">${stat('TOTAL AKTIVITAS',logs.length)}${stat('HARI INI',logs.filter(x=>x.timestamp.slice(0,10)===new Date().toISOString().slice(0,10)).length)}${stat('USER TERCATAT',new Set(logs.map(x=>x.user)).size)}${stat('BATAS RIWAYAT','5.000')}</div>
  <div id="activityRows" class="activity-scroll"><div class="activity-table-x">${activityRows(logs)}</div></div>
- <div class="notice">Log tersimpan di browser/perangkat yang digunakan. Jika data aplikasi dihapus dari browser atau berpindah perangkat tanpa Backup/Import, riwayat lokal ini tidak otomatis tersinkron ke server.</div>`;
+ <div class="notice">Riwayat aktivitas disimpan pada database bersama dan disinkronkan antarperangkat saat Firestore tersedia. Jika koneksi database sedang dibatasi, aktivitas tetap disimpan sementara di perangkat ini.</div>`;
 }
 function activityRows(rows){
  if(!rows.length)return '<div class="empty">Belum ada aktivitas yang tercatat.</div>';
@@ -1742,29 +1752,26 @@ render();
      const meta=await window.ttcFirestore.getDoc(metaRef);
      const localData=window.ttcGetInventoryData()||{};
      const localHasData=COLLECTIONS.some(k=>Array.isArray(localData[k])&&localData[k].length>0);
-     const cloudRows={};
-     let cloudHasData=false;
-     // Periksa isi seluruh koleksi terlebih dahulu. Dokumen meta saja tidak
-     // membuktikan bahwa data inventori benar-benar sudah ada di cloud.
-     for(const key of COLLECTIONS){
-       const snap=await window.ttcFirestore.getDocs(
-         window.ttcFirestore.collection(db,'sharedInventory','main',key)
-       );
-       cloudRows[key]=snap.docs.map(d=>({...d.data(),id:d.id}));
-       if(cloudRows[key].length)cloudHasData=true;
-     }
-
-     // Pulihkan hanya bila SELURUH koleksi cloud kosong dan perangkat ini
-     // memang memiliki data lokal. Data cloud yang sudah ada tidak ditimpa.
+     const metaInitialized=meta.exists()&&meta.data()?.initialized===true;
      let migrationSource=null;
-     if(!cloudHasData){
-       if(localHasData){
-         migrationSource=localData;
-       }else if(!meta.exists()){
-         migrationSource=HP_MIGRATION_DATA;
+     // Pemeriksaan seluruh koleksi hanya dilakukan satu kali saat migrasi.
+     // Setelah metadata initialized tersedia, login berikutnya langsung
+     // memasang listener realtime tanpa membaca ulang semua koleksi.
+     if(!metaInitialized){
+       const checks=await Promise.all(COLLECTIONS.map(async key=>{
+         const snap=await window.ttcFirestore.getDocs(
+           window.ttcFirestore.collection(db,'sharedInventory','main',key)
+         );
+         return [key,snap.docs.map(d=>({...d.data(),id:d.id}))];
+       }));
+       const cloudRows=Object.fromEntries(checks);
+       const cloudHasData=checks.some(([,rows])=>rows.length>0);
+       // Pulihkan hanya bila SELURUH koleksi cloud kosong. Data cloud tidak ditimpa.
+       if(!cloudHasData){
+         if(localHasData)migrationSource=localData;
+         else if(!meta.exists())migrationSource=HP_MIGRATION_DATA;
        }
-     }
-     if(migrationSource){
+       if(migrationSource){
        setCloudStatus('Memeriksa dan memulihkan data ke database bersama...', 'info');
        const ops=[];
        for(const key of COLLECTIONS){
@@ -1794,6 +1801,14 @@ render();
            initialized:true,source:'empty-initialization',
            migratedAt:window.ttcFirestore.serverTimestamp(),
            migratedBy:user.email||user.uid,schemaVersion:1
+         },{merge:true});
+       }
+       }else if(cloudHasData){
+         // Jangan lakukan scan 12 koleksi lagi pada login berikutnya.
+         await window.ttcFirestore.setDoc(metaRef,{
+           initialized:true,source:'existing-cloud-data',
+           initializedAt:window.ttcFirestore.serverTimestamp(),
+           schemaVersion:1
          },{merge:true});
        }
      }
@@ -1848,6 +1863,22 @@ render();
    }
  }
 
+ async function recordAuthEvent(action,email){
+   const entry=window.ttcCreateAuthLog?.(action,email);
+   if(!entry||!db)return;
+   try{
+     await window.ttcFirestore.setDoc(
+       window.ttcFirestore.doc(db,'sharedInventory','main','activityLogs',entry.id),entry
+     );
+     const rows=cloudBaseline.activityLogs||[];
+     cloudBaseline.activityLogs=[entry,...rows.filter(x=>String(x.id)!==String(entry.id))].slice(0,5000);
+   }catch(err){
+     // Log lokal dipertahankan; sinkronisasi inventori akan mengirimnya saat Firestore pulih.
+     console.warn('Auth activity log belum terkirim ke Firestore:',err);
+     setCloudStatus('Aktivitas '+action+' tersimpan lokal; cloud belum dapat menerima log.','error');
+   }
+ }
+
  if(location.protocol==='file:'){
    loginMessage.textContent='Untuk login dan sinkronisasi cloud, buka aplikasi melalui web hosting atau server localhost. File langsung (file://) tidak dapat memuat Firebase.';
    loginButton.disabled=true;
@@ -1883,15 +1914,20 @@ render();
      loginMessage.textContent='Sedang memverifikasi akun…';
      loginButton.disabled=true;
      try{
-       await authMod.signInWithEmailAndPassword(auth,document.getElementById('loginEmail').value.trim(),document.getElementById('loginPassword').value);
+       const credential=await authMod.signInWithEmailAndPassword(auth,document.getElementById('loginEmail').value.trim(),document.getElementById('loginPassword').value);
        document.getElementById('loginPassword').value='';
        loginMessage.textContent='';
+       await recordAuthEvent('LOGIN',credential.user.email||credential.user.uid);
      }catch(err){
        loginMessage.textContent='Login gagal: '+(err.message||'Periksa email, password, dan koneksi internet.');
      }finally{loginButton.disabled=false;}
    });
    document.getElementById('logoutButton').addEventListener('click',async()=>{
-     try{await authMod.signOut(auth);}catch(err){alert('Logout gagal: '+err.message);}
+     try{
+       const current=auth.currentUser;
+       if(current)await recordAuthEvent('LOGOUT',current.email||current.uid);
+       await authMod.signOut(auth);
+     }catch(err){alert('Logout gagal: '+err.message);}
    });
  }catch(err){
    loginMessage.textContent='Firebase tidak dapat dimuat. Periksa koneksi internet dan konfigurasi hosting. '+(err.message||'');
