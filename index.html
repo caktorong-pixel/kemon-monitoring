@@ -640,6 +640,12 @@ const inferSourceSlot=x=>x?.sourceSlot==='B'||/B$/i.test(String(x?.name||'').tri
 });
 data.mcbs.forEach(m=>{if(!m.sourceSlot){const d=data.devices.find(x=>x.sourceA===m.id||x.sourceB===m.id);m.sourceSlot=d?.sourceB===m.id?'B':'A';}});
 let page='home',selectedSource='',selectedPdu='',selectedMcb='',search='',editing=null;
+// Riwayat navigasi internal agar tombol Back Android kembali ke menu sebelumnya.
+function ttcViewState(){return {page,selectedSource,selectedPdu,selectedMcb,search};}
+function ttcPushView(){try{history.pushState({ttcView:ttcViewState()},'',location.href);}catch(e){}}
+function ttcRestoreView(v){if(!v)return;page=v.page||'home';selectedSource=v.selectedSource||'';selectedPdu=v.selectedPdu||'';selectedMcb=v.selectedMcb||'';search=v.search||'';render();}
+try{history.replaceState({ttcView:ttcViewState()},'',location.href);}catch(e){}
+window.addEventListener('popstate',e=>{if(e.state&&e.state.ttcView){ttcRestoreView(e.state.ttcView);}else{ttcRestoreView({page:'home'});try{history.pushState({ttcView:ttcViewState()},'',location.href);}catch(err){}}});
 window.ttcCurrentUser='Local User';
 const TTC_OFFLINE_PENDING_KEY=KEY+'_offline_pending_v1';
 const TTC_CLOUD_BASELINE_KEY=KEY+'_cloud_baseline_v1';
@@ -731,6 +737,7 @@ function metrics(s,cap,voltage,unit='kVA'){let occ=acOccupancy(s,cap,voltage,uni
 function setPage(p){
  const allowed=['home','ac','dc','rack','topology','activity','balance'];
  if(!allowed.includes(p))return;
+ if(p!==page||selectedSource||selectedPdu||selectedMcb)ttcPushView();
  page=p;selectedSource='';selectedPdu='';selectedMcb='';search='';
  const app=document.getElementById('app');if(app)app.scrollTop=0;
  render();
@@ -972,7 +979,8 @@ function sourceCard(x,sys){
  ${sys==='AC'?`<div class="sub">Tegangan AC: <b style="color:var(--txt)">${clean(x.voltage||'400')} V</b></div>${phaseReadings(s)}${occMarkup(acOccupancy(s,x.capacity,x.voltage,x.capacityUnit||x.unit||'kVA'))}`:`<div class="sub">Tegangan DC: <b style="color:var(--txt)">${clean(x.voltage||'Belum diisi')}</b></div>${occMarkup(dcOccupancy(total,x.capacity,x.voltage,x.capacityUnit||'A'))}`}
  <div class="cardfoot"><span class="sub">${children} ${sys==='AC'?'IPDU':'DCPDU'}</span><div class="actions"><button class="small ghost" onclick="event.stopPropagation();openForm('${sys==='AC'?'ups':'rectifier'}','${x.id}')">Edit</button><button class="small danger" onclick="event.stopPropagation();removeItem('${sys==='AC'?'ups':'rectifier'}','${x.id}')">Hapus</button></div></div></div>`;
 }
-function openSource(id,sys){selectedSource=id;selectedPdu='';page=sys==='AC'?'ac':'dc';renderPdus(sys)}
+function openSource(id,sys){ttcPushView();selectedSource=id;selectedPdu='';page=sys==='AC'?'ac':'dc';renderPdus(sys)}
+function openPdu(id,sys){ttcPushView();selectedPdu=id;renderMcbs(sys)}
 function renderPdus(sys){
  const src=byId(srcArr(sys),selectedSource);if(!src){render();return}
  const pduType=sys==='AC'?'ipdu':'dcpdu',label=sys==='AC'?'IPDU':'DCPDU';
@@ -985,7 +993,7 @@ function pduCard(p,sys){
  if(sys==='DC'){
   const sourceClass=(p.sourceSlot||'A')==='B'?'source-b-card':'source-a-card';
   const rectifierVoltage=p.voltage||'';
-  return `<div class="card clickable ${sourceClass}" onclick="selectedPdu='${p.id}';renderMcbs('DC')">
+  return `<div class="card clickable ${sourceClass}" onclick="openPdu('${p.id}','DC')">
    <div class="cardtop"><div style="min-width:0"><h3>${clean(p.name)}</h3><div class="sub">${clean(p.location||'Lokasi / lantai belum diisi')}</div></div></div>
    <div class="metrics rectifier-metrics dcpdu-metrics">
     <div class="metric"><small>KAP </small><b>${p.capacity?clean(p.capacity)+' '+clean(p.capacityUnit||'A'):'—'}</b></div>
@@ -999,7 +1007,7 @@ function pduCard(p,sys){
    </div></div></div>`;
  }
  const sourceBadges=`<span class="tag ${slot==='B'?'source-slot-b':'source-slot-a'}">SOURCE ${slot}</span>`;
- return `<div class="card clickable ${slotClass}" onclick="selectedPdu='${p.id}';renderMcbs('${sys}')"><div class="cardtop"><div><h3>${clean(p.name)}</h3><div class="sub">Kapasitas ${p.capacity?clean(p.capacity)+' '+clean(p.capacityUnit||'kVA'):'belum diisi'}</div><div class="sub">Tegangan AC: <b style="color:var(--txt)">${clean(p.voltage||'400')} V</b></div><div class="sub">${clean(p.location||'Lokasi / lantai belum diisi')}</div></div>${sourceBadges}</div>${metrics(s,p.capacity,p.voltage,p.capacityUnit||'kVA')}<div class="cardfoot"><span class="sub">${mcount} MCB</span><div class="actions"><button class="small ghost" onclick="event.stopPropagation();openForm('ipdu','${p.id}')">Edit</button><button class="small danger" onclick="event.stopPropagation();removeItem('ipdu','${p.id}')">Hapus</button></div></div></div>`;
+ return `<div class="card clickable ${slotClass}" onclick="openPdu('${p.id}','${sys}')"><div class="cardtop"><div><h3>${clean(p.name)}</h3><div class="sub">Kapasitas ${p.capacity?clean(p.capacity)+' '+clean(p.capacityUnit||'kVA'):'belum diisi'}</div><div class="sub">Tegangan AC: <b style="color:var(--txt)">${clean(p.voltage||'400')} V</b></div><div class="sub">${clean(p.location||'Lokasi / lantai belum diisi')}</div></div>${sourceBadges}</div>${metrics(s,p.capacity,p.voltage,p.capacityUnit||'kVA')}<div class="cardfoot"><span class="sub">${mcount} MCB</span><div class="actions"><button class="small ghost" onclick="event.stopPropagation();openForm('ipdu','${p.id}')">Edit</button><button class="small danger" onclick="event.stopPropagation();removeItem('ipdu','${p.id}')">Hapus</button></div></div></div>`;
 }
 
 function renderMcbs(sys){
