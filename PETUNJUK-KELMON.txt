@@ -1,0 +1,23 @@
+KELMON PWA — PAKET PEMBARUAN BRANDING
+
+Isi paket:
+- index.html: aplikasi dengan branding KELMON, logo, dan halaman login baru.
+- manifest.webmanifest: nama aplikasi dan ikon PWA KELMON.
+- service-worker.js: cache app shell dengan versi cache baru.
+- assets/kelmon-mark.svg: simbol logo KELMON.
+- assets/kelmon-login-bg.svg: background halaman login.
+- icons/: ikon PWA 192x192 dan 512x512, termasuk varian maskable.
+
+CARA MEMASANG:
+1. Ekstrak ZIP ini.
+2. Upload seluruh ISI folder hasil ekstrak ke folder/root project yang sama di GitHub Pages/Cloudflare Pages (jangan hanya upload index.html).
+3. Pastikan struktur folder assets, icons, manifest.webmanifest, service-worker.js, dan index.html tetap seperti di ZIP.
+4. Deploy/publish ulang.
+5. Di HP, tutup aplikasi KELMON, buka website sekali saat online, lalu refresh.
+6. Jika ikon lama masih tampil, hapus shortcut/PWA lama dari layar utama lalu instal ulang dari browser.
+
+CATATAN PENTING:
+- File ini dibuat dari paket yang Anda unggah (kelmon.apk.zip).
+- Konfigurasi Firebase dan kode fitur aplikasi dipertahankan; perubahan fokus pada identitas visual, login, manifest, dan cache PWA.
+- Paket sumber yang diunggah berisi index HTML tunggal, manifest, service worker, dan ikon. Tidak ada file APK Android native di dalam ZIP tersebut.
+- Tetap lakukan uji login dan sinkronisasi online sebelum dipakai operasional. Persiapan PWA tidak otomatis menjamin mode offline penuh.

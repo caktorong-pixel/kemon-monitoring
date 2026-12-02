@@ -1,15 +1,15 @@
 {
   "id": "./",
-"name": "DC Inventorie's Facility",
-"short_name": "DC Facility",
-"description": "Data Center Facility Monitoring System",
+  "name": "KELMON \u2014 Keling Monitoring System",
+  "short_name": "KELMON",
+  "description": "Keling Monitoring System \u2014 Data Center Inventory & Infrastructure Monitoring",
   "lang": "id",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0b1220",
-  "theme_color": "#0b1220",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
   "icons": [
     {
       "src": "./icons/icon-192.png",
@@ -22,6 +22,18 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
