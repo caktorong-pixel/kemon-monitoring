@@ -1,0 +1,24 @@
+# TTC BSD Electrical Inventory — Persiapan PWA
+
+Isi paket:
+- `index.html`: salinan file sumber dengan tambahan link manifest dan pendaftaran service worker.
+- `manifest.webmanifest`: identitas aplikasi dan ikon launcher.
+- `service-worker.js`: cache app shell dan cache runtime untuk skrip/style yang pernah berhasil dimuat.
+- `icons/`: ikon awal TTC BSD ukuran 192 dan 512 piksel.
+
+PENTING:
+Ini baru tahap persiapan PWA/app shell. Belum dinyatakan siap produksi untuk kerja offline penuh dan sinkronisasi otomatis.
+File sumber asli tidak diubah.
+
+Temuan yang masih harus dibereskan sebelum APK dipakai operasional:
+1. Login Firebase harus diuji saat aplikasi dibuka ulang tanpa internet.
+2. Firestore belum dikonfigurasi dengan persistent IndexedDB cache.
+3. Kode sinkronisasi custom perlu diperbaiki agar perubahan lokal yang dibuat offline benar-benar dikirim ulang saat online, termasuk edit dan penghapusan data.
+4. Konflik edit bersamaan dari Android dan PC perlu aturan penyelesaian yang jelas.
+5. Export Excel dan dependensi CDN perlu diuji ketika offline.
+
+Cara uji tahap awal:
+- Host folder ini melalui HTTPS (bukan membuka index.html langsung).
+- Buka website sekali saat online, lalu refresh agar service worker mengambil kendali.
+- Periksa DevTools > Application > Service Workers/Manifest.
+- Matikan internet dan uji hanya apakah app shell bisa dibuka. Jangan menganggap login/sinkronisasi sudah lulus.

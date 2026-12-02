@@ -2,7 +2,9 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TTC BSD | Electrical Inventory</title>
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>DC Inventorie's Facility</title>
 <style>
 :root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#263750;--txt:#e8eef8;--muted:#91a2ba;--cyan:#38bdf8;--green:#34d399;--amber:#fbbf24;--red:#fb7185;--violet:#a78bfa}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#14243a 0,#0b1220 48%);color:var(--txt);font:14px/1.45 Inter,system-ui,Segoe UI,Arial,sans-serif}
@@ -429,6 +431,94 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 .topology-card-row{display:flex;align-items:stretch;gap:6px}.topology-card-row .topology-card{flex:1;min-width:0}.topology-card-highlight{background:#174d38!important;border-color:#34d399!important;box-shadow:0 0 0 2px #34d399,0 0 12px #34d39966!important;color:#d1fae5!important}.topology-edit-name{white-space:nowrap;align-self:center}
 
 .topology-card{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* ===== TOPOLOGY: tampilan distribusi rapi dan mudah ditelusuri ===== */
+.topology-content{padding:12px 14px 16px;overflow-x:auto}
+.topology-content .dist-tree{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start;padding:4px 2px 12px}
+.topology-content .dist-node{min-width:0;margin:0!important;padding:0;background:transparent;border:0}
+.topology-content .tree-toggle{min-height:58px;padding:11px 13px;border:1px solid #344c68;border-left:4px solid #71849b;border-radius:10px;background:linear-gradient(110deg,#192d45,#122137);box-shadow:0 3px 10px #0002;gap:10px}
+.topology-content .tree-toggle:hover{border-color:#5ba9d6;background:#1b3450}
+.topology-content .tree-chevron{background:#29435f;color:#d4eaff}
+.topology-content .tree-title{font-size:13px;line-height:1.35}
+.topology-content .tree-meta{font-size:10px;white-space:normal;max-width:38%;}
+.topology-content .tree-children{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:10px;margin:10px 0 3px 15px;padding:9px 0 2px 15px;border-left:2px solid #536a83;position:relative;min-width:0}
+.topology-content .tree-children:before{content:"";position:absolute;left:-2px;top:0;width:14px;height:2px;background:#536a83}
+.topology-content .tree-children>.dist-node,
+.topology-content .tree-children>div{min-width:0;position:relative}
+.topology-content .tree-children>.dist-node:before,
+.topology-content .tree-children>div:before{content:"";position:absolute;left:-16px;top:28px;width:14px;height:2px;background:#536a83}
+.topology-content .tree-details{margin:8px 0 2px 15px;padding:11px 12px;border:1px solid #344c68;border-left:3px solid #38bdf8;border-radius:9px;background:#0c192a;line-height:1.6}
+.topology-content .sourcecols{gap:8px}
+.topology-content .sourcebox{padding:10px}
+.topology-content .tree-empty,.topology-content .tree-empty{border:1px dashed #405875;border-radius:9px;padding:12px;background:#0d1929}
+.topology-content .topology-card-row{display:flex;align-items:stretch;gap:7px;min-width:0}
+.topology-content .topology-card-row>.topology-card{flex:1;min-width:0}
+.topology-content .topology-panel-actions{flex-direction:column;justify-content:center}
+.topology-content .topology-edit-name,.topology-content .topology-delete-panel{font-size:10px;padding:6px 8px}
+
+/* AC topology: kapasitas panel dan koneksi suplai ganda, tanpa mengubah hierarki utama. */
+.topology-panel-metrics{display:flex;flex-wrap:wrap;align-items:center;gap:7px 13px;margin:5px 0 0 31px;color:#b9c9dc;font-size:10px;line-height:1.4}
+.topology-panel-metrics b{color:#e5efff;font-weight:700}
+.topology-occupancy-track{display:inline-block;width:64px;height:5px;background:#2b4058;border-radius:99px;overflow:hidden;vertical-align:middle;margin-left:4px}
+.topology-occupancy-track i{display:block;height:100%;border-radius:99px;background:#34c879}
+.topology-source-block{margin:8px 0 4px 15px;padding:9px 10px;border:1px dashed #2b8b68;border-radius:9px;background:#0b211f;min-width:0}
+.topology-source-title{font-size:10px;font-weight:800;color:#4adea2;margin-bottom:6px;letter-spacing:.04em}
+.topology-source-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #21463d;font-size:11px;min-width:0}
+.topology-source-row:first-of-type{border-top:0}
+.topology-source-row .source-label{min-width:0;overflow-wrap:anywhere}
+.topology-source-row .source-input-tag{color:#4adea2;font-weight:800;white-space:nowrap}
+.topology-source-row button{flex:0 0 auto;padding:4px 7px;font-size:9px}
+@media(max-width:620px){.topology-panel-metrics{margin-left:30px;gap:4px 10px;font-size:9px}.topology-occupancy-track{width:48px}.topology-source-block{margin-left:8px;padding:8px}.topology-source-row{font-size:10px;flex-wrap:wrap}}
+/* Warna netral dipakai untuk struktur umum; warna sumber hanya ditampilkan bila relasi A/B diketahui. */
+@media(max-width:620px){
+ .topology-content{padding:9px 8px 13px}
+ .topology-content .dist-tree{grid-template-columns:minmax(0,1fr);gap:10px}
+ .topology-content .tree-children{grid-template-columns:minmax(0,1fr);margin-left:9px;padding-left:13px;gap:8px}
+ .topology-content .tree-toggle{min-height:54px;padding:10px}
+ .topology-content .tree-title{font-size:12px}
+ .topology-content .tree-meta{max-width:34%;font-size:9px}
+ .topology-content .topology-card-row{flex-wrap:wrap}
+ .topology-content .topology-panel-actions{flex-direction:row}
+}
+
+
+.rebalance-toolbar{display:flex;gap:8px;flex-wrap:wrap}
+/* V5: compact, operator-first rebalancing */
+.rebalance-compact{display:grid;gap:12px;margin-top:12px}
+.rebalance-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rebalance-summary .metric{min-width:0}
+.rebalance-action{border:1px solid var(--line);border-radius:12px;background:#101e30;padding:13px;margin:9px 0}
+.rebalance-action.best{border-color:#218b69;box-shadow:inset 3px 0 #20a879}
+.rebalance-action-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.rebalance-route{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:8px;align-items:center}
+.rebalance-location{background:#0b1727;border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0;overflow-wrap:anywhere}
+.rebalance-location b{display:block;font-size:14px;margin-bottom:4px}
+.rebalance-location small{display:block;color:var(--muted);line-height:1.45}
+.rebalance-kpis{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0;color:var(--muted);font-size:12px}
+.rebalance-details{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#0d1a2b;margin-top:10px}
+.rebalance-details summary{cursor:pointer;font-weight:700;color:var(--txt);padding:3px 0}
+.rebalance-detail-list{max-height:390px;overflow:auto;overscroll-behavior:contain;padding-right:4px;margin-top:9px}
+.rebalance-detail-list .rebalance-action{margin:8px 0}
+.rebalance-mini{font-size:11px;color:var(--muted);line-height:1.5}
+.rebalance-select-panel{margin-top:10px}
+.rebalance-select-panel details>summary{cursor:pointer;font-weight:700}
+@media(max-width:620px){.rebalance-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.rebalance-route{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr)}.rebalance-location{padding:8px}.rebalance-location b{font-size:12px}}
+/* Rebalancing recommendation list gets its own bounded scroll area. */
+.rebalance-recommendation-scroll{max-height:440px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px;background:#0b1727;scrollbar-width:thin;scrollbar-color:#55708e #142338}
+.rebalance-recommendation-scroll .tablewrap{overflow:visible;border:0;border-radius:0}
+.rebalance-recommendation-scroll thead th{position:sticky;top:0;z-index:2;background:#172a40}
+.rebalance-select-panel{padding:12px;margin:12px 0}
+.rebalance-mcb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:7px;max-height:190px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:9px}
+.rebalance-mcb-option{display:flex;align-items:center;gap:7px;padding:7px;border-radius:7px;background:#102137;font-size:11px}
+.rebalance-mcb-option small{display:block;color:#9fb2c8}
+.rebalance-action-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+@media(max-width:620px){.rebalance-recommendation-scroll{max-height:360px}.rebalance-mcb-list{grid-template-columns:1fr 1fr}}
+
+#app .phase-readings{margin:10px 0}
+#app .sourcecols .sourcebox{min-width:0}
+#app .tbl button{white-space:nowrap}
+#app .panel h3{margin:0 0 8px}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -459,7 +549,7 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 <main class="wrap">
  <div class="hero"><div>
  <nav class="nav" id="nav">
-  <button data-page="home" class="active">▦ Overview</button><button data-page="ac">⚡ AC Inventory</button><button data-page="dc">⎓ DC Inventory</button><button data-page="rack">▤ Rack & Service</button><button data-page="topology">⌘ Topology</button><button data-page="distribution">⚡ Electrical Distribution</button><button data-page="activity">◷ Activity Log</button>
+  <button data-page="home" class="active">▦ Overview</button><button data-page="ac">⚡ AC Inventory</button><button data-page="balance">⇄ Rebalancing</button><button data-page="dc">⎓ DC Inventory</button><button data-page="rack">▤ Rack & Service</button><button data-page="topology">⌘ Topology</button><button data-page="activity">◷ Activity Log</button>
  </nav>
  <div id="crumb" class="breadcrumb"></div><section id="app"></section>
  </div></div>
@@ -498,7 +588,7 @@ function compareMcbNumber(a,b){
  return naturalCompare(A.name,B.name);
 }
 const mcbSort=arr=>[...arr].sort((a,b)=>compareMcbNumber(a.number,b.number));
-const blank=()=>({ups:[],rectifiers:[],ipdus:[],dcpdus:[],mcbs:[],racks:[],devices:[],topologyPanels:[],topologyLinks:[]});
+const blank=()=>({ups:[],rectifiers:[],ipdus:[],dcpdus:[],mcbs:[],racks:[],devices:[],topologyPanels:[],topologyLinks:[],topologySourceLinks:[]});
 const sampleRows=[
 ['Lantai 8','Containment 2','BF17','UPS HUAWEI 7.2A','IPDU 8.3A','1QF1',32,10,'UPS HUAWEI 7.2B','IPDU 8.3B','2QF1',32,10.2,'Geolocation'],
 ['Lantai 8','Containment 2','BF16','UPS HUAWEI 7.2A','IPDU 8.3A','1QF2',32,12,'UPS HUAWEI 7.2B','IPDU 8.3B','2QF2',32,12.3,'Geolocation'],
@@ -535,7 +625,7 @@ function seed(){
 let data;try{data=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){data=seed()}
 // Recovery mirror khusus panel Topology: mencegah panel tambahan hilang jika snapshot utama tertimpa.
 try{const mirror=JSON.parse(localStorage.getItem('ttc_topology_panel_recovery_v1')||'null');if(mirror&&Array.isArray(mirror.panels)){data.topologyPanels=data.topologyPanels||[];const known=new Set(data.topologyPanels.map(p=>p.id));mirror.panels.forEach(p=>{if(p&&p.id&&!known.has(p.id)){data.topologyPanels.push(p);known.add(p.id);}});data.topologyLinks=data.topologyLinks||[];const panelKeys=new Set(mirror.panels.map(p=>'panel:'+p.id));(mirror.links||[]).forEach(e=>{if(e&&((panelKeys.has(e.from))||(panelKeys.has(e.to)))&&!data.topologyLinks.some(x=>x.id===e.id)){data.topologyLinks.push(e);}});localStorage.setItem(KEY,JSON.stringify(data));}}catch(e){}
-data.distributionPanels=data.distributionPanels||[];data.distributionLinks=data.distributionLinks||[];data.activityLogs=data.activityLogs||[];
+data.distributionPanels=data.distributionPanels||[];data.distributionLinks=data.distributionLinks||[];data.activityLogs=data.activityLogs||[];data.topologySourceLinks=data.topologySourceLinks||[];
 // Topology-only wiring graph; separate from inventory parentId/source fields.
 if(!Array.isArray(data.topologyLinks)){data.topologyLinks=[];const add=(a,b)=>{if(a&&b)data.topologyLinks.push({id:uid(),from:a,to:b});};(data.ups||[]).forEach(x=>(data.ipdus||[]).filter(y=>y.parentId===x.id).forEach(y=>add('ups:'+x.id,'ipdu:'+y.id)));(data.rectifiers||[]).forEach(x=>(data.dcpdus||[]).filter(y=>(y.sourceAId||y.parentId)===x.id||y.sourceBId===x.id).forEach(y=>add('rectifier:'+x.id,'dcpdu:'+y.id)));(data.ipdus||[]).forEach(x=>(data.mcbs||[]).filter(y=>y.parentId===x.id).forEach(y=>add('ipdu:'+x.id,'mcb:'+y.id)));(data.dcpdus||[]).forEach(x=>(data.mcbs||[]).filter(y=>y.parentId===x.id).forEach(y=>add('dcpdu:'+x.id,'mcb:'+y.id)));}
 const inferSourceSlot=x=>x?.sourceSlot==='B'||/B$/i.test(String(x?.name||'').trim())?'B':'A';
@@ -551,9 +641,32 @@ const inferSourceSlot=x=>x?.sourceSlot==='B'||/B$/i.test(String(x?.name||'').tri
 data.mcbs.forEach(m=>{if(!m.sourceSlot){const d=data.devices.find(x=>x.sourceA===m.id||x.sourceB===m.id);m.sourceSlot=d?.sourceB===m.id?'B':'A';}});
 let page='home',selectedSource='',selectedPdu='',selectedMcb='',search='',editing=null;
 window.ttcCurrentUser='Local User';
+const TTC_OFFLINE_PENDING_KEY=KEY+'_offline_pending_v1';
+const TTC_CLOUD_BASELINE_KEY=KEY+'_cloud_baseline_v1';
+const TTC_SYNC_COLLECTIONS=['ups','rectifiers','ipdus','dcpdus','mcbs','racks','devices','distributionPanels','distributionLinks','activityLogs','topologyPanels','topologyLinks','topologySourceLinks'];
+function queueOfflineChanges(){
+ try{
+  const raw=localStorage.getItem(TTC_CLOUD_BASELINE_KEY);
+  if(!raw)return;
+  const baseline=JSON.parse(raw)||{},changes={};
+  for(const key of TTC_SYNC_COLLECTIONS){
+   const before=Array.isArray(baseline[key])?baseline[key]:[];
+   const after=Array.isArray(data[key])?data[key]:[];
+   const bm=new Map(before.filter(x=>x&&x.id).map(x=>[String(x.id),x]));
+   const am=new Map(after.filter(x=>x&&x.id).map(x=>[String(x.id),x]));
+   const upserts=[];const deletes=[];
+   for(const [id,row] of am){if(!bm.has(id)||JSON.stringify(bm.get(id))!==JSON.stringify(row))upserts.push(row);}
+   for(const id of bm.keys()){if(!am.has(id))deletes.push(id);}
+   if(upserts.length||deletes.length)changes[key]={upserts,deletes};
+  }
+  if(Object.keys(changes).length)localStorage.setItem(TTC_OFFLINE_PENDING_KEY,JSON.stringify(changes));
+  else localStorage.removeItem(TTC_OFFLINE_PENDING_KEY);
+ }catch(e){console.warn('Offline change journal error:',e);}
+}
 function save(){
  localStorage.setItem(KEY,JSON.stringify(data));
  if(window.ttcCloudReady&&typeof window.ttcCloudSave==='function')window.ttcCloudSave(data);
+ else queueOfflineChanges();
 }
 window.ttcGetInventoryData=()=>data;
 window.ttcApplyCloudData=next=>{
@@ -562,6 +675,7 @@ window.ttcApplyCloudData=next=>{
  // Keep local Topology graph when remote graph is empty, then sync it to Firestore.
  data.topologyPanels=(data.topologyPanels&&data.topologyPanels.length)?data.topologyPanels:localTopologyPanels;
  data.topologyLinks=(data.topologyLinks&&data.topologyLinks.length)?data.topologyLinks:localTopologyLinks;
+ data.topologySourceLinks=data.topologySourceLinks||[];
  data.distributionPanels=data.distributionPanels||[];
  data.distributionLinks=data.distributionLinks||[];
  data.activityLogs=data.activityLogs||[];
@@ -615,7 +729,7 @@ function phaseReadings(s){
 }
 function metrics(s,cap,voltage,unit='kVA'){let occ=acOccupancy(s,cap,voltage,unit);return `<div class="metrics"><div class="metric phase-r"><small><span class="phase-key"><i class="phase-dot r"></i>R</span></small><b>${fmt(s.R)} A</b></div><div class="metric phase-s"><small><span class="phase-key"><i class="phase-dot s"></i>S</span></small><b>${fmt(s.S)} A</b></div><div class="metric phase-t"><small><span class="phase-key"><i class="phase-dot t"></i>T</span></small><b>${fmt(s.T)} A</b></div></div>${occMarkup(occ)}<div class="sub" style="margin-top:6px">${imbalanceMarkup(s)}</div>` }
 function setPage(p){
- const allowed=['home','ac','dc','rack','topology','distribution','activity'];
+ const allowed=['home','ac','dc','rack','topology','activity','balance'];
  if(!allowed.includes(p))return;
  page=p;selectedSource='';selectedPdu='';selectedMcb='';search='';
  const app=document.getElementById('app');if(app)app.scrollTop=0;
@@ -638,14 +752,196 @@ function render(){
  else if(page==='ac'||page==='dc'){let sys=page==='ac'?'AC':'DC';if(selectedPdu)renderMcbs(sys);else if(selectedSource)renderPdus(sys);else renderSources(root,sys);}
  else if(page==='rack'){selectedSource='';selectedPdu='';selectedMcb='';renderRacks(root);}
  else if(page==='topology')renderTopology(root);
- else if(page==='distribution')renderDistribution(root);
  else if(page==='activity')renderActivity(root);
+ else if(page==='balance')renderLoadBalancing(root);
  if(page==='rack'){
    const rackScroll=root.querySelector('.rack-card-scroll');
    if(rackScroll)rackScroll.scrollTop=previousRackScroll;
  }
  if(focusKey){const next=root.querySelector(`[data-focus-key="${focusKey}"]`);if(next){next.focus({preventScroll:true});if(cursorStart!==null&&typeof next.setSelectionRange==='function'){try{next.setSelectionRange(cursorStart,cursorEnd)}catch(e){}}}}
 }
+
+function toggleBalanceMcb(id,checked){
+ const current=Array.isArray(window.ttcBalanceSelectedMcbs)?[...window.ttcBalanceSelectedMcbs]:[];
+ const set=new Set(current);if(checked)set.add(id);else set.delete(id);
+ window.ttcBalanceSelectedMcbs=[...set];window.ttcBalanceSimulation=null;render();
+}
+
+function renderLoadBalancing(root){
+ setCrumb([{label:'Overview',fn:"setPage('home')"},{label:'Rebalancing'}]);
+ const mode=['AC','DC'].includes(window.ttcBalanceMode)?window.ttcBalanceMode:'AC';
+ const tab=(v,label)=>`<button class="${mode===v?'primary':'ghost'}" onclick="window.ttcBalanceMode='${v}';window.ttcBalanceSimulation=null;render()">${label}</button>`;
+ const top=`<div class="sectionbar"><div><div class="eyebrow">POWER DISTRIBUTION ANALYSIS</div><h2>Rebalancing Analyzer</h2><p>Data dibaca dari inventori aplikasi dan diperbarui mengikuti sinkronisasi database.</p></div><div class="toolbar">${tab('AC','⚡ AC · UPS / IPDU')}${tab('DC','⎓ DC · Rectifier / DCPDU')}</div></div>`;
+ const totals=`<div class="stats">${stat('UPS',data.ups.length)}${stat('IPDU',data.ipdus.length)}${stat('DCPDU',data.dcpdus.length)}${stat('MCB',data.mcbs.length)}</div>`;
+ if(mode==='AC'){
+  const upsList=naturalSort(data.ups.filter(x=>x&&x.id),x=>x.name);
+  if(!upsList.length){root.innerHTML=top+totals+'<div class="notice warn">Belum ada data UPS AC pada database aplikasi.</div>';return;}
+  const selectedId=upsList.some(x=>x.id===window.ttcBalanceSelectedUPS)?window.ttcBalanceSelectedUPS:upsList[0].id;
+  window.ttcBalanceSelectedUPS=selectedId;
+  const ups=byId(data.ups,selectedId),phase=sumSource(ups,'AC');
+  const avg=(phase.R+phase.S+phase.T)/3,currentImbalance=imbalance(phase);
+  const fmtA=v=>`${fmt(v,2)} A`;
+  const mcbPlace=m=>{const rack=byId(data.racks,rackIdForMcb(m));const device=deviceForMcb(m)||byId(data.devices,m.deviceId);return {rack:rack?.name||m.rackName||'Rack belum ditautkan',service:device?.name||m.deviceName||'Service belum ditautkan'};};
+  const pduIds=new Set(data.ipdus.filter(p=>p.parentId===ups.id).map(p=>p.id));
+  const mcbs=data.mcbs.filter(m=>pduIds.has(m.parentId)&&m.system!=='DC');
+  const baseEligible=mcbs.filter(m=>m.type!=='3P'&&['R','S','T'].includes(m.phase)&&num(m.load)>0);
+  if(!Array.isArray(window.ttcBalanceSelectedMcbs))window.ttcBalanceSelectedMcbs=[];
+  const chosenIds=new Set(window.ttcBalanceSelectedMcbs);
+  const eligible=chosenIds.size?baseEligible.filter(m=>chosenIds.has(m.id)):baseEligible;
+  const mcbSelection=`<div class="panel rebalance-select-panel"><details><summary>Atur MCB yang dianalisis · ${eligible.length} dari ${baseEligible.length} MCB</summary><div class="sectionbar" style="margin-top:10px"><div><p>Pilih beberapa MCB atau gunakan semua MCB aktif.</p></div><div class="toolbar"><button class="ghost small" onclick="window.ttcBalanceSelectedMcbs=${JSON.stringify(baseEligible.map(x=>x.id))};window.ttcBalanceSimulation=null;render()">Pilih semua</button><button class="ghost small" onclick="window.ttcBalanceSelectedMcbs=[];window.ttcBalanceSimulation=null;render()">Reset</button></div></div><div class="rebalance-mcb-list">${baseEligible.map(m=>`<label class="rebalance-mcb-option"><input type="checkbox" ${!chosenIds.size||chosenIds.has(m.id)?'checked':''} onchange="toggleBalanceMcb('${clean(m.id)}',this.checked)"><span><b>${clean(m.number||m.name||'-')}</b><small>${clean(byId(data.ipdus,m.parentId)?.name||'-')} · ${m.phase} · ${fmt(m.load,2)} A</small></span></label>`).join('')}</div></details></div>`;
+  const isAssigned=m=>!!(m.deviceId||data.devices.some(d=>d.sourceA===m.id||d.sourceB===m.id||(d.sourceAIds||[]).includes(m.id)||(d.sourceBIds||[]).includes(m.id)));
+  const emptySlots=mcbs.filter(m=>m.type!=='3P'&&['R','S','T'].includes(m.phase)&&num(m.load)===0&&!isAssigned(m));
+  const candidates=[];
+  eligible.forEach(m=>{
+   const sourcePdu=byId(data.ipdus,m.parentId);
+   emptySlots.filter(slot=>slot.id!==m.id&&slot.phase!==m.phase&&num(slot.capacity)>=num(m.load))
+    .forEach(slot=>{
+     const targetPdu=byId(data.ipdus,slot.parentId);
+     // IPDU tujuan wajib berada di bawah UPS/source yang sama.
+     if(!targetPdu||targetPdu.parentId!==ups.id||!sourcePdu||sourcePdu.parentId!==ups.id)return;
+     // Untuk IPDU berbeda, wajib ada kapasitas panel yang tercatat dan spare setelah beban dipindahkan.
+     if(targetPdu.id!==sourcePdu.id){
+      if(num(targetPdu.capacity)<=0)return;
+      const targetState=sumPdu(targetPdu);targetState[slot.phase]+=num(m.load);
+      const targetOcc=acOccupancy(targetState,targetPdu.capacity,targetPdu.voltage,targetPdu.capacityUnit||'kVA');
+      if(targetOcc===null||targetOcc>100)return;
+     }
+     const after={...phase};after[m.phase]-=num(m.load);after[slot.phase]+=num(m.load);
+     const nextImbalance=imbalance(after),improvement=currentImbalance-nextImbalance;
+     if(improvement>0.01)candidates.push({m,from:m.phase,to:slot.phase,after,nextImbalance,improvement,slot,targetPdu,samePdu:targetPdu.id===sourcePdu.id});
+    });
+  });
+  candidates.sort((a,b)=>Number(b.samePdu)-Number(a.samePdu)||b.improvement-a.improvement);
+  const best=candidates.slice(0,100);
+  // SWAP: exchange two active single-pole MCB circuit positions on the same UPS/source.
+  // Both destination breaker positions must be rated for the incoming circuit load.
+  const swapCandidates=[];
+  for(let i=0;i<eligible.length;i++)for(let j=i+1;j<eligible.length;j++){
+   const a=eligible[i],b=eligible[j];if(a.phase===b.phase)continue;
+   const pa=byId(data.ipdus,a.parentId),pb=byId(data.ipdus,b.parentId);
+   if(!pa||!pb||pa.parentId!==ups.id||pb.parentId!==ups.id)continue;
+   if(num(a.capacity)<num(b.load)||num(b.capacity)<num(a.load))continue;
+   const after={...phase};after[a.phase]+=num(b.load)-num(a.load);after[b.phase]+=num(a.load)-num(b.load);
+   const nextImbalance=imbalance(after),improvement=currentImbalance-nextImbalance;
+   if(improvement>0.01)swapCandidates.push({a,b,after,nextImbalance,improvement,samePdu:pa.id===pb.id,pa,pb});
+  }
+  swapCandidates.sort((a,b)=>Number(b.samePdu)-Number(a.samePdu)||b.improvement-a.improvement);
+  const bestSwaps=swapCandidates.slice(0,100);
+  // Greedy multi-step optimizer: recalculate phase imbalance after every accepted action.
+  const globalPlan=[];let globalState={...phase};const usedMcbs=new Set(),usedSlots=new Set();
+  for(let step=0;step<Math.min(eligible.length,12);step++){
+   let pick=null;
+   for(const c of candidates){if(usedMcbs.has(c.m.id)||usedSlots.has(c.slot.id))continue;const next={...globalState};next[c.from]-=num(c.m.load);next[c.to]+=num(c.m.load);const gain=imbalance(globalState)-imbalance(next);if(gain>0.01&&(!pick||gain>pick.gain))pick={kind:'MOVE',c,next,gain};}
+   for(const c of swapCandidates){if(usedMcbs.has(c.a.id)||usedMcbs.has(c.b.id))continue;const next={...globalState};next[c.a.phase]+=num(c.b.load)-num(c.a.load);next[c.b.phase]+=num(c.a.load)-num(c.b.load);const gain=imbalance(globalState)-imbalance(next);if(gain>0.01&&(!pick||gain>pick.gain))pick={kind:'SWAP',c,next,gain};}
+   if(!pick)break;globalPlan.push(pick);globalState=pick.next;
+   if(pick.kind==='MOVE'){usedMcbs.add(pick.c.m.id);usedSlots.add(pick.c.slot.id)}else{usedMcbs.add(pick.c.a.id);usedMcbs.add(pick.c.b.id)}
+  }
+  const selected=upsList.map(x=>`<option value="${clean(x.id)}" ${x.id===selectedId?'selected':''}>${clean(x.name)}</option>`).join('');
+  const phases=s=>['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],2)}</strong><small>A</small></div>`).join('');
+  const select=`<div class="panel" style="padding:14px;margin-bottom:12px"><label for="balanceUpsSelect">Pilih UPS</label><select id="balanceUpsSelect" style="width:100%;max-width:520px;padding:10px;border-radius:8px;background:#101d30;color:#e8f1fb;border:1px solid var(--line)" onchange="window.ttcBalanceSelectedUPS=this.value;window.ttcBalanceSimulation=null;render()">${selected}</select></div>`;
+  const sim=window.ttcBalanceSimulation;
+  const chosen=sim?.mode==='AC'&&sim.upsId===selectedId&&sim.kind!=='SWAP'?best.find(c=>c.m.id===sim.mcbId&&c.slot.id===sim.slotId):null;
+  const chosenSwap=sim?.mode==='AC'&&sim.upsId===selectedId&&sim.kind==='SWAP'?bestSwaps.find(c=>c.a.id===sim.mcbId&&c.b.id===sim.otherMcbId):null;
+  const after=chosen?chosen.after:(chosenSwap?chosenSwap.after:phase);
+  const simulation=`<div class="panel" style="padding:14px;margin-top:14px">
+   <div class="sectionbar"><div><h2>Simulasi sebelum & sesudah</h2><p>${chosen?`MOVE: ${clean(chosen.m.number)} ke slot ${clean(chosen.slot.number)} (${chosen.from} → ${chosen.to})`:chosenSwap?`SWAP: ${clean(chosenSwap.a.number)} ↔ ${clean(chosenSwap.b.number)}`:'Pilih rekomendasi MOVE atau SWAP untuk melihat dampak perubahan fase.'}</p></div>${chosen||chosenSwap?'<button class="ghost small" onclick="window.ttcBalanceSimulation=null;render()">Reset simulasi</button>':''}</div>
+   <div class="sourcecols">
+    <div class="sourcebox a"><h3>SEBELUM REBALANCING</h3><div class="phase-readings">${phases(phase)}</div><b>Phase imbalance: ${fmt(currentImbalance,2)}%</b></div>
+    <div class="sourcebox b"><h3>SESUDAH SIMULASI</h3><div class="phase-readings">${phases(after)}</div><b>Phase imbalance: ${fmt(imbalance(after),2)}%</b></div>
+   </div>
+   ${chosen?`<div class="notice"><b>PINDAHKAN MCB</b><br>Asal: <b>${clean(chosen.m.number)}</b> · ${clean(byId(data.ipdus,chosen.m.parentId)?.name||'-')} · Phase ${chosen.from}<br>Rack: <b>${clean(mcbPlace(chosen.m).rack)}</b> · Service: <b>${clean(mcbPlace(chosen.m).service)}</b><br>Tujuan: slot <b>${clean(chosen.slot.number)}</b> · ${clean(chosen.targetPdu.name)} · Phase ${chosen.to}<br>Rack tujuan: <b>${clean(mcbPlace(chosen.slot).rack)}</b> · Service: <b>Slot kosong</b><br>UPS/source: <b>${clean(ups.name)}</b>. Database tidak diubah.</div>`:''}
+   ${chosenSwap?`<div class="notice"><b>TUKAR POSISI MCB (SWAP)</b><br>MCB pertama: <b>${clean(chosenSwap.a.number)}</b> · ${clean(chosenSwap.pa.name)} · Phase ${chosenSwap.a.phase}<br>Rack: <b>${clean(mcbPlace(chosenSwap.a).rack)}</b> · Service: <b>${clean(mcbPlace(chosenSwap.a).service)}</b><br>MCB kedua: <b>${clean(chosenSwap.b.number)}</b> · ${clean(chosenSwap.pb.name)} · Phase ${chosenSwap.b.phase}<br>Rack: <b>${clean(mcbPlace(chosenSwap.b).rack)}</b> · Service: <b>${clean(mcbPlace(chosenSwap.b).service)}</b><br>UPS/source: <b>${clean(ups.name)}</b>. Database tidak diubah.</div>`:''}
+  </div>`;
+  const moveCards=best.map((c,i)=>{
+   const place=mcbPlace(c.m),slotPlace=mcbPlace(c.slot),sourcePdu=byId(data.ipdus,c.m.parentId);
+   const chosenRow=chosen&&chosen.m.id===c.m.id&&chosen.slot.id===c.slot.id;
+   return `<div class="rebalance-action ${i===0?'best':''}"><div class="rebalance-action-head"><b>MOVE · ${i===0?'Rekomendasi utama':'Alternatif '+i}</b><span class="tag">${fmt(c.nextImbalance,2)}% imbalance</span></div><div class="rebalance-route"><div class="rebalance-location"><small>PINDAHKAN DARI</small><b>${clean(c.m.number||'-')}</b><small>${clean(sourcePdu?.name||'IPDU tidak diketahui')} · Phase ${c.from}</small><small>${clean(place.rack)} · ${clean(place.service)}</small></div><div style="text-align:center;font-size:20px">→</div><div class="rebalance-location"><small>PINDAHKAN KE SLOT KOSONG</small><b>${clean(c.slot.number||'-')}</b><small>${clean(c.targetPdu.name)} · Phase ${c.to}</small><small>${c.samePdu?'IPDU yang sama':'IPDU berbeda · UPS/source sama'}</small><small>${clean(slotPlace.rack)} · Slot kosong</small></div></div><div class="rebalance-kpis"><span>Beban ${fmtA(c.m.load)} · Rating slot ${fmt(c.slot.capacity,0)} A</span><span>Perbaikan ${fmt(c.improvement,2)}%</span></div><button class="${chosenRow?'green':'small primary'}" onclick="window.ttcBalanceSimulation={mode:'AC',upsId:'${selectedId}',mcbId:'${c.m.id}',slotId:'${c.slot.id}'};render()">${chosenRow?'Sedang disimulasikan':'Simulasikan MOVE'}</button></div>`;
+  }).join('');
+  const swapCards=bestSwaps.map((c,i)=>{
+   const placeA=mcbPlace(c.a),placeB=mcbPlace(c.b);
+   const chosenRow=chosenSwap&&chosenSwap.a.id===c.a.id&&chosenSwap.b.id===c.b.id;
+   return `<div class="rebalance-action"><div class="rebalance-action-head"><b>SWAP · ${i===0?'Rekomendasi utama':'Alternatif '+i}</b><span class="tag">${fmt(c.nextImbalance,2)}% imbalance</span></div><div class="rebalance-route"><div class="rebalance-location"><small>MCB PERTAMA</small><b>${clean(c.a.number||'-')}</b><small>${clean(c.pa.name)} · Phase ${c.a.phase}</small><small>${clean(placeA.rack)} · ${clean(placeA.service)}</small><small>Beban ${fmtA(c.a.load)}</small></div><div style="text-align:center;font-size:20px">↔</div><div class="rebalance-location"><small>MCB KEDUA</small><b>${clean(c.b.number||'-')}</b><small>${clean(c.pb.name)} · Phase ${c.b.phase}</small><small>${clean(placeB.rack)} · ${clean(placeB.service)}</small><small>Beban ${fmtA(c.b.load)}</small></div></div><div class="rebalance-kpis"><span>${c.samePdu?'IPDU yang sama':'IPDU berbeda · UPS/source sama'}</span><span>Perbaikan ${fmt(c.improvement,2)}%</span></div><button class="${chosenRow?'green':'small primary'}" onclick="window.ttcBalanceSimulation={mode:'AC',kind:'SWAP',upsId:'${selectedId}',mcbId:'${c.a.id}',otherMcbId:'${c.b.id}'};render()">${chosenRow?'Sedang disimulasikan':'Simulasikan SWAP'}</button></div>`;
+  }).join('');
+  const moveList=moveCards||'<div class="notice warn">Belum ada slot kosong yang memenuhi syarat MOVE.</div>';
+  const swapList=swapCards||'<div class="notice warn">Belum ditemukan pasangan MCB yang aman untuk SWAP.</div>';
+  const bestMove=[...best].sort((a,b)=>b.improvement-a.improvement)[0],bestSwap=[...bestSwaps].sort((a,b)=>b.improvement-a.improvement)[0];
+  const preferred=bestMove&&bestSwap?(bestMove.improvement>=bestSwap.improvement?{kind:'MOVE',c:bestMove}:{kind:'SWAP',c:bestSwap}):bestMove?{kind:'MOVE',c:bestMove}:bestSwap?{kind:'SWAP',c:bestSwap}:null;
+  const globalRows=globalPlan.map((x,i)=>`<div class="rebalance-mini">${i+1}. <b>${x.kind}</b> · ${x.kind==='MOVE'?`${clean(x.c.m.number)}: ${clean(byId(data.ipdus,x.c.m.parentId)?.name||'-')} → ${clean(x.c.slot.number)}: ${clean(x.c.targetPdu.name)}`:`${clean(x.c.a.number)} (${clean(x.c.pa.name)}) ↔ ${clean(x.c.b.number)} (${clean(x.c.pb.name)})`} · imbalance ${fmt(imbalance(x.next),2)}%</div>`).join('');
+  const recommendation=`<div class="panel" style="padding:14px;margin-top:12px"><div class="sectionbar"><div><h3>Solusi terbaik</h3><p>Sistem memilih hasil perbaikan terbesar dari MOVE dan SWAP.</p></div></div>${preferred?(preferred.kind==='MOVE'?`<div class="rebalance-action best"><div class="rebalance-action-head"><b>MOVE · Pilihan terbaik</b><span class="tag">${fmt(preferred.c.nextImbalance,2)}%</span></div><div class="rebalance-route"><div class="rebalance-location"><small>ASAL</small><b>${clean(preferred.c.m.number)}</b><small>${clean(byId(data.ipdus,preferred.c.m.parentId)?.name||'-')} · Phase ${preferred.c.from}</small><small>${clean(mcbPlace(preferred.c.m).rack)} · ${clean(mcbPlace(preferred.c.m).service)}</small></div><div style="text-align:center">→</div><div class="rebalance-location"><small>TUJUAN · SLOT KOSONG</small><b>${clean(preferred.c.slot.number)}</b><small>${clean(preferred.c.targetPdu.name)} · Phase ${preferred.c.to}</small><small>${clean(mcbPlace(preferred.c.slot).rack)} · Service belum terpasang</small></div></div><div class="rebalance-kpis"><span>Perbaikan ${fmt(preferred.c.improvement,2)}%</span><span>${fmtA(preferred.c.m.load)}</span></div><button class="small primary" onclick="window.ttcBalanceSimulation={mode:'AC',upsId:'${selectedId}',mcbId:'${preferred.c.m.id}',slotId:'${preferred.c.slot.id}'};render()">Simulasikan solusi</button></div>`:`<div class="rebalance-action best"><div class="rebalance-action-head"><b>SWAP · Pilihan terbaik</b><span class="tag">${fmt(preferred.c.nextImbalance,2)}%</span></div><div class="rebalance-route"><div class="rebalance-location"><small>MCB PERTAMA</small><b>${clean(preferred.c.a.number)}</b><small>${clean(preferred.c.pa.name)} · Phase ${preferred.c.a.phase}</small><small>${clean(mcbPlace(preferred.c.a).rack)} · ${clean(mcbPlace(preferred.c.a).service)}</small></div><div style="text-align:center">↔</div><div class="rebalance-location"><small>MCB KEDUA</small><b>${clean(preferred.c.b.number)}</b><small>${clean(preferred.c.pb.name)} · Phase ${preferred.c.b.phase}</small><small>${clean(mcbPlace(preferred.c.b).rack)} · ${clean(mcbPlace(preferred.c.b).service)}</small></div></div><div class="rebalance-kpis"><span>Perbaikan ${fmt(preferred.c.improvement,2)}%</span></div><button class="small primary" onclick="window.ttcBalanceSimulation={mode:'AC',kind:'SWAP',upsId:'${selectedId}',mcbId:'${preferred.c.a.id}',otherMcbId:'${preferred.c.b.id}'};render()">Simulasikan solusi</button></div>`):'<div class="notice warn">Belum ada rekomendasi yang memenuhi syarat keamanan dan memperbaiki imbalance.</div>'}</div>`;
+  root.innerHTML=top+select+
+   `<div class="rebalance-compact">
+    
+    ${simulation}
+    ${recommendation}
+    ${mcbSelection}
+    <details class="rebalance-details"><summary>Semua rekomendasi MOVE · ${best.length}</summary><div class="rebalance-detail-list">${moveList}</div></details>
+    <details class="rebalance-details"><summary>Semua rekomendasi SWAP · ${bestSwaps.length}</summary><div class="rebalance-detail-list">${swapList}</div></details>
+    <details class="rebalance-details"><summary>Rencana otomatis MOVE + SWAP · ${globalPlan.length} langkah</summary><div class="rebalance-detail-list"><div class="rebalance-kpis"><span>Imbalance awal ${fmt(currentImbalance,2)}%</span><span>Prediksi akhir ${fmt(imbalance(globalState),2)}%</span></div>${globalRows||'<div class="notice">Belum ada kombinasi tambahan yang memperbaiki keseimbangan.</div>'}<div class="notice">Rencana simulasi bertahap. Database tidak diubah.</div></div></details>
+    
+    <div class="notice warn">Rekomendasi adalah simulasi. Sebelum pekerjaan fisik, engineer wajib memverifikasi rating MCB, kapasitas slot, source, kabel, busbar, proteksi, netral, harmonisa, dan redundansi.</div>
+   </div>`;
+  return;
+ }
+ const rectifiers=naturalSort(data.rectifiers.filter(x=>x&&x.id),x=>x.name);
+ if(!rectifiers.length){root.innerHTML=top+totals+'<div class="notice warn">Belum ada data Rectifier untuk menganalisis distribusi DC. Tambahkan Rectifier dan DCPDU terlebih dahulu.</div>';return;}
+ const selectedId=rectifiers.some(x=>x.id===window.ttcBalanceSelectedRectifier)?window.ttcBalanceSelectedRectifier:rectifiers[0].id;
+ window.ttcBalanceSelectedRectifier=selectedId;
+ const rect=byId(data.rectifiers,selectedId);
+ const pdus=naturalSort(data.dcpdus.filter(p=>(p.sourceAId||p.parentId)===rect.id||p.sourceBId===rect.id),p=>p.name);
+ const rectLoad=sumSource(rect,'DC').R;
+ const rectCap=num(rect.capacity);
+ const opts=rectifiers.map(x=>`<option value="${clean(x.id)}" ${x.id===selectedId?'selected':''}>${clean(x.name)}</option>`).join('');
+ const select=`<div class="panel" style="padding:14px;margin-bottom:12px"><label for="balanceRectifierSelect">Pilih Rectifier / DC source</label><select id="balanceRectifierSelect" style="width:100%;max-width:520px;padding:10px;border-radius:8px;background:#101d30;color:#e8f1fb;border:1px solid var(--line)" onchange="window.ttcBalanceSelectedRectifier=this.value;window.ttcBalanceSimulation=null;render()">${opts}</select></div>`;
+ const pduLoad=p=>data.mcbs.filter(m=>m.parentId===p.id).reduce((s,m)=>s+num(m.load),0);
+ const mcbRows=pdus.flatMap(p=>{const feed=(p.sourceAId||p.parentId)===rect.id?'A':'B';return data.mcbs.filter(m=>m.parentId===p.id&&(m.sourceSlot==='B'?'B':'A')===feed&&num(m.load)>0).map(m=>({m,p}));});
+ const currentSim=window.ttcBalanceSimulation;
+ const cards=pdus.map(p=>{
+  const load=pduLoad(p),cap=num(p.capacity),occ=cap>0?load/cap*100:null;
+  return `<div class="card"><div class="cardtop"><div><h3>${clean(p.name)}</h3><div class="sub">Source ${p.sourceBId===rect.id?'B':'A'} · ${data.mcbs.filter(m=>m.parentId===p.id).length} MCB</div></div><span class="tag dc">${cap?fmt(cap,1)+' A':'Kapasitas —'}</span></div><div class="metrics"><div class="metric"><small>LOAD</small><b>${fmt(load,2)} A</b></div><div class="metric"><small>SPARE</small><b>${cap?fmt(Math.max(0,cap-load),2)+' A':'—'}</b></div><div class="metric"><small>OCCUPANCY</small><b>${occ===null?'—':fmt(occ,1)+'%'}</b></div></div>${occ===null?'<div class="sub">Isi kapasitas DCPDU untuk menghitung spare capacity.</div>':occMarkup(occ)}</div>`;
+ }).join('')||'<div class="empty">Belum ada DCPDU yang terhubung ke Rectifier ini.</div>';
+ // DC: hanya usulan pemindahan hipotetis ke DCPDU lain yang terhubung ke Rectifier yang sama,
+ // berada pada feed A/B yang sama, dan kapasitas target diketahui serta cukup.
+ const isAssigned=m=>!!(m.deviceId||data.devices.some(d=>d.sourceA===m.id||d.sourceB===m.id||(d.sourceAIds||[]).includes(m.id)||(d.sourceBIds||[]).includes(m.id)));
+ const emptyDcSlots=data.mcbs.filter(m=>m.system==='DC'&&num(m.load)===0&&!isAssigned(m));
+ const candidates=[];
+ mcbRows.forEach(({m,p})=>{
+  const feed=m.sourceSlot==='B'?'B':'A';
+  // DC tidak memiliki fase R/S/T; pencarian slot berdasarkan feed/source A atau B.
+  emptyDcSlots.filter(slot=>slot.id!==m.id&&(slot.sourceSlot==='B'?'B':'A')===feed&&num(slot.capacity)>=num(m.load))
+   .forEach(slot=>{
+    const t=byId(data.dcpdus,slot.parentId);
+    if(!t||t.id===p.id&&slot.id===m.id)return;
+    const sameRect=(t.sourceAId||t.parentId)===rect.id&&feed==='A'||t.sourceBId===rect.id&&feed==='B';
+    const sourceSame=(p.sourceBId===rect.id?'B':'A')===feed;
+    if(!sameRect||!sourceSame||num(t.capacity)<=0)return;
+    const targetLoad=pduLoad(t),spare=num(t.capacity)-targetLoad;
+    if(t.id!==p.id&&spare+1e-9<num(m.load))return;
+    const sourceAfter=t.id===p.id?targetLoad: pduLoad(p)-num(m.load);
+    const targetAfter=t.id===p.id?targetLoad:targetLoad+num(m.load);
+    const sourceOcc=p.capacity>0?sourceAfter/num(p.capacity)*100:null;
+    const targetOcc=targetAfter/num(t.capacity)*100;
+    candidates.push({m,p,t,slot,sourceAfter,targetAfter,targetOcc,sourceOcc,samePdu:t.id===p.id,feed});
+   });
+ });
+ candidates.sort((a,b)=>Number(b.samePdu)-Number(a.samePdu)||a.targetOcc-b.targetOcc);
+ const chosen=currentSim?.mode==='DC'&&currentSim.rectifierId===selectedId?candidates.find(x=>x.m.id===currentSim.mcbId&&x.slot.id===currentSim.slotId):null;
+ const rows=candidates.slice(0,50).map((c,i)=>{
+  const rack=byId(data.racks,c.m.rackId),dev=byId(data.devices,c.m.deviceId);
+  const chosenRow=chosen&&chosen.m.id===c.m.id&&chosen.slot.id===c.slot.id;
+  return `<div class="rebalance-action ${i===0?'best':''}"><div class="rebalance-action-head"><b>MOVE DC · ${i===0?'Rekomendasi utama':'Alternatif '+i}</b><span class="tag">Feed ${c.feed}</span></div><div class="rebalance-route"><div class="rebalance-location"><small>PINDAHKAN DARI</small><b>${clean(c.m.number||'-')}</b><small>${clean(c.p.name)} · DCPDU asal</small><small>${clean(rack?.name||c.m.rackName||'Rack —')} · ${clean(dev?.name||c.m.deviceName||'Service —')}</small></div><div style="text-align:center;font-size:20px">→</div><div class="rebalance-location"><small>PINDAHKAN KE SLOT KOSONG</small><b>${clean(c.slot.number||'-')}</b><small>${clean(c.t.name)} · DCPDU tujuan</small><small>Feed ${c.feed} · Rectifier sama</small></div></div><div class="rebalance-kpis"><span>Beban ${fmt(c.m.load,2)} A · Rating ${fmt(c.slot.capacity,0)} A</span><span>Occupancy tujuan ${fmt(c.targetOcc,1)}%</span></div><button class="${chosenRow?'green':'small primary'}" onclick="window.ttcBalanceSimulation={mode:'DC',rectifierId:'${selectedId}',mcbId:'${c.m.id}',slotId:'${c.slot.id}'};render()">${chosenRow?'Sedang disimulasikan':'Simulasikan MOVE'}</button></div>`;
+ }).join('');
+ const table=rows?`<div class="rebalance-detail-list">${rows}</div>`:'<div class="notice warn">Belum ada slot MCB DC kosong yang sesuai. Pastikan rating, kapasitas DCPDU, Rectifier, dan feed A/B sama.</div>';
+ const simPanel=chosen?`<div class="panel" style="padding:14px;margin-top:14px"><div class="sectionbar"><div><h2>Simulasi sebelum & sesudah</h2><p>MCB ${clean(chosen.m.number)} → slot ${clean(chosen.slot.number)} · ${fmt(chosen.m.load,2)} A · Feed ${chosen.feed}</p></div><button class="ghost small" onclick="window.ttcBalanceSimulation=null;render()">Reset simulasi</button></div><div class="sourcecols"><div class="sourcebox a"><h3>SEBELUM</h3><p>${clean(chosen.p.name)}: ${fmt(pduLoad(chosen.p),2)} A</p>${chosen.t.id!==chosen.p.id?`<p>${clean(chosen.t.name)}: ${fmt(pduLoad(chosen.t),2)} A</p>`:''}</div><div class="sourcebox b"><h3>SESUDAH SIMULASI</h3><p>${clean(chosen.p.name)}: ${fmt(chosen.sourceAfter,2)} A</p>${chosen.t.id!==chosen.p.id?`<p>${clean(chosen.t.name)}: ${fmt(chosen.targetAfter,2)} A (${fmt(chosen.targetOcc,1)}% kapasitas)</p>`:`<p>Beban DCPDU tetap ${fmt(chosen.targetAfter,2)} A; relokasi hanya ke slot MCB kosong pada panel yang sama.</p>`}</div></div><div class="notice">DCPDU tujuan memakai Rectifier dan feed ${chosen.feed} yang sama. DC tidak memiliki fase R/S/T; pemilihan slot mengikuti feed dan kompatibilitas rating. Database tidak diubah.</div></div>`:'<div class="panel" style="padding:14px;margin-top:14px"><h3>Simulasi sebelum & sesudah</h3><div class="sub">Pilih rekomendasi untuk membandingkan load DCPDU asal dan tujuan.</div></div>';
+ root.innerHTML=top+select+
+  `<div class="rebalance-compact">
+   <div class="panel" style="padding:13px"><div class="sectionbar"><div><h3>${clean(rect.name)}</h3><p>Ringkasan beban DC · ${pdus.length} DCPDU</p></div><span class="tag">${rectCap?fmt(rectLoad/rectCap*100,1)+'% terpakai':'Kapasitas belum diisi'}</span></div><div class="rebalance-summary"><div class="metric"><small>TOTAL LOAD</small><b>${fmt(rectLoad,2)} A</b></div><div class="metric"><small>KAPASITAS</small><b>${rectCap?fmt(rectCap,2)+' A':'—'}</b></div><div class="metric"><small>REKOMENDASI</small><b>${candidates.length}</b></div></div></div>
+   <details class="rebalance-details"><summary>Lihat beban setiap DCPDU · ${pdus.length}</summary><div class="rebalance-detail-list">${cards}</div></details>
+   ${simPanel}
+   <details class="rebalance-details" open><summary>Rekomendasi pemindahan · ${candidates.length}</summary>${table}</details>
+   <div class="notice warn">Rekomendasi hanya simulasi. Verifikasi source, feed A/B, polaritas, rating MCB, kabel, busbar, proteksi, dan redundansi sebelum pekerjaan fisik. Database tidak diubah.</div>
+  </div>`;
+}
+
 function renderHome(root){
  setCrumb([{label:'Overview'}]);
  let totalLoad=data.ups.reduce((a,x)=>a+Object.values(sumSource(x,'AC')).reduce((u,v)=>u+v,0),0);
@@ -818,7 +1114,87 @@ function topologyTap(keyUI,key){
  const keys=[key,...topologyDescendantKeys(key)];
  keys.forEach(k=>{const ui=topologyUiKey(k);const el=document.querySelector(`[data-topology-card-key="${CSS.escape(ui)}"]`);if(el)el.classList.add('topology-card-highlight');});
 }
-function topologyEditPanel(id){const p=(data.topologyPanels||[]).find(x=>String(x.id)===String(id));if(!p)return;const next=prompt('Ubah nama panel:',p.name||'');if(next===null)return;const name=next.trim();if(!name)return alert('Nama panel tidak boleh kosong.');p.name=name;save();try{localStorage.setItem('ttc_topology_panel_recovery_v1',JSON.stringify({panels:data.topologyPanels||[],links:(data.topologyLinks||[]).filter(e=>String(e.from||'').startsWith('panel:')||String(e.to||'').startsWith('panel:'))}));}catch(e){}render();}
+function topologyEditPanel(id){
+ const p=(data.topologyPanels||[]).find(x=>String(x.id)===String(id));if(!p)return;
+ const next=prompt('Nama panel:',p.name||'');if(next===null)return;const name=next.trim();if(!name)return alert('Nama panel tidak boleh kosong.');
+ const legacyCap=p.capacity??p.capacityKva??'';
+ const capText=prompt('Kapasitas nominal panel:',legacyCap);if(capText===null)return;
+ const unitText=prompt('Satuan kapasitas: ketik A atau kVA',p.capacityUnit||(p.capacityKva!=null?'kVA':'A'));if(unitText===null)return;
+ const unit=String(unitText).trim().toUpperCase()==='KVA'?'kVA':String(unitText).trim().toUpperCase()==='A'?'A':'';
+ if(!unit)return alert('Satuan harus A atau kVA.');
+ const loadText=prompt('Load langsung panel (kosongkan bila dihitung dari perangkat turunan):',p.load??'');if(loadText===null)return;
+ const loadUnitText=prompt('Satuan load: ketik A atau kVA',p.loadUnit||unit);if(loadUnitText===null)return;
+ const loadUnit=String(loadUnitText).trim().toUpperCase()==='KVA'?'kVA':String(loadUnitText).trim().toUpperCase()==='A'?'A':'';
+ if(!loadUnit)return alert('Satuan load harus A atau kVA.');
+ const parse=v=>{if(String(v).trim()==='')return null;const n=Number(String(v).replace(',','.'));return Number.isFinite(n)&&n>=0?n:NaN;};
+ const cap=parse(capText),load=parse(loadText);if(Number.isNaN(cap)||Number.isNaN(load))return alert('Kapasitas dan load harus berupa angka nol atau lebih.');
+ p.name=name;p.capacity=cap;p.capacityUnit=unit;p.load=load;p.loadUnit=loadUnit;delete p.capacityKva;delete p.loadKva;save();
+ try{localStorage.setItem('ttc_topology_panel_recovery_v1',JSON.stringify({panels:data.topologyPanels||[],links:(data.topologyLinks||[]).filter(e=>String(e.from||'').startsWith('panel:')||String(e.to||'').startsWith('panel:'))}));}catch(e){}
+ render();
+}
+function topologyDeletePanel(id){
+ const panel=(data.topologyPanels||[]).find(x=>String(x.id)===String(id));if(!panel)return;
+ const key='panel:'+panel.id;
+ const incoming=(data.topologyLinks||[]).find(e=>e.to===key);
+ const outgoing=(data.topologyLinks||[]).filter(e=>e.from===key);
+ const childNames=outgoing.map(e=>topologyNodeInfo(e.to)?.label||e.to);
+ const detail=childNames.length?' Cabang di bawahnya akan dipindahkan ke induk panel ini (atau menjadi jalur utama jika panel ini tidak memiliki induk).':'';
+ if(!confirm('Hapus panel “'+panel.name+'” dari Topology?'+detail+' Data inventori AC/DC tidak akan dihapus.'))return;
+ const parentKey=incoming?.from||'';
+ data.topologyLinks=(data.topologyLinks||[]).filter(e=>e.from!==key&&e.to!==key);
+ data.topologySourceLinks=(data.topologySourceLinks||[]).filter(e=>e.from!==key&&e.to!==key);
+ if(parentKey){outgoing.forEach(e=>{if(!(data.topologyLinks||[]).some(x=>x.to===e.to)){data.topologyLinks.push({id:uid(),from:parentKey,to:e.to});}});}
+ data.topologyPanels=(data.topologyPanels||[]).filter(x=>String(x.id)!==String(id));
+ logActivity('DELETE','TOPOLOGY PANEL',panel.name,panel,null);save();
+ try{localStorage.setItem('ttc_topology_panel_recovery_v1',JSON.stringify({panels:data.topologyPanels||[],links:(data.topologyLinks||[]).filter(e=>String(e.from||'').startsWith('panel:')||String(e.to||'').startsWith('panel:'))}));}catch(e){}
+ render();
+}
+function topologyLoadKvaForMcb(m){
+ if(!m)return 0;
+ const amps=m.type==='3P'?num(m.loadR)+num(m.loadS)+num(m.loadT):num(m.load);
+ return Math.max(0,amps)*(380/Math.sqrt(3))/1000;
+}
+function topologyToKva(value,unit){return unit==='A'?Math.max(0,num(value))*(380/Math.sqrt(3))/1000:Math.max(0,num(value));}
+function topologyFromKva(value,unit){return unit==='A'?Math.max(0,value)*1000/(Math.sqrt(3)*380):Math.max(0,value);}
+function topologyNodeLoadKva(key,visited=new Set()){
+ if(!key||visited.has(key))return 0;
+ const next=new Set(visited);next.add(key);const n=topologyNodeInfo(key);if(!n)return 0;
+ if(n.type==='mcb')return topologyLoadKvaForMcb(n.item||byId(data.mcbs,n.id));
+ const item=n.item||{};
+ if(item.load!==undefined&&item.load!==null&&String(item.load)!=='')return topologyToKva(item.load,item.loadUnit||item.capacityUnit||'kVA');
+ const edges=(data.topologyLinks||[]).filter(e=>e.from===key);let total=0;const seen=new Set();
+ edges.forEach(e=>{if(!seen.has(e.to)){seen.add(e.to);total+=topologyNodeLoadKva(e.to,next);}});
+ if(!edges.length&&(n.type==='ipdu'||n.type==='dcpdu'))(data.mcbs||[]).filter(m=>m.parentId===n.id).forEach(m=>{total+=topologyLoadKvaForMcb(m);});
+ return total;
+}
+function topologyDescendantLoadKva(key){return topologyNodeLoadKva(key);}
+function topologyPanelMetricHtml(n){
+ if(!['panel','ups','ipdu'].includes(n.type))return '';
+ const item=n.item||{},rawCap=item.capacity??item.capacityKva,cap=Number(rawCap);
+ const unit=item.capacityUnit||(item.capacityKva!=null?'kVA':'kVA');
+ const hasCap=rawCap!==null&&rawCap!==undefined&&rawCap!==''&&Number.isFinite(cap)&&cap>0;
+ const loadKva=topologyDescendantLoadKva(n.key);
+ const hasLoad=(item.load!==null&&item.load!==undefined&&String(item.load)!=='')||(data.topologyLinks||[]).some(e=>e.from===n.key)||((n.type==='ipdu'||n.type==='dcpdu')&&(data.mcbs||[]).some(m=>m.parentId===n.id));
+ const loadShown=topologyFromKva(loadKva,unit),loadUnit=unit==='A'?'A':'kVA';
+ const capacityShown=hasCap?cap.toLocaleString('id-ID')+' '+unit:'—';
+ const occ=hasCap&&hasLoad?(loadShown/cap)*100:null,shownOcc=occ===null?'—':`${occ.toFixed(1).replace(/\.0$/,'')}%`;
+ const width=occ===null?0:Math.max(0,Math.min(100,occ)),color=occ===null?'#64748b':occ>=100?'#ef4444':occ>=85?'#f59e0b':occ>=70?'#eab308':'#34c879';
+ return `<div class="topology-panel-metrics"><span>Kapasitas: <b>${capacityShown}</b></span><span>Load: <b>${hasLoad?loadShown.toLocaleString('id-ID',{maximumFractionDigits:2})+' '+loadUnit:'—'}</b></span><span>Occupancy: <b>${shownOcc}</b><span class="topology-occupancy-track"><i style="width:${width}%;background:${color}"></i></span></span></div>`;
+}
+function topologySourceInputBlock(targetKey){
+ const rows=(data.topologySourceLinks||[]).filter(x=>x.to===targetKey).map(x=>({edge:x,node:topologyNodeInfo(x.from)})).filter(x=>x.node);
+ if(!rows.length)return '';
+ return `<div class="topology-source-block"><div class="topology-source-title">INPUT SUPLAI TAMBAHAN</div>${rows.map(({edge,node})=>`<div class="topology-source-row"><span class="source-label">${edge.input==='2'?'🔴':'🟢'} <b>Input ${clean(edge.input||'1')}</b> · ${clean(node.label)}</span><button class="small ghost" onclick="topologyDisconnectSource('${clean(edge.id)}')">Lepas</button></div>`).join('')}</div>`;
+}
+function topologyConnectSource(){
+ const from=topologyResolveNode(document.getElementById('topSourceFrom')?.value||''),to=topologyResolveNode(document.getElementById('topSourceTo')?.value||''),input=document.getElementById('topSourceInput')?.value||'1';
+ if(!from||!to)return alert('Pilih perangkat sumber dan panel penerima dari rekomendasi.');if(from.key===to.key)return alert('Sumber dan panel penerima tidak boleh sama.');
+ data.topologySourceLinks=data.topologySourceLinks||[];
+ if(data.topologySourceLinks.some(x=>x.to===to.key&&String(x.input)===String(input)))return alert('Input tersebut sudah terhubung.');
+ if(data.topologySourceLinks.some(x=>x.from===from.key&&x.to===to.key))return alert('Sumber tersebut sudah terhubung ke panel penerima.');
+ data.topologySourceLinks.push({id:uid(),from:from.key,to:to.key,input:String(input)});save();render();
+}
+function topologyDisconnectSource(id){if(!confirm('Lepaskan koneksi input suplai ini? Hierarki panel utama tidak akan berubah.'))return;data.topologySourceLinks=(data.topologySourceLinks||[]).filter(x=>x.id!==id);save();render();}
 function topologyAcNode(key,depth=0,visited=new Set()){
  const n=topologyNodeInfo(key);if(!n||visited.has(key))return '';const next=new Set(visited);next.add(key);
  const edges=(data.topologyLinks||[]).filter(e=>e.from===key),kids=edges.map(e=>topologyNodeInfo(e.to)).filter(Boolean);
@@ -827,11 +1203,11 @@ function topologyAcNode(key,depth=0,visited=new Set()){
  let children='';
  if(treeIsOpen(keyUI)){
   if(n.type==='mcb')children=mcbTopologyDetails(n.item||byId(data.mcbs,n.id));
-  else children=kids.map(k=>topologyAcNode(k.key,depth+1,next)).join('')||'<div class="tree-empty">Belum ada perangkat turunan.</div>';
+  else children=topologySourceInputBlock(n.key)+kids.map(k=>topologyAcNode(k.key,depth+1,next)).join('')||'<div class="tree-empty">Belum ada perangkat turunan.</div>';
  }
  const cardButton=`<button class="tree-toggle topology-card" data-topology-card-key="${clean(keyUI)}" type="button" aria-expanded="${treeIsOpen(keyUI)}" oncontextmenu="event.preventDefault();return false;" onclick="topologyTap('${clean(keyUI)}','${clean(n.key)}')"><span class="tree-chevron">›</span><span class="tree-title">${icon} ${clean(n.label)}</span><span class="tree-meta">${meta}${childCount?` · ${childCount} turunan`:''}</span></button>`;
- const editButton=n.type==='panel'?`<button class="small ghost topology-edit-name" type="button" onclick="topologyEditPanel('${clean(n.id)}')">✏️ Edit</button>`:'';
- return `<div class="dist-node" style="margin-left:${depth?14:0}px"><div class="topology-card-row">${cardButton}${editButton}</div>${children?`<div class="tree-children">${children}</div>`:''}</div>`;
+ const editButton=n.type==='panel'?`<span class="topology-panel-actions"><button class="small ghost topology-edit-name" type="button" onclick="topologyEditPanel('${clean(n.id)}')">✏️ Edit</button><button class="small danger topology-delete-panel" type="button" onclick="topologyDeletePanel('${clean(n.id)}')">Hapus</button></span>`:'';
+ return `<div class="dist-node" style="margin-left:${depth?14:0}px"><div class="topology-card-row">${cardButton}${editButton}</div>${topologyPanelMetricHtml(n)}${children?`<div class="tree-children">${children}</div>`:''}</div>`;
 }
 function ensureTopologyLinks(){if(Array.isArray(data.topologyLinks))return;data.topologyLinks=[];const add=(a,b)=>{if(a&&b)data.topologyLinks.push({id:uid(),from:a,to:b});};(data.ups||[]).forEach(x=>(data.ipdus||[]).filter(y=>y.parentId===x.id).forEach(y=>add('ups:'+x.id,'ipdu:'+y.id)));(data.rectifiers||[]).forEach(x=>(data.dcpdus||[]).filter(y=>(y.sourceAId||y.parentId)===x.id||y.sourceBId===x.id).forEach(y=>add('rectifier:'+x.id,'dcpdu:'+y.id)));(data.ipdus||[]).forEach(x=>(data.mcbs||[]).filter(y=>y.parentId===x.id).forEach(y=>add('ipdu:'+x.id,'mcb:'+y.id)));(data.dcpdus||[]).forEach(x=>(data.mcbs||[]).filter(y=>y.parentId===x.id).forEach(y=>add('dcpdu:'+x.id,'mcb:'+y.id)));}
 function topologyNodeCatalog(){
@@ -854,16 +1230,16 @@ function topologyAddPanel(){
  else if(parent)targets=[parent];
  if(!name)return alert('Isi nama panel terlebih dahulu.');
  if(parentText&&!targets.length)return alert('Perangkat tujuan belum dikenali. Ketik nama perangkat lengkap atau pilih dari rekomendasi.');
- if(!targets.length)return alert('Pilih perangkat tujuan terlebih dahulu.');
  data.topologyPanels=data.topologyPanels||[];data.topologyLinks=data.topologyLinks||[];
  const id=uid(),panelKey='panel:'+id;
- data.topologyPanels.push({id,name});
+ data.topologyPanels.push({id,name,capacity:null,capacityUnit:'A'});
+
+ // Perangkat tujuan bersifat opsional.
+ // Jika dikosongkan, panel dibuat mandiri tanpa hubungan ke perangkat lain.
  targets.forEach(target=>{
-  const incoming=data.topologyLinks.filter(e=>e.to===target.key);
   const outgoing=data.topologyLinks.filter(e=>e.from===target.key);
   if(position==='before'){
-   // Add a parallel/sibling panel only: do not reroute, replace, or alter the existing target (e.g. P/I).
-   // The new panel is intentionally left unconnected so the user can connect it later via Hubungkan Perangkat Existing.
+   // Panel baru tetap mandiri/sejajar; hubungan perangkat existing tidak diubah.
   }else{
    data.topologyLinks=data.topologyLinks.filter(e=>e.from!==target.key);
    data.topologyLinks.push({id:uid(),from:target.key,to:panelKey});
@@ -914,18 +1290,19 @@ function renderTopology(root){
   const key=`top:device:${d.id}`;
   return `<div class="dist-node">${treeButton(key,clean(d.name),clean(byId(data.racks,d.rackId)?.name||'Rack belum ditentukan'),'▣')}${treeIsOpen(key)?`<div class="tree-children"><div class="sourcecols"><div class="sourcebox a"><h3>Source A</h3><div class="sub">${clean(sourceLabel(byId(data.mcbs,d.sourceA)))}</div></div><div class="sourcebox b"><h3>Source B</h3><div class="sub">${clean(sourceLabel(byId(data.mcbs,d.sourceB)))}</div></div></div><div class="tree-leaf sub">Posisi U: ${clean(d.position||'Belum diisi')}${d.notes?' · '+clean(d.notes):''}</div></div>`:''}</div>`;
  }).join('');
- root.innerHTML=`<div class="sectionbar"><div><div class="eyebrow">ELECTRICAL MAP</div><h2>Topology</h2><p>Buka UPS untuk melihat IPDU, lalu buka IPDU untuk melihat MCB. Detail Rack dan Service dibuka dari masing-masing MCB.</p></div><div class="toolbar"><input data-focus-key="main-search" autocomplete="off" placeholder="Cari UPS / PDU / MCB / perangkat..." value="${clean(search)}" oninput="search=this.value;render()"><button class="ghost" onclick="window.print()">Cetak</button></div></div>
- <div class="notice">Tekan judul dropdown untuk menampilkan struktur yang diperlukan. Setiap tingkat di dalamnya tetap dapat dibuka atau ditutup sendiri.</div>
+ root.innerHTML=`<div class="sectionbar"><div><div class="eyebrow">ELECTRICAL MAP</div><h2>Topology</h2><p>Jalur distribusi ditata bertingkat agar mudah dibaca. Buka setiap perangkat untuk menelusuri cabang hingga MCB, Rack, dan Service.</p></div><div class="toolbar"><input data-focus-key="main-search" autocomplete="off" placeholder="Cari UPS / PDU / MCB / perangkat..." value="${clean(search)}" oninput="search=this.value;render()"><button class="ghost" onclick="window.print()">Cetak</button></div></div>
+ <div class="notice">Diagram ditampilkan bertingkat: sumber di bagian atas, cabang perangkat di bawahnya. Buka hanya jalur yang ingin diperiksa agar tampilan tetap ringkas.</div>
  <details class="topology-dropdown" ${topologySectionOpen.ac?'open':''} ontoggle="setTopologySection('ac',this.open)"><summary><span>⚡ AC Topology</span><small>UPS → IPDU → MCB → Rack / Service</small></summary><div class="topology-content">${topologySystem('AC',q)}</div></details>
  <details class="topology-dropdown" ${topologySectionOpen.dc?'open':''} ontoggle="setTopologySection('dc',this.open)"><summary><span>⎓ DC Topology</span><small>Rectifier → DCPDU → MCB → Rack / Service</small></summary><div class="topology-content">${topologySystem('DC',q)}</div></details>
  <details class="topology-dropdown" ${topologySectionOpen.devices?'open':''} ontoggle="setTopologySection('devices',this.open)"><summary><span>▣ Device power paths</span><small>Source A / Source B setiap perangkat</small></summary><div class="topology-content"><div class="dist-tree">${devices||'<div class="empty">Belum ada perangkat.</div>'}</div></div></details>
  <details class="topology-dropdown"><summary><span>＋ Tambah Panel & Atur Hubungan Topology</span><small>Perubahan hanya untuk susunan Topology</small></summary><div class="topology-content">
  <div class="notice">Lepaskan hubungan lama dari jalur Topology, lalu sambungkan perangkat existing melalui panel baru. Hubungan asli pada menu AC/DC dan inventori tetap aman.</div>
- <div class="topology-editor-panel"><h3>Tambah Panel</h3><div class="toolbar" style="flex-wrap:wrap"><input id="topPanelName" placeholder="Nama panel baru"><input id="topPanelParent" list="topology-parent-options" placeholder="Ketik nama perangkat yang akan disambungkan">${parentListHtml}<select id="topPanelPosition"><option value="before">Panel berada SEBELUM perangkat</option><option value="after">Panel berada SESUDAH perangkat</option></select><button class="primary" onclick="topologyAddPanel()">Tambah Panel</button></div></div>
+ <div class="topology-editor-panel"><h3>Tambah Panel</h3><div class="toolbar" style="flex-wrap:wrap"><input id="topPanelName" placeholder="Nama panel baru"><input id="topPanelParent" list="topology-parent-options" placeholder="Perangkat tujuan (opsional — boleh dikosongkan)">${parentListHtml}<select id="topPanelPosition"><option value="before">Panel berada SEBELUM perangkat</option><option value="after">Panel berada SESUDAH perangkat</option></select><button class="primary" onclick="topologyAddPanel()">Tambah Panel</button></div></div>
  <div class="topology-editor-panel"><h3>Atur Panel Sibling (Sejajar)</h3><div class="toolbar" style="flex-wrap:wrap"><input id="topSiblingMoving" list="topology-parent-options" placeholder="Panel yang dipindahkan"> <input id="topSiblingReference" list="topology-parent-options" placeholder="Perangkat referensi untuk posisi sejajar"><button class="primary" onclick="topologyMakeSibling()">Jadikan Sejajar</button></div><small>Memindahkan panel manual ke tingkat induk yang sama dengan perangkat referensi. Cabang turunannya tetap dipertahankan.</small></div>
  <div class="topology-editor-panel"><h3>Hubungkan Perangkat Existing</h3><div class="toolbar" style="flex-wrap:wrap"><input id="topLinkFrom" list="topology-from-options" placeholder="Ketik perangkat asal">${fromListHtml}<input id="topLinkTo" list="topology-to-options" placeholder="Ketik perangkat tujuan">${toListHtml}<button class="primary" onclick="topologyConnect()">Hubungkan</button></div></div>
+ <div class="topology-editor-panel"><h3>Hubungkan Input Suplai Tambahan (Multi-Input)</h3><p class="sub">Koneksi ini hanya menunjukkan sumber suplai. Tidak memindahkan TOB dari LVMDP induknya dan tidak mengubah garis hierarki.</p><div class="toolbar" style="flex-wrap:wrap"><input id="topSourceFrom" list="topology-from-options" placeholder="Sumber, contoh TOB Genset"><input id="topSourceTo" list="topology-to-options" placeholder="Panel penerima, contoh COS DP 7"><select id="topSourceInput"><option value="1">Input 1</option><option value="2">Input 2</option></select><button class="primary" onclick="topologyConnectSource()">Tambah input</button></div></div>
  </div></details>
- <style>.topology-editor-panel{background:#15243a;border:1px solid #2b405c;border-radius:12px;padding:12px;margin:10px 0}.topology-editor-panel h3{margin:0 0 10px;color:#dcecff;font-size:14px}</style>`;
+ <style>.topology-editor-panel{background:#15243a;border:1px solid #2b405c;border-radius:12px;padding:12px;margin:10px 0}.topology-editor-panel h3{margin:0 0 10px;color:#dcecff;font-size:14px}.topology-panel-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}.topology-delete-panel{white-space:nowrap}</style>`;
 }
 
 function distributionFeed(name){const m=String(name||'').trim().match(/(?:^|[-_\s])([AB])$/i);return m?m[1].toUpperCase():'';}
@@ -1084,7 +1461,7 @@ function downloadDistributionPdf(){
  const label=l=>{const arr=({ups:data.ups,rectifier:data.rectifiers,ipdu:data.ipdus,dcpdu:data.dcpdus,mcb:data.mcbs,rack:data.racks,device:data.devices})[l.inventoryType]||[];const item=byId(arr,l.inventoryId);return item?.name||item?.number||'Inventori tidak ditemukan';};
  const included=new Set();chosen.forEach(id=>{included.add(id);distributionDescendants(id).forEach(p=>included.add(p.id));});
  const roots=chosen.filter(id=>{let p=byId(panels,id),guard=0;while(p?.parentId&&guard++<100){if(chosen.includes(p.parentId))return false;p=byId(panels,p.parentId);}return true;});
- line('ELECTRICAL DISTRIBUTION',17,true,[20,75,115]);line('TTC BSD | Laporan jalur distribusi listrik',9,false,[90,105,125]);line('Tanggal: '+new Date().toLocaleString('id-ID'),8,false,[90,105,125]);y+=3;
+ line('ELECTRICAL DISTRIBUTION',17,true,[20,75,115]);line("DC Inventorie's Facility | Laporan jalur distribusi listrik",9,false,[90,105,125]);line('Tanggal: '+new Date().toLocaleString('id-ID'),8,false,[90,105,125]);y+=3;
  function writePanel(panel,depth=0){if(!panel||!included.has(panel.id))return;const f=inheritedDistributionFeed(panel),color=f==='A'?[220,38,38]:f==='B'?[37,99,235]:[40,55,75];line('— '.repeat(Math.min(depth,4))+panel.name,12,true,color);line(`Lantai: ${panel.floor||'—'} | Lokasi: ${panel.location||'—'} | Kapasitas: ${panel.capacity??'—'} ${panel.capacityUnit||'A'} | Jalur: ${f||'—'}`,8,false,[90,105,125]);const own=links.filter(l=>l.panelId===panel.id);if(own.length)own.forEach(l=>line(`Inventori: ${label(l)} (${String(l.inventoryType||'').toUpperCase()})${l.feed?' | Feed '+l.feed:''}`,9,false,[55,65,80]));else line('Inventori terhubung: —',8,false,[125,135,148]);panels.filter(p=>p.parentId===panel.id).forEach(child=>writePanel(child,depth+1));y+=2;}
  roots.forEach(id=>writePanel(byId(panels,id)));doc.save('TTC_BSD_Electrical_Distribution.pdf');logActivity('EXPORT','ELECTRICAL DISTRIBUTION PDF','TTC_BSD_Electrical_Distribution.pdf',{selectedPanels:chosen},{includedPanels:[...included]});save();closeModal();
 }
@@ -1183,8 +1560,8 @@ function openForm(type,id=''){
  const srcOptions=sys=>naturalSort(sys==='AC'?data.ups:data.rectifiers,x=>x.name).map(x=>({value:x.id,label:x.name}));
  const pduOptions=sys=>naturalSort(pduArr(sys),x=>x.name).map(x=>({value:x.id,label:x.name+' ('+(byId(srcArr(sys),x.parentId)?.name||'')+')'}));
  const mcbOptions=data.mcbs.map(x=>({value:x.id,label:(x.system||'')+' · '+sourceLabel(x)}));
- if(['ups','rectifier'].includes(type)){let sys=type==='ups'?'AC':'DC';fields+=formField('Nama', 'name',item.name,'text',null,false,true)+(type==='ups'?formField('Source','sourceSlot',item.sourceSlot||inferSourceSlot(item),'text',[{value:'A',label:'Source A — Merah'},{value:'B',label:'Source B — Biru'}],false,true):'')+(sys==='DC'?formField('Tegangan DC (V)','voltage',item.voltage,'number',null,false,true):formField('Tegangan AC (V)','voltage',item.voltage||400,'number'))+formField('Kapasitas', 'capacity',item.capacity,'number')+formField('Satuan kapasitas','capacityUnit',item.capacityUnit||(sys==='AC'?'kVA':'A'),'text',[{value:'A',label:'Ampere (A)'},{value:'kVA',label:'kVA'}])+formField('Lokasi / Lantai','location',item.location,'text',null,true);}
- if(type==='ipdu'){const parentSlot=byId(data.ups,item.parentId)?.sourceSlot||'A';fields+=formField('Nama','name',item.name,'text',null,false,true)+formField('Source','sourceSlot',item.sourceSlot||parentSlot,'text',[{value:'A',label:'Source A — Merah'},{value:'B',label:'Source B — Biru'}],false,true)+formField('Induk UPS','parentId',item.parentId,'text',srcOptions('AC'),false,true)+formField('Tegangan AC (V)','voltage',item.voltage||400,'number')+formField('Kapasitas','capacity',item.capacity,'number')+formField('Satuan kapasitas','capacityUnit',item.capacityUnit||'kVA','text',[{value:'A',label:'Ampere (A)'},{value:'kVA',label:'kVA'}])+formField('Lokasi / Lantai','location',item.location,'text',null,true);}
+ if(['ups','rectifier'].includes(type)){let sys=type==='ups'?'AC':'DC';fields+=formField('Nama', 'name',item.name,'text',null,false,true)+(type==='ups'?formField('Source','sourceSlot',item.sourceSlot||inferSourceSlot(item),'text',[{value:'A',label:'Source A — Merah'},{value:'B',label:'Source B — Biru'}],false,true):'')+(sys==='DC'?formField('Tegangan DC (V)','voltage',item.voltage,'number',null,false,true):formField('Tegangan AC (V)','voltage',item.voltage||400,'number'))+formField('Kapasitas', 'capacity',item.capacity,'number')+formField('Satuan kapasitas','capacityUnit',item.capacityUnit||(sys==='AC'?'kVA':'A'),'text',[{value:'A',label:'Ampere (A)'},{value:'kVA',label:'kVA'}])+formField('Load langsung (opsional)','load',item.load,'number')+formField('Satuan load','loadUnit',item.loadUnit||item.capacityUnit||(sys==='AC'?'kVA':'A'),'text',[{value:'A',label:'Ampere (A)'},{value:'kVA',label:'kVA'}])+formField('Lokasi / Lantai','location',item.location,'text',null,true);}
+ if(type==='ipdu'){const parentSlot=byId(data.ups,item.parentId)?.sourceSlot||'A';fields+=formField('Nama','name',item.name,'text',null,false,true)+formField('Source','sourceSlot',item.sourceSlot||parentSlot,'text',[{value:'A',label:'Source A — Merah'},{value:'B',label:'Source B — Biru'}],false,true)+formField('Induk UPS','parentId',item.parentId,'text',srcOptions('AC'),false,true)+formField('Tegangan AC (V)','voltage',item.voltage||400,'number')+formField('Kapasitas','capacity',item.capacity,'number')+formField('Satuan kapasitas','capacityUnit',item.capacityUnit||'kVA','text',[{value:'A',label:'Ampere (A)'},{value:'kVA',label:'kVA'}])+formField('Load langsung (opsional)','load',item.load,'number')+formField('Satuan load','loadUnit',item.loadUnit||item.capacityUnit||'kVA','text',[{value:'A',label:'Ampere (A)'},{value:'kVA',label:'kVA'}])+formField('Lokasi / Lantai','location',item.location,'text',null,true);}
  if(type==='dcpdu'){
   const sourceSlot=item.sourceSlot==='B'?'B':'A';
   const rectifierId=sourceSlot==='B'?(item.sourceBId||item.sourceAId||item.parentId||selectedSource||''):(item.sourceAId||item.parentId||item.sourceBId||selectedSource||'');
@@ -1194,6 +1571,8 @@ function openForm(type,id=''){
    +formField('Tegangan DC (V)','voltage',item.voltage,'number',null,false,true)
    +formField('Kapasitas','capacity',item.capacity,'number')
    +formField('Satuan kapasitas','capacityUnit',item.capacityUnit||'A','text',[{value:'A',label:'Ampere (A)'},{value:'kVA',label:'kVA'}])
+   +formField('Load langsung (opsional)','load',item.load,'number')
+   +formField('Satuan load','loadUnit',item.loadUnit||item.capacityUnit||'A','text',[{value:'A',label:'Ampere (A)'},{value:'kVA',label:'kVA'}])
    +formField('Lokasi / Lantai','location',item.location,'text',null,true);
  }
  if(type==='mcb'){
@@ -1224,10 +1603,11 @@ function closeModal(){document.getElementById('modal').classList.remove('show')}
 function saveForm(type,id,fd){
  let v=Object.fromEntries(fd.entries()),old=id?JSON.parse(JSON.stringify(findItem(type,id))):{},obj={...old,...v,id:id||uid()};
  ['capacity','load','loadR','loadS','loadT'].forEach(k=>{if(k in obj)obj[k]=obj[k]===''?null:num(obj[k])});
- if(type==='ups'){obj.sourceSlot=v.sourceSlot==='B'?'B':'A';obj.unit=obj.capacityUnit||'kVA';obj.capacityUnit=obj.unit;data.ups=upsert(data.ups,obj)}
- if(type==='rectifier'){delete obj.sourceSlot;obj.unit=obj.capacityUnit||'A';obj.capacityUnit=obj.unit;data.rectifiers=upsert(data.rectifiers,obj)}
- if(type==='ipdu'){obj.system='AC';obj.sourceSlot=v.sourceSlot==='B'?'B':'A';obj.capacityUnit=obj.capacityUnit||'kVA';data.ipdus=upsert(data.ipdus,obj)}
+ if(type==='ups'){obj.loadUnit=obj.loadUnit||obj.capacityUnit||'kVA';obj.sourceSlot=v.sourceSlot==='B'?'B':'A';obj.unit=obj.capacityUnit||'kVA';obj.capacityUnit=obj.unit;data.ups=upsert(data.ups,obj)}
+ if(type==='rectifier'){obj.loadUnit=obj.loadUnit||obj.capacityUnit||'A';delete obj.sourceSlot;obj.unit=obj.capacityUnit||'A';obj.capacityUnit=obj.unit;data.rectifiers=upsert(data.rectifiers,obj)}
+ if(type==='ipdu'){obj.loadUnit=obj.loadUnit||obj.capacityUnit||'kVA';obj.system='AC';obj.sourceSlot=v.sourceSlot==='B'?'B':'A';obj.capacityUnit=obj.capacityUnit||'kVA';data.ipdus=upsert(data.ipdus,obj)}
  if(type==='dcpdu'){
+  obj.loadUnit=obj.loadUnit||obj.capacityUnit||'A';
   obj.system='DC';
   obj.sourceSlot=v.sourceSlot==='B'?'B':'A';
   obj.parentId=v.parentId||'';
@@ -1395,7 +1775,7 @@ function removeItem(type,id){
  save();render();
 }
 function resetSample(){if(confirm('Kembalikan seluruh data ke contoh Excel awal? Data lokal saat ini akan diganti.')){data=seed();data.activityLogs=data.activityLogs||[];logActivity('RESET','SYSTEM','Kembalikan contoh awal');save();render()}}
-function exportData(){let blob=new Blob([JSON.stringify({app:'TTC BSD Electrical Inventory',version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='TTC_BSD_Inventory_Backup.json';a.click();logActivity('EXPORT','BACKUP JSON','TTC_BSD_Inventory_Backup.json');save();URL.revokeObjectURL(a.href)}
+function exportData(){let blob=new Blob([JSON.stringify({app:"DC Inventorie's Facility",version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='TTC_BSD_Inventory_Backup.json';a.click();logActivity('EXPORT','BACKUP JSON','TTC_BSD_Inventory_Backup.json');save();URL.revokeObjectURL(a.href)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result),d=x.data||x;if(!d.ups||!d.mcbs)throw Error('Format data tidak sesuai');data=d;data.activityLogs=data.activityLogs||[];logActivity('IMPORT','BACKUP JSON',f.name);save();render();alert('Data berhasil diimpor')}catch(err){alert('Gagal import: '+err.message)}};r.readAsText(f);e.target.value=''}
 
 function logActivity(action,category,object,before=null,after=null){
@@ -1700,7 +2080,13 @@ render();
        if(!afterMap.has(id))ops.push({kind:'delete',key,id});
      }
    }
-   if(!ops.length)return;
+   if(!ops.length){
+     try{
+       localStorage.setItem(TTC_CLOUD_BASELINE_KEY,JSON.stringify(current));
+       localStorage.removeItem(TTC_OFFLINE_PENDING_KEY);
+     }catch(e){}
+     return;
+   }
    try{
      for(let i=0;i<ops.length;i+=450){
        const batch=window.ttcFirestore.writeBatch(db);
@@ -1712,6 +2098,10 @@ render();
        await batch.commit();
      }
      cloudBaseline=current;
+     try{
+       localStorage.setItem(TTC_CLOUD_BASELINE_KEY,JSON.stringify(current));
+       localStorage.removeItem(TTC_OFFLINE_PENDING_KEY);
+     }catch(e){console.warn('Could not persist sync baseline:',e);}
      setCloudStatus('Tersinkron ke cloud · '+new Date().toLocaleTimeString('id-ID'), 'ok');
    }catch(err){
      console.error('Firestore sync error:',err);
@@ -1741,6 +2131,7 @@ render();
      }else if(r!==undefined)merged.push(r);
    }
    cloudBaseline[key]=clone(remoteRows);
+   try{localStorage.setItem(TTC_CLOUD_BASELINE_KEY,JSON.stringify(cloudBaseline));}catch(e){}
    return merged;
  }
 
@@ -1827,18 +2218,23 @@ render();
                const remote={};
                const combined={};
                const current=window.ttcGetInventoryData()||{};
+               let pending={};
+               try{pending=JSON.parse(localStorage.getItem(TTC_OFFLINE_PENDING_KEY)||'{}')||{};}catch(e){pending={};}
                for(const k of COLLECTIONS){
                  remote[k]=latest[k]||[];
                  const byId=new Map(remote[k].map(row=>[String(row.id),row]));
-                 // Data cloud menang untuk ID yang sama; data lokal yang belum
-                 // pernah masuk cloud tetap dipertahankan dan akan disinkronkan.
+                 // Keep local-only records and replay edits/deletes made while offline.
                  (current[k]||[]).forEach(row=>{
                    if(row&&row.id&&!byId.has(String(row.id)))byId.set(String(row.id),row);
                  });
+                 const change=pending[k]||{};
+                 (change.deletes||[]).forEach(id=>byId.delete(String(id)));
+                 (change.upserts||[]).forEach(row=>{if(row&&row.id)byId.set(String(row.id),row);});
                  combined[k]=Array.from(byId.values());
                }
                cloudBaseline=clone(remote);
                window.ttcApplyCloudData(combined);
+               try{localStorage.setItem(TTC_CLOUD_BASELINE_KEY,JSON.stringify(cloudBaseline));}catch(e){}
                cloudReady=true;
                window.ttcCloudReady=true;
                setCloudStatus('Terhubung · data cloud aktif · sinkronisasi otomatis berjalan','ok');
@@ -1935,6 +2331,17 @@ render();
    console.error(err);
  }
 })();
+</script>
+
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(function () { console.log("DC Facility: service worker aktif"); })
+      .catch(function (error) { console.warn("DC Facility: service worker gagal:", error); });
+  });
+}
 </script>
 
 </body></html>
