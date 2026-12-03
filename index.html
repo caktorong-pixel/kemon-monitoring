@@ -545,6 +545,157 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 @media(max-width:900px){.login-screen.kelmon-login{grid-template-columns:minmax(150px,30%) minmax(0,70%)}.kelmon-login-right{display:none}.kelmon-login-left{padding:22px 12px}.kelmon-logo-large{width:min(145px,85%)}.kelmon-wordmark strong{font-size:30px}.kelmon-wordmark small{font-size:8px;letter-spacing:.14em}.kelmon-app-icon{width:82px;height:82px}}
 @media(max-width:620px){.login-screen.kelmon-login{display:flex;flex-direction:column;min-height:100svh;background-position:center;background-attachment:scroll}.kelmon-login-left{background:transparent;border:0;padding:26px 16px 8px}.kelmon-brand-lockup{gap:8px}.kelmon-logo-large{width:76px}.kelmon-wordmark strong{font-size:27px}.kelmon-wordmark small{font-size:8px;letter-spacing:.16em;margin-top:5px}.kelmon-login-caption,.kelmon-app-icon{display:none}.kelmon-login-center{padding:18px 18px 30px;flex:1;justify-content:flex-start}.kelmon-welcome{margin-bottom:18px}.kelmon-welcome>span{font-size:10px}.kelmon-welcome h1{font-size:38px}.kelmon-welcome p{font-size:9px}.kelmon-welcome small{font-size:11px}.login-card.kelmon-login-card{padding:20px 18px}.kelmon-login-title h2{font-size:16px}.kelmon-header-brand .logo{width:38px;height:38px;min-width:38px}.kelmon-header-brand b{font-size:13px}.kelmon-header-brand small{font-size:9px}}
 
+
+/* ==========================================================
+   ANDROID PORTRAIT ONLY — compact mobile navigation/layout
+   Tidak memengaruhi desktop, tablet landscape, atau layar lebar.
+   Class .android-portrait dipasang oleh JS berdasarkan UA + portrait.
+   ========================================================== */
+@media (max-width: 600px) and (orientation: portrait) {
+  body.android-portrait header#appHeader { padding: 8px 10px; }
+  body.android-portrait .head {
+    align-items: center;
+    gap: 8px;
+  }
+  body.android-portrait .brand { gap: 8px; min-width: 0; }
+  body.android-portrait .logo { width: 34px; height: 34px; border-radius: 10px; font-size: 17px; }
+  body.android-portrait .logo img { width: 24px; height: 24px; }
+  body.android-portrait .brand b { font-size: 12px; letter-spacing: .055em; }
+  body.android-portrait .brand small { font-size: 9px; line-height: 1.2; }
+  body.android-portrait .head-actions {
+    gap: 5px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 58%;
+    padding-bottom: 1px;
+    scrollbar-width: none;
+  }
+  body.android-portrait .head-actions::-webkit-scrollbar { display:none; }
+  body.android-portrait .head-actions button {
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 7px 9px;
+    font-size: 10px;
+    border-radius: 9px;
+  }
+
+  body.android-portrait .user-strip {
+    min-height: 36px;
+    padding: 7px 10px;
+    font-size: 9px;
+  }
+  body.android-portrait .user-strip button { min-height: 29px; padding: 5px 8px; }
+  body.android-portrait #cloudStatus { font-size: 9px !important; padding: 7px 10px !important; }
+
+  body.android-portrait .wrap {
+    padding: 8px 10px 10px;
+  }
+  body.android-portrait .hero { margin-bottom: 4px; }
+
+  /* Navbar utama: satu baris tipis dan bisa digeser horizontal. */
+  body.android-portrait .nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 0 7px;
+    margin: 0 0 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.android-portrait .nav::-webkit-scrollbar { display:none; }
+  body.android-portrait .nav button {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 11px;
+  }
+
+  /* Breadcrumb dibuat seperti jalur kecil, bukan blok tinggi. */
+  body.android-portrait .breadcrumb {
+    gap: 3px;
+    font-size: 10px;
+    margin: 1px 2px 7px;
+    min-height: 22px;
+  }
+  body.android-portrait .breadcrumb button { padding: 2px 4px; }
+
+  /* Header halaman dipadatkan. */
+  body.android-portrait .sectionbar {
+    align-items: center;
+    gap: 8px;
+    margin: 5px 0 8px;
+  }
+  body.android-portrait .sectionbar h2 { font-size: 16px; line-height: 1.2; }
+  body.android-portrait .sectionbar p { font-size: 10px; line-height: 1.3; }
+  body.android-portrait .eyebrow { font-size: 9px; letter-spacing: .13em; }
+  body.android-portrait .sectionbar > .primary {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 10px;
+    border-radius: 9px;
+  }
+  body.android-portrait .sectionbar .toolbar { gap: 5px; }
+  body.android-portrait .toolbar input { width: 125px; padding: 8px; font-size: 10px; }
+  body.android-portrait .toolbar button { padding: 8px 9px; font-size: 10px; }
+
+  /* Area data mendapat ruang vertikal lebih besar. */
+  body.android-portrait #app {
+    max-height: calc(100dvh - 205px);
+    overflow-y: auto;
+    padding: 0 1px 18px;
+  }
+  body.android-portrait #app.rack-page {
+    max-height: calc(100dvh - 205px);
+  }
+  body.android-portrait #app.rack-page .rack-card-scroll {
+    min-height: 0;
+  }
+  body.android-portrait .inventory-list-scroll {
+    max-height: calc(100dvh - 315px);
+    min-height: 180px;
+    padding-bottom: 20px;
+  }
+  body.android-portrait .rack-card-scroll {
+    height: calc(100dvh - 330px);
+  }
+
+  /* Statistik/overview juga dibuat lebih rapat. */
+  body.android-portrait .stats { gap: 6px; margin: 7px 0 10px; }
+  body.android-portrait .stat { padding: 9px; border-radius: 11px; }
+  body.android-portrait .stat span { font-size: 9px; }
+  body.android-portrait .stat strong { font-size: 17px; }
+  body.android-portrait .grid { gap: 7px; }
+  body.android-portrait .card { padding: 9px; border-radius: 11px; }
+  body.android-portrait .card h3 { font-size: 12px; }
+  body.android-portrait .card .sub { font-size: 9px; }
+  body.android-portrait .metrics { gap: 4px; margin: 8px 0; }
+  body.android-portrait .metric { padding: 6px; border-radius: 8px; }
+  body.android-portrait .metric small { font-size: 8px; }
+  body.android-portrait .metric b { font-size: 11px; }
+  body.android-portrait .cardfoot { padding-top: 7px; margin-top: 7px; }
+
+  /* IPDU/DCPDU/UPS/Rectifier: tetap 2 kolom seperti desain sekarang,
+     tetapi area atas tidak lagi membuang tinggi layar. */
+  body.android-portrait .pdu-grid,
+  body.android-portrait .source-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  body.android-portrait .pdu-grid .card,
+  body.android-portrait .source-grid .card { min-width: 0; }
+
+  /* Pada halaman detail, tombol aksi tidak terlalu tinggi. */
+  body.android-portrait .cardfoot .actions { gap: 4px; }
+  body.android-portrait .cardfoot .actions button {
+    min-height: 34px;
+    padding: 5px 7px;
+    font-size: 10px;
+  }
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -2402,4 +2553,18 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
+
+<script>
+/* Terapkan layout compact hanya pada Android + orientasi portrait. */
+(function(){
+  function updateAndroidPortraitClass(){
+    const android=/Android/i.test(navigator.userAgent);
+    const portrait=window.matchMedia('(orientation: portrait)').matches;
+    document.body.classList.toggle('android-portrait',android && portrait);
+  }
+  updateAndroidPortraitClass();
+  window.addEventListener('resize',updateAndroidPortraitClass,{passive:true});
+  window.addEventListener('orientationchange',updateAndroidPortraitClass,{passive:true});
+})();
+</script>
 </body></html>
