@@ -781,13 +781,20 @@ document.querySelectorAll('#nav button[data-page]').forEach(b=>{
 });
 function setCrumb(items){document.getElementById('crumb').innerHTML=items.map((x,i)=>`${i?'<span>›</span>':''}<button onclick="${x.fn||''}">${clean(x.label)}</button>`).join('')}
 function render(){
- // Pertahankan fokus dan posisi kursor pada pencarian saat daftar dirender ulang.
+ // Pertahankan fokus, posisi kursor, dan posisi scroll daftar saat data dirender ulang.
+ // Ini mencegah setelah Edit/Tambah/Hapus daftar UPS, IPDU, Rectifier, DCPDU,
+ // atau MCB kembali ke item paling atas.
  const active=document.activeElement, focusKey=active?.dataset?.focusKey;
  const cursorStart=active&&typeof active.selectionStart==='number'?active.selectionStart:null;
  const cursorEnd=active&&typeof active.selectionEnd==='number'?active.selectionEnd:null;
- document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
  const root=document.getElementById('app');
- const previousRackScroll=page==='rack'?(root.querySelector('.rack-card-scroll')?.scrollTop||0):0;
+ const previousScroll={
+   app:root?.scrollTop||0,
+   inventory:root?.querySelector('.inventory-list-scroll')?.scrollTop||0,
+   rack:root?.querySelector('.rack-card-scroll')?.scrollTop||0,
+   activity:root?.querySelector('.activity-scroll')?.scrollTop||0
+ };
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
  root.classList.toggle('rack-page',page==='rack');
  if(page==='home')renderHome(root);
  else if(page==='ac'||page==='dc'){let sys=page==='ac'?'AC':'DC';if(selectedPdu)renderMcbs(sys);else if(selectedSource)renderPdus(sys);else renderSources(root,sys);}
@@ -795,10 +802,18 @@ function render(){
  else if(page==='topology')renderTopology(root);
  else if(page==='activity')renderActivity(root);
  else if(page==='balance')renderLoadBalancing(root);
- if(page==='rack'){
-   const rackScroll=root.querySelector('.rack-card-scroll');
-   if(rackScroll)rackScroll.scrollTop=previousRackScroll;
- }
+ // Kembalikan posisi daftar yang sedang dilihat sebelum render().
+ // requestAnimationFrame dipakai agar DOM baru sudah selesai dipasang.
+ requestAnimationFrame(()=>{
+   if(!root)return;
+   const inv=root.querySelector('.inventory-list-scroll');
+   const rack=root.querySelector('.rack-card-scroll');
+   const activity=root.querySelector('.activity-scroll');
+   if(inv)inv.scrollTop=Math.min(previousScroll.inventory,Math.max(0,inv.scrollHeight-inv.clientHeight));
+   if(rack)rack.scrollTop=Math.min(previousScroll.rack,Math.max(0,rack.scrollHeight-rack.clientHeight));
+   if(activity)activity.scrollTop=Math.min(previousScroll.activity,Math.max(0,activity.scrollHeight-activity.clientHeight));
+   if(!inv&&!rack&&!activity)root.scrollTop=previousScroll.app;
+ });
  if(focusKey){const next=root.querySelector(`[data-focus-key="${focusKey}"]`);if(next){next.focus({preventScroll:true});if(cursorStart!==null&&typeof next.setSelectionRange==='function'){try{next.setSelectionRange(cursorStart,cursorEnd)}catch(e){}}}}
 }
 
