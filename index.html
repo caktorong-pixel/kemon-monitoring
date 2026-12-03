@@ -2163,14 +2163,15 @@ render();
    const baseMap=new Map(baseRows.map(x=>[String(x.id),x]));
    const localMap=new Map(localRows.map(x=>[String(x.id),x]));
    const remoteMap=new Map(remoteRows.map(x=>[String(x.id),x]));
-   const ids=new Set([...baseMap.keys(),...localMap.keys(),...remoteMap.keys()]);
    const merged=[];
-   for(const id of ids){
-     const b=baseMap.get(id),l=localMap.get(id),r=remoteMap.get(id);
+   // Remote delete wins. Local data may override a remote row only when that
+   // row was actually changed locally after the last cloud baseline. A local-only
+   // row that is absent from both baseline and remote is never restored.
+   for(const [id,r] of remoteMap){
+     const b=baseMap.get(id),l=localMap.get(id);
      const localChanged=(JSON.stringify(b)!==JSON.stringify(l));
-     if(localChanged){
-       if(l!==undefined)merged.push(l);
-     }else if(r!==undefined)merged.push(r);
+     if(localChanged && l!==undefined)merged.push(l);
+     else merged.push(r);
    }
    cloudBaseline[key]=clone(remoteRows);
    try{localStorage.setItem(TTC_CLOUD_BASELINE_KEY,JSON.stringify(cloudBaseline));}catch(e){}
@@ -2263,15 +2264,15 @@ render();
                let pending={};
                try{pending=JSON.parse(localStorage.getItem(TTC_OFFLINE_PENDING_KEY)||'{}')||{};}catch(e){pending={};}
                for(const k of COLLECTIONS){
-                 remote[k]=latest[k]||[];
-                 const byId=new Map(remote[k].map(row=>[String(row.id),row]));
-                 // Keep local-only records and replay edits/deletes made while offline.
-                 (current[k]||[]).forEach(row=>{
-                   if(row&&row.id&&!byId.has(String(row.id)))byId.set(String(row.id),row);
-                 });
+                 // Firestore adalah sumber kebenaran saat data cloud sudah ada.
+                 // Jangan memasukkan kembali data lama dari localStorage hanya karena
+                 // dokumen tersebut sudah tidak ada di cloud. Hanya perubahan yang
+                 // benar-benar tercatat sebagai pending offline yang boleh direplay.
+                 const byId=new Map((latest[k]||[]).map(row=>[String(row.id),row]));
                  const change=pending[k]||{};
                  (change.deletes||[]).forEach(id=>byId.delete(String(id)));
                  (change.upserts||[]).forEach(row=>{if(row&&row.id)byId.set(String(row.id),row);});
+                 remote[k]=latest[k]||[];
                  combined[k]=Array.from(byId.values());
                }
                cloudBaseline=clone(remote);
