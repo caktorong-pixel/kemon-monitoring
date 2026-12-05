@@ -696,6 +696,32 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
   }
 }
 
+
+/* SURVEY PENAMBAHAN PERANGKAT */
+.survey-panel{padding:14px;margin:12px 0;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#14243a,#0d1929)}
+.survey-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.survey-input{width:100%;min-width:0;padding:11px;background:#0c1727;border:1px solid #30435e;color:var(--txt);border-radius:9px}
+.survey-device-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.survey-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.survey-kpi{padding:10px;border:1px solid #263750;border-radius:9px;background:#0c1727}
+.survey-kpi small{display:block;color:var(--muted);font-size:10px}.survey-kpi b{font-size:17px}
+.survey-recommendation{padding:11px;margin:8px 0;border:1px solid #31516b;border-radius:10px;background:#102238}
+.survey-recommendation.best{border-color:#218b69;box-shadow:inset 3px 0 #20a879}
+@media(max-width:580px){.survey-grid,.survey-result-grid{grid-template-columns:1fr}.survey-device-row{grid-template-columns:1fr 1fr}}
+
+
+/* SURVEY PENAMBAHAN PERANGKAT */
+.survey-panel{padding:14px;margin:12px 0;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#14243a,#0d1929)}
+.survey-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.survey-input{width:100%;min-width:0;padding:11px;background:#0c1727;border:1px solid #30435e;color:var(--txt);border-radius:9px}
+.survey-device-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.survey-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.survey-kpi{padding:10px;border:1px solid #263750;border-radius:9px;background:#0c1727}
+.survey-kpi small{display:block;color:var(--muted);font-size:10px}.survey-kpi b{font-size:17px}
+.survey-recommendation{padding:11px;margin:8px 0;border:1px solid #31516b;border-radius:10px;background:#102238}
+.survey-recommendation.best{border-color:#218b69;box-shadow:inset 3px 0 #20a879}
+@media(max-width:580px){.survey-grid,.survey-result-grid{grid-template-columns:1fr}.survey-device-row{grid-template-columns:1fr 1fr}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -827,10 +853,34 @@ data.mcbs.forEach(m=>{if(!m.sourceSlot){const d=data.devices.find(x=>x.sourceA==
 let page='home',selectedSource='',selectedPdu='',selectedMcb='',search='',editing=null;
 // Riwayat navigasi internal agar tombol Back Android kembali ke menu sebelumnya.
 function ttcViewState(){return {page,selectedSource,selectedPdu,selectedMcb,search};}
-function ttcPushView(){try{history.pushState({ttcView:ttcViewState()},'',location.href);}catch(e){}}
-function ttcRestoreView(v){if(!v)return;page=v.page||'home';selectedSource=v.selectedSource||'';selectedPdu=v.selectedPdu||'';selectedMcb=v.selectedMcb||'';search=v.search||'';render();}
+function ttcPushView(snapshot=ttcViewState()){
+ try{history.pushState({ttcView:JSON.parse(JSON.stringify(snapshot))},'',location.href);}
+ catch(e){console.warn('Riwayat navigasi tidak dapat disimpan',e);}
+}
+function ttcRestoreView(v){
+ if(!v)return;
+ page=v.page||'home';
+ selectedSource=v.selectedSource||'';
+ selectedPdu=v.selectedPdu||'';
+ selectedMcb=v.selectedMcb||'';
+ search=v.search||'';
+ render();
+}
+function ttcBackToPdus(sys){
+ selectedPdu='';
+ selectedMcb='';
+ page=sys==='AC'?'ac':'dc';
+ renderPdus(sys);
+ ttcPushView();
+}
 try{history.replaceState({ttcView:ttcViewState()},'',location.href);}catch(e){}
-window.addEventListener('popstate',e=>{if(e.state&&e.state.ttcView){ttcRestoreView(e.state.ttcView);}else{ttcRestoreView({page:'home'});try{history.pushState({ttcView:ttcViewState()},'',location.href);}catch(err){}}});
+window.addEventListener('popstate',e=>{
+ if(e.state&&e.state.ttcView)ttcRestoreView(e.state.ttcView);
+ else{
+  ttcRestoreView({page:'home',selectedSource:'',selectedPdu:'',selectedMcb:'',search:''});
+  try{history.replaceState({ttcView:ttcViewState()},'',location.href);}catch(err){}
+ }
+});
 window.ttcCurrentUser='Local User';
 const TTC_OFFLINE_PENDING_KEY=KEY+'_offline_pending_v1';
 const TTC_CLOUD_BASELINE_KEY=KEY+'_cloud_baseline_v1';
@@ -920,12 +970,14 @@ function phaseReadings(s){
 }
 function metrics(s,cap,voltage,unit='kVA'){let occ=acOccupancy(s,cap,voltage,unit);return `<div class="metrics"><div class="metric phase-r"><small><span class="phase-key"><i class="phase-dot r"></i>R</span></small><b>${fmt(s.R)} A</b></div><div class="metric phase-s"><small><span class="phase-key"><i class="phase-dot s"></i>S</span></small><b>${fmt(s.S)} A</b></div><div class="metric phase-t"><small><span class="phase-key"><i class="phase-dot t"></i>T</span></small><b>${fmt(s.T)} A</b></div></div>${occMarkup(occ)}<div class="sub" style="margin-top:6px">${imbalanceMarkup(s)}</div>` }
 function setPage(p){
- const allowed=['home','ac','dc','rack','topology','activity','balance'];
+ const allowed=['home','ac','dc','rack','topology','activity','balance','survey'];
  if(!allowed.includes(p))return;
- if(p!==page||selectedSource||selectedPdu||selectedMcb)ttcPushView();
+ const changed=p!==page||!!selectedSource||!!selectedPdu||!!selectedMcb;
  page=p;selectedSource='';selectedPdu='';selectedMcb='';search='';
  const app=document.getElementById('app');if(app)app.scrollTop=0;
  render();
+ // Simpan kondisi tujuan setelah render, agar tombol Back kembali ke layar sebelumnya.
+ if(changed)ttcPushView();
 }
 document.querySelectorAll('#nav button[data-page]').forEach(b=>{
  b.addEventListener('click',()=>setPage(b.dataset.page));
@@ -953,6 +1005,7 @@ function render(){
  else if(page==='topology')renderTopology(root);
  else if(page==='activity')renderActivity(root);
  else if(page==='balance')renderLoadBalancing(root);
+ else if(page==='survey')renderSurvey(root);
  // Kembalikan posisi daftar yang sedang dilihat sebelum render().
  // requestAnimationFrame dipakai agar DOM baru sudah selesai dipasang.
  requestAnimationFrame(()=>{
@@ -1149,6 +1202,89 @@ function renderLoadBalancing(root){
   </div>`;
 }
 
+
+/* ===== SURVEY PENAMBAHAN PERANGKAT: simulasi tanpa mengubah inventori ===== */
+window.ttcSurveyState=window.ttcSurveyState||{system:'AC',sourceId:'',loads:[]};
+function renderSurvey(root){
+ const st=window.ttcSurveyState,ac=st.system==='AC',sources=naturalSort(ac?data.ups:data.rectifiers,x=>x.name);
+ if(!sources.some(x=>x.id===st.sourceId))st.sourceId=sources[0]?.id||'';
+ const options=sources.map(x=>`<option value="${clean(x.id)}" ${x.id===st.sourceId?'selected':''}>${clean(x.name)}</option>`).join('');
+ setCrumb([{label:'Overview',fn:"setPage('home')"},{label:'Survey Penambahan Perangkat'}]);
+ root.innerHTML=`<div class="sectionbar"><div><div class="eyebrow">ENGINEERING SIMULATION</div><h2>Survey Penambahan Perangkat</h2><p>Hitung dampak beban sebelum perangkat dipasang. Simulasi tidak mengubah database.</p></div></div>
+ <div class="survey-panel"><div class="toolbar" style="margin-bottom:12px">
+ <button class="${ac?'primary':'ghost'}" onclick="window.ttcSurveyState.system='AC';window.ttcSurveyState.sourceId='';window.ttcSurveyState.loads=[];render()">⚡ AC · UPS</button>
+ <button class="${!ac?'primary':'ghost'}" onclick="window.ttcSurveyState.system='DC';window.ttcSurveyState.sourceId='';window.ttcSurveyState.loads=[];render()">⎓ DC · Rectifier</button></div>
+ <div class="survey-grid"><div class="field"><label>${ac?'Pilih UPS':'Pilih Rectifier'}</label><select class="survey-input" id="surveySource">${options}</select></div>
+ <div class="field"><label>Jumlah perangkat baru</label><input class="survey-input" id="surveyCount" type="number" min="1" max="30" step="1" value="${Math.max(1,st.loads.length||1)}" inputmode="numeric"></div></div>
+ <div class="toolbar" style="margin-top:12px"><button class="primary" id="surveyPrepare">Buat kolom beban</button></div>
+ <div id="surveyLoadFields" style="margin-top:12px">${st.loads.length?st.loads.map((v,i)=>`<div class="survey-device-row"><div class="field"><label>Perangkat ${i+1}</label><input class="survey-input" value="${clean(v.name||('Perangkat '+(i+1)))}" data-survey-name="${i}" autocomplete="off"></div><div class="field"><label>Beban (A)</label><input class="survey-input" type="number" min="0" step="any" value="${clean(v.load??'')}" data-survey-load="${i}" inputmode="decimal" autocomplete="off"></div></div>`).join(''):'<div class="sub">Masukkan jumlah perangkat, lalu tekan “Buat kolom beban”.</div>'}</div>
+ <div class="toolbar" style="margin-top:12px"><button class="green" id="surveyCalculate">Hitung Before / After & Rekomendasi</button></div></div><div id="surveyOutput"></div>`;
+ const srcSelect=root.querySelector('#surveySource');
+ srcSelect?.addEventListener('change',()=>{st.sourceId=srcSelect.value;root.querySelector('#surveyOutput').innerHTML='';});
+ root.querySelector('#surveyPrepare')?.addEventListener('click',()=>{
+  const n=Math.max(1,Math.min(30,parseInt(root.querySelector('#surveyCount').value,10)||1));
+  st.loads=Array.from({length:n},(_,i)=>({name:st.loads[i]?.name||`Perangkat ${i+1}`,load:st.loads[i]?.load??''}));
+  renderSurvey(root);
+ });
+ root.querySelector('#surveyCalculate')?.addEventListener('click',()=>{
+  st.sourceId=srcSelect.value;
+  const names=[...root.querySelectorAll('[data-survey-name]')],loads=[...root.querySelectorAll('[data-survey-load]')];
+  const entries=loads.map((el,i)=>({name:names[i]?.value.trim()||`Perangkat ${i+1}`,load:Math.max(0,Number(el.value)||0)}));
+  if(!entries.length)return alert('Buat kolom beban perangkat terlebih dahulu.');
+  if(entries.some(x=>!Number.isFinite(x.load)||x.load<=0))return alert('Isi beban setiap perangkat dengan angka lebih dari 0 A.');
+  st.loads=entries;root.querySelector('#surveyOutput').innerHTML=surveyCalculate(st.system,st.sourceId,entries);
+ });
+}
+function surveyCalculate(system,sourceId,entries){
+ const ac=system==='AC',src=byId(srcArr(system),sourceId);
+ if(!src)return '<div class="notice warn">Sumber tidak ditemukan.</div>';
+ const totalNew=entries.reduce((a,x)=>a+x.load,0);
+ const phaseBefore=ac?sumSource(src,'AC'):{R:sumSource(src,'DC').R,S:0,T:0};
+ const beforeOcc=ac?acOccupancy(phaseBefore,src.capacity,src.voltage,src.capacityUnit||src.unit||'kVA'):dcOccupancy(phaseBefore.R,src.capacity,src.voltage,src.capacityUnit||'A');
+ const pduList=pduArr(system).filter(p=>ac?p.parentId===src.id:(p.sourceAId||p.parentId)===src.id||p.sourceBId===src.id),pduIds=new Set(pduList.map(p=>p.id));
+ const assigned=m=>!!(m.deviceId||deviceForMcb(m)||num(m.load)>0||(m.type==='3P'&&(num(m.loadR)+num(m.loadS)+num(m.loadT)>0)));
+ // Survey hanya boleh merekomendasikan MCB kosong yang sudah memiliki relasi Rack valid.
+ // Relasi dibaca dari mcb.rackId, perangkat yang terhubung ke MCB, atau mcb.rackName.
+ const free=data.mcbs.filter(m=>pduIds.has(m.parentId)&&(ac?m.system!=='DC':m.system==='DC')&&!assigned(m)&&num(m.capacity)>0&&!!byId(data.racks,rackIdForMcb(m)));
+ const recommendations=[];let after={...phaseBefore},used=[];
+ if(ac){
+  const candidates=free.filter(m=>m.type!=='3P'&&['R','S','T'].includes(m.phase));
+  entries.forEach(entry=>{
+   const ranked=candidates.filter(m=>!used.includes(m.id)&&num(m.capacity)>=entry.load).map(m=>{const test={...after};test[m.phase]+=entry.load;return {m,phase:m.phase,test,imbalance:imbalance(test)};}).sort((a,b)=>a.imbalance-b.imbalance);
+   const pick=ranked[0];if(pick){used.push(pick.m.id);after=pick.test;recommendations.push({entry,m:pick.m,phase:pick.phase});}else recommendations.push({entry,m:null});
+  });
+ }else{
+  entries.forEach(entry=>{
+   const ranked=free.filter(m=>{const p=byId(data.dcpdus,m.parentId),feed=p?.sourceBId===src.id?'B':'A';return !used.includes(m.id)&&num(m.capacity)>=entry.load&&(m.sourceSlot==='B'?'B':'A')===feed;}).sort((a,b)=>num(a.capacity)-num(b.capacity));
+   const pick=ranked[0];if(pick){used.push(pick.id);recommendations.push({entry,m:pick});}else recommendations.push({entry,m:null});
+  });after.R+=totalNew;
+ }
+ const afterOcc=ac?acOccupancy(after,src.capacity,src.voltage,src.capacityUnit||src.unit||'kVA'):dcOccupancy(after.R,src.capacity,src.voltage,src.capacityUnit||'A');
+ let swapHtml='';
+ if(ac&&imbalance(after)>imbalance(phaseBefore)+0.01){
+  const active=data.mcbs.filter(m=>pduIds.has(m.parentId)&&m.type!=='3P'&&['R','S','T'].includes(m.phase)&&num(m.load)>0);
+  let best=null;
+  for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
+   const a=active[i],b=active[j];if(a.phase===b.phase||num(a.capacity)<num(b.load)||num(b.capacity)<num(a.load))continue;
+   const test={...after};test[a.phase]+=num(b.load)-num(a.load);test[b.phase]+=num(a.load)-num(b.load);
+   const gain=imbalance(after)-imbalance(test);if(gain>0.01&&(!best||gain>best.gain))best={a,b,test,gain};
+  }
+  if(best)swapHtml=`<div class="survey-recommendation best"><b>REKOMENDASI SWAP MCB</b><p>Tukar MCB <b>${clean(best.a.number)}</b> (${clean(byId(data.ipdus,best.a.parentId)?.name||'IPDU')} · ${best.a.phase}) dengan MCB <b>${clean(best.b.number)}</b> (${clean(byId(data.ipdus,best.b.parentId)?.name||'IPDU')} · ${best.b.phase}).</p><p>Imbalance setelah penambahan: <b>${fmt(imbalance(after),2)}%</b> → setelah swap: <b>${fmt(imbalance(best.test),2)}%</b>.</p><small>Verifikasi rating dan kondisi instalasi sebelum eksekusi.</small></div>`;
+  else swapHtml='<div class="notice warn">Imbalance meningkat. Belum ditemukan pasangan MCB yang aman untuk swap berdasarkan data inventori.</div>';
+ }else if(ac)swapHtml='<div class="notice">Tidak diperlukan swap karena phase imbalance tidak meningkat.</div>';
+ const phaseHtml=s=>`<div class="phase-readings">${['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],2)}</strong><small>A</small></div>`).join('')}</div>`;
+ const rows=recommendations.map((r,i)=>{
+  if(!r.m)return `<div class="survey-recommendation"><b>${clean(r.entry.name)}</b> · ${fmt(r.entry.load,2)} A<br><span class="sub">Belum ditemukan MCB kosong dengan rating cukup dan sudah terhubung ke Rack pada ${clean(src.name)}. Periksa relasi Rack pada data MCB.</span></div>`;
+  const p=byId(pduArr(system),r.m.parentId),rack=byId(data.racks,rackIdForMcb(r.m));
+  return `<div class="survey-recommendation ${i===0?'best':''}"><b>${clean(r.entry.name)}</b> · ${fmt(r.entry.load,2)} A<br>Rekomendasi Rack terhubung: <b>${clean(rack.name)}</b> · MCB ${clean(r.m.number||'-')} · ${clean(p?.name||'PDU')} ${ac?'· Phase '+r.phase:'· Feed '+(r.m.sourceSlot||'A')}<br><span class="sub">Lokasi Rack: ${clean(rack.location||'Belum diisi')} · Containment: ${clean(rack.containment||'—')} · Rating MCB ${fmt(r.m.capacity,0)} A</span></div>`;
+ }).join('');
+ return `<div class="survey-panel"><div class="sectionbar"><div><h2>Before / After · ${clean(src.name)}</h2><p>Penambahan ${entries.length} perangkat · total beban baru ${fmt(totalNew,2)} A</p></div></div>
+ <div class="survey-result-grid"><div class="survey-kpi"><small>OCCUPANCY BEFORE</small><b>${beforeOcc===null?'—':fmt(beforeOcc,2)+'%'}</b></div><div class="survey-kpi"><small>OCCUPANCY AFTER</small><b>${afterOcc===null?'—':fmt(afterOcc,2)+'%'}</b></div></div>
+ ${ac?`<div class="survey-result-grid" style="margin-top:9px"><div class="survey-kpi"><small>PHASE IMBALANCE BEFORE</small><b>${fmt(imbalance(phaseBefore),2)}%</b></div><div class="survey-kpi"><small>PHASE IMBALANCE AFTER</small><b>${fmt(imbalance(after),2)}%</b></div></div><div class="sourcecols" style="margin-top:10px"><div class="sourcebox a"><h3>BEFORE · ${clean(src.name)}</h3>${phaseHtml(phaseBefore)}</div><div class="sourcebox b"><h3>AFTER · SIMULASI</h3>${phaseHtml(after)}</div></div>`:`<div class="survey-result-grid" style="margin-top:9px"><div class="survey-kpi"><small>LOAD BEFORE</small><b>${fmt(phaseBefore.R,2)} A</b></div><div class="survey-kpi"><small>LOAD AFTER</small><b>${fmt(after.R,2)} A</b></div></div>`}
+ <h3 style="margin:16px 0 8px">Rekomendasi Rack & MCB</h3>${rows}${swapHtml}
+ <div class="notice warn">Hasil simulasi berdasarkan MCB kosong, rating, relasi sumber, dan data Rack. Verifikasi teknis di lapangan sebelum pemasangan atau swap. Database tidak diubah.</div></div>`;
+}
+
 function renderHome(root){
  setCrumb([{label:'Overview'}]);
  let totalLoad=data.ups.reduce((a,x)=>a+Object.values(sumSource(x,'AC')).reduce((u,v)=>u+v,0),0);
@@ -1159,6 +1295,7 @@ function renderHome(root){
  ${homeTile('⎓','DC INVENTORY','Rectifier → DCPDU → MCB','dc','dc')}
  ${homeTile('▤','RACK & SERVICE','Rack, perangkat, Source A dan B','rack','rack')}
  ${homeTile('⌘','TOPOLOGY','Peta hubungan sumber listrik','topology','topology')}
+ ${homeTile('＋','SURVEY PENAMBAHAN','Simulasi before / after UPS & Rectifier','survey','survey')}
  </div>
  <div class="notice">Occupancy ditampilkan pada UPS, IPDU, Rectifier, DCPDU, dan MCB. Warna: hijau 0–35%, kuning >35–<40%, merah ≥40%. Untuk DC, tegangan wajib diisi dan ditampilkan pada kartu. Data contoh awal dapat diedit atau diganti dengan data inventori aktual.</div>
  <div class="sectionbar"><div><h2>Ringkasan data</h2><p>Jumlah item yang tersimpan pada browser ini.</p></div></div>
@@ -1179,8 +1316,18 @@ function sourceCard(x,sys){
  ${sys==='AC'?`<div class="sub">Tegangan AC: <b style="color:var(--txt)">${clean(x.voltage||'400')} V</b></div>${phaseReadings(s)}${occMarkup(acOccupancy(s,x.capacity,x.voltage,x.capacityUnit||x.unit||'kVA'))}`:`<div class="sub">Tegangan DC: <b style="color:var(--txt)">${clean(x.voltage||'Belum diisi')}</b></div>${occMarkup(dcOccupancy(total,x.capacity,x.voltage,x.capacityUnit||'A'))}`}
  <div class="cardfoot"><span class="sub">${children} ${sys==='AC'?'IPDU':'DCPDU'}</span><div class="actions"><button class="small ghost" onclick="event.stopPropagation();openForm('${sys==='AC'?'ups':'rectifier'}','${x.id}')">Edit</button><button class="small danger" onclick="event.stopPropagation();removeItem('${sys==='AC'?'ups':'rectifier'}','${x.id}')">Hapus</button></div></div></div>`;
 }
-function openSource(id,sys){ttcPushView();selectedSource=id;selectedPdu='';page=sys==='AC'?'ac':'dc';renderPdus(sys)}
-function openPdu(id,sys){ttcPushView();selectedPdu=id;renderMcbs(sys)}
+function openSource(id,sys){
+ selectedSource=id;selectedPdu='';selectedMcb='';page=sys==='AC'?'ac':'dc';
+ renderPdus(sys);
+ // Satu entri riwayat untuk layar daftar IPDU/DCPDU milik UPS/Rectifier terpilih.
+ ttcPushView();
+}
+function openPdu(id,sys){
+ selectedPdu=id;selectedMcb='';page=sys==='AC'?'ac':'dc';
+ renderMcbs(sys);
+ // Satu entri riwayat untuk layar daftar MCB milik IPDU/DCPDU terpilih.
+ ttcPushView();
+}
 function renderPdus(sys){
  const src=byId(srcArr(sys),selectedSource);if(!src){render();return}
  const pduType=sys==='AC'?'ipdu':'dcpdu',label=sys==='AC'?'IPDU':'DCPDU';
@@ -1212,7 +1359,7 @@ function pduCard(p,sys){
 
 function renderMcbs(sys){
  const p=byId(pduArr(sys),selectedPdu),src=byId(srcArr(sys),selectedSource);if(!p){renderPdus(sys);return}
- setCrumb([{label:'Overview',fn:"setPage('home')"},{label:sys+' Inventory',fn:`setPage('${sys.toLowerCase()}')`},{label:src?.name||'Sumber' ,fn:`renderPdus('${sys}')`},{label:p.name}]);
+ setCrumb([{label:'Overview',fn:"setPage('home')"},{label:sys+' Inventory',fn:`setPage('${sys.toLowerCase()}')`},{label:src?.name||'Sumber' ,fn:`ttcBackToPdus('${sys}')`},{label:p.name}]);
  let arr=mcbSort(data.mcbs.filter(m=>m.parentId===p.id));
  document.getElementById('app').innerHTML=`<div class="sectionbar"><div><div class="eyebrow">${sys} · CIRCUIT BREAKER</div><h2>MCB · ${clean(p.name)}</h2><p>MCB dapat disimpan tanpa menghubungkannya ke Rack & Service.</p></div><button class="primary" onclick="openForm('mcb')">＋ Tambah MCB</button></div><div class="inventory-list-scroll"><div class="grid mcb-grid">${arr.map(m=>mcbCard(m,sys)).join('')||'<div class="empty">Belum ada MCB pada '+clean(p.name)+'.</div>'}</div></div>`;
 }
