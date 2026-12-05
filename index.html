@@ -1383,7 +1383,41 @@ function renderMcbs(sys){
  const p=byId(pduArr(sys),selectedPdu),src=byId(srcArr(sys),selectedSource);if(!p){renderPdus(sys);return}
  setCrumb([{label:'Overview',fn:"setPage('home')"},{label:sys+' Inventory',fn:`setPage('${sys.toLowerCase()}')`},{label:src?.name||'Sumber' ,fn:`ttcBackToPdus('${sys}')`},{label:p.name}]);
  let arr=mcbSort(data.mcbs.filter(m=>m.parentId===p.id));
- document.getElementById('app').innerHTML=`<div class="sectionbar"><div><div class="eyebrow">${sys} · CIRCUIT BREAKER</div><h2>MCB · ${clean(p.name)}</h2><p>MCB dapat disimpan tanpa menghubungkannya ke Rack & Service.</p></div><button class="primary" onclick="openForm('mcb')">＋ Tambah MCB</button></div><div class="inventory-list-scroll"><div class="grid mcb-grid">${arr.map(m=>mcbCard(m,sys)).join('')||'<div class="empty">Belum ada MCB pada '+clean(p.name)+'.</div>'}</div></div>`;
+ document.getElementById('app').innerHTML=`<div class="sectionbar"><div><div class="eyebrow">${sys} · CIRCUIT BREAKER</div><h2>MCB · ${clean(p.name)}</h2><p>MCB dapat disimpan tanpa menghubungkannya ke Rack & Service.</p></div><div class="toolbar"><button class="ghost" onclick="openBulkMcbForm()">＋ MCB Masal</button><button class="primary" onclick="openForm('mcb')">＋ Tambah MCB</button></div></div><div class="inventory-list-scroll"><div class="grid mcb-grid">${arr.map(m=>mcbCard(m,sys)).join('')||'<div class="empty">Belum ada MCB pada '+clean(p.name)+'.</div>'}</div></div>`;
+}
+function openBulkMcbForm(){
+ const sys=page==='dc'?'DC':'AC',pdu=byId(pduArr(sys),selectedPdu);
+ if(!pdu)return alert('Pilih IPDU / DCPDU terlebih dahulu.');
+ document.getElementById('modalBody').innerHTML=`<h2>Tambah MCB Masal · ${sys==='AC'?'IPDU':'DCPDU'}</h2>
+ <form id="bulkMcbForm"><div class="formgrid">
+  ${formField('Penamaan awal MCB','bulkMcbStart','L1-1','text',null,true,true)}
+  ${formField('Jumlah MCB','bulkMcbCount','54','number',null,true,true)}
+ </div><div class="notice">Contoh: <b>L1-1</b> dengan jumlah <b>54</b> akan membuat L1-1, L2-1, L3-1, lalu berlanjut sampai L3-18. ${sys==='AC'?'Phase otomatis R → S → T berulang.':'MCB DC tidak menggunakan phase R/S/T.'}</div>
+ <div class="hint">MCB dibuat pada ${sys==='AC'?'IPDU':'DCPDU'} <b>${clean(pdu.name)}</b>. Kapasitas, Rack, dan Service dapat dilengkapi kemudian melalui menu Edit.</div>
+ <div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Batal</button><button class="primary" type="submit">Buat MCB</button></div></form>`;
+ document.getElementById('bulkMcbForm').onsubmit=e=>{e.preventDefault();createBulkMcbs(sys,pdu.id,new FormData(e.target));};
+ document.getElementById('modal').classList.add('show');
+}
+function createBulkMcbs(sys,parentId,fd){
+ const start=String(fd.get('bulkMcbStart')||'').trim();
+ const count=Number(fd.get('bulkMcbCount'));
+ const match=start.match(/^(.*?)([1-3])-(\d+)$/);
+ if(!match)return alert('Format penamaan harus seperti L1-1 (huruf/prefix + angka 1–3 + tanda - + nomor).');
+ if(!Number.isInteger(count)||count<1||count>500)return alert('Jumlah MCB harus berupa angka 1 sampai 500.');
+ const pdu=byId(pduArr(sys),parentId);if(!pdu)return alert('IPDU / DCPDU tidak ditemukan.');
+ const prefix=match[1],firstPhaseNumber=Number(match[2]),firstCircuit=Number(match[3]);
+ const existing=new Set(data.mcbs.filter(m=>m.parentId===parentId).map(m=>String(m.number||'').trim().toLowerCase()));
+ const generated=[];
+ for(let i=0;i<count;i++){
+  const phaseIndex=i%3,cycle=Math.floor(i/3);
+  const number=`${prefix}${((firstPhaseNumber-1+phaseIndex)%3)+1}-${firstCircuit+cycle}`;
+  if(existing.has(number.toLowerCase()))return alert(`MCB ${number} sudah ada pada ${pdu.name}. Tidak ada MCB baru yang dibuat. Periksa penamaan awal atau hapus duplikasi terlebih dahulu.`);
+  generated.push({id:uid(),parentId,parentPduName:pdu.name,system:sys,number,sourceSlot:pdu.sourceSlot==='B'?'B':'A',capacity:null,capacityUnit:'A',rackName:'',rackId:'',deviceId:'',deviceName:'',location:pdu.location||'',containment:'',...(sys==='AC'?{type:'1P',phase:['R','S','T'][phaseIndex],load:0,loadR:0,loadS:0,loadT:0}:{type:'DC',phase:'',load:0})});
+  existing.add(number.toLowerCase());
+ }
+ data.mcbs.push(...generated);
+ logActivity('ADD','MCB MASAL',`${generated.length} MCB · ${pdu.name}`,null,{parentId,numbers:generated.map(m=>m.number),phaseSequence:sys==='AC'?'R/S/T':'Tidak berlaku untuk DC'});
+ save();closeModal();renderMcbs(sys);
 }
 function mcbCard(m,sys){
  let dev=byId(data.devices,m.deviceId)||data.devices.find(d=>d.sourceA===m.id||d.sourceB===m.id||(d.sourceAIds||[]).includes(m.id)||(d.sourceBIds||[]).includes(m.id)),rack=byId(data.racks,m.rackId||dev?.rackId),pdu=byId(pduArr(sys),m.parentId),occ=mcbOccupancy(m,sys,pdu);
