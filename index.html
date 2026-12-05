@@ -1392,7 +1392,8 @@ function openBulkMcbForm(){
  <form id="bulkMcbForm"><div class="formgrid">
   ${formField('Penamaan awal MCB','bulkMcbStart','L1-1','text',null,true,true)}
   ${formField('Jumlah MCB','bulkMcbCount','54','number',null,true,true)}
- </div><div class="notice">Sistem mengikuti pola nama yang kamu masukkan dan menaikkan angka di bagian akhir. Contoh: <b>M01</b> → M02, M03; <b>1QF1</b> → 1QF2, 1QF3; <b>L1-1</b> → L2-1, L3-1, L1-2. ${sys==='AC'?'Phase otomatis R → S → T berulang.':'MCB DC tidak menggunakan phase R/S/T.'}</div>
+  ${sys==='AC'?`<div class="field"><label for="bulkMcbType">Jenis Phase MCB</label><select id="bulkMcbType" name="bulkMcbType"><option value="1P" selected>1 Phase (1P)</option><option value="3P">3 Phase (3P)</option></select></div>`:''}
+ </div><div class="notice">Sistem mengikuti pola nama yang kamu masukkan dan menaikkan angka di bagian akhir. Contoh: <b>M01</b> → M02, M03; <b>1QF1</b> → 1QF2, 1QF3; <b>L1-1</b> → L2-1, L3-1, L1-2. ${sys==='AC'?'Pilih jenis MCB 1 Phase atau 3 Phase. Untuk 1 Phase, phase otomatis R → S → T berulang. Untuk 3 Phase, MCB menggunakan R/S/T sekaligus.':'MCB DC tidak menggunakan phase R/S/T.'}</div>
  <div class="hint">MCB dibuat pada ${sys==='AC'?'IPDU':'DCPDU'} <b>${clean(pdu.name)}</b>. Kapasitas, Rack, dan Service dapat dilengkapi kemudian melalui menu Edit.</div>
  <div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Batal</button><button class="primary" type="submit">Buat MCB</button></div></form>`;
  document.getElementById('bulkMcbForm').onsubmit=e=>{e.preventDefault();createBulkMcbs(sys,pdu.id,new FormData(e.target));};
@@ -1418,11 +1419,12 @@ function createBulkMcbs(sys,parentId,fd){
    ? `${prefix}${((firstPhaseNumber-1+phaseIndex)%3)+1}-${String(firstCircuit+cycle).padStart(digitWidth,'0')}`
    : `${prefix}${String(firstCircuit+i).padStart(digitWidth,'0')}`;
   if(existing.has(number.toLowerCase()))return alert(`MCB ${number} sudah ada pada ${pdu.name}. Tidak ada MCB baru yang dibuat. Periksa penamaan awal atau hapus duplikasi terlebih dahulu.`);
-  generated.push({id:uid(),parentId,parentPduName:pdu.name,system:sys,number,sourceSlot:pdu.sourceSlot==='B'?'B':'A',capacity:null,capacityUnit:'A',rackName:'',rackId:'',deviceId:'',deviceName:'',location:pdu.location||'',containment:'',...(sys==='AC'?{type:'1P',phase:['R','S','T'][phaseIndex],load:0,loadR:0,loadS:0,loadT:0}:{type:'DC',phase:'',load:0})});
+  const mcbType=sys==='AC'?(String(fd.get('bulkMcbType')||'1P')==='3P'?'3P':'1P'):'DC';
+  generated.push({id:uid(),parentId,parentPduName:pdu.name,system:sys,number,sourceSlot:pdu.sourceSlot==='B'?'B':'A',capacity:null,capacityUnit:'A',rackName:'',rackId:'',deviceId:'',deviceName:'',location:pdu.location||'',containment:'',...(sys==='AC'?(mcbType==='1P'?{type:'1P',phase:['R','S','T'][phaseIndex],load:0,loadR:0,loadS:0,loadT:0}:{type:'3P',phase:'',load:0,loadR:0,loadS:0,loadT:0}):{type:'DC',phase:'',load:0})});
   existing.add(number.toLowerCase());
  }
  data.mcbs.push(...generated);
- logActivity('ADD','MCB MASAL',`${generated.length} MCB · ${pdu.name}`,null,{parentId,numbers:generated.map(m=>m.number),phaseSequence:sys==='AC'?'R/S/T':'Tidak berlaku untuk DC'});
+ logActivity('ADD','MCB MASAL',`${generated.length} MCB · ${pdu.name}`,null,{parentId,numbers:generated.map(m=>m.number),mcbType:sys==='AC'?String(fd.get('bulkMcbType')||'1P'):'DC',phaseSequence:sys==='AC'&&String(fd.get('bulkMcbType')||'1P')==='1P'?'R/S/T':(sys==='AC'?'R/S/T bersamaan':'Tidak berlaku untuk DC')});
  save();closeModal();renderMcbs(sys);
 }
 function mcbCard(m,sys){
