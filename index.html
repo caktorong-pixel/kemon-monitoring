@@ -523,27 +523,27 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 #app .panel h3{margin:0 0 8px}
 
 
-/* KELMON brand refresh — all rules are inside the document stylesheet */
+/* KEMON brand refresh — all rules are inside the document stylesheet */
 :root{--kel-red:#e50914;--kel-orange:#ff6a3d;--kel-navy:#0d1117}
-.login-screen.kelmon-login{min-height:100svh;width:100%;display:grid;grid-template-columns:minmax(210px,28%) minmax(360px,44%) minmax(190px,28%);align-items:stretch;gap:0;padding:0;position:relative;isolation:isolate;overflow:hidden;background:#080d16 url('./assets/kelmon-login-bg.svg') center/cover no-repeat}
-.login-screen.kelmon-login:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,9,16,.94),rgba(5,9,16,.58) 45%,rgba(5,9,16,.30));}
-.kelmon-login-left,.kelmon-login-center,.kelmon-login-right{position:relative;z-index:1;min-width:0}
-.kelmon-login-left{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:28px 20px;background:rgba(5,10,19,.72);border-right:1px solid rgba(255,255,255,.12);text-align:center}
-.kelmon-brand-lockup{display:flex;flex-direction:column;align-items:center;gap:18px}
-.kelmon-logo-large{width:min(190px,70%);height:auto;filter:drop-shadow(0 12px 28px rgba(229,9,20,.24))}
-.kelmon-wordmark strong{display:block;color:#f4f6fa;font-size:clamp(30px,4vw,48px);line-height:1;letter-spacing:.015em}.kelmon-wordmark strong span,.kelmon-welcome h1 span{color:#ff302d}
-.kelmon-wordmark small{display:block;margin-top:9px;color:#d7dce5;font-size:10px;letter-spacing:.22em;font-weight:700}
-.kelmon-login-caption{margin-top:32px;color:#aab4c4;font-size:9px;letter-spacing:.18em}
-.kelmon-app-icon{margin-top:22px;width:108px;height:108px;border-radius:25px;overflow:hidden;box-shadow:0 14px 40px #0009;border:1px solid #ffffff24}.kelmon-app-icon img{width:100%;height:100%;object-fit:cover}
-.kelmon-login-center{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px 24px}
-.kelmon-welcome{text-align:center;margin-bottom:24px;max-width:480px}.kelmon-welcome>span{color:#ff5548;font-size:12px;font-weight:800;letter-spacing:.18em}.kelmon-welcome h1{font-size:clamp(38px,5vw,58px);line-height:1;margin:8px 0 5px;color:#fff;letter-spacing:.025em}.kelmon-welcome p{font-size:11px;letter-spacing:.22em;color:#e5e9f0;margin:0 0 14px;font-weight:700}.kelmon-welcome small{display:block;margin-top:12px;font-size:13px;color:#c4ccd8;line-height:1.6}
-.login-card.kelmon-login-card{width:min(440px,100%);padding:24px;background:linear-gradient(145deg,rgba(20,27,41,.94),rgba(9,14,24,.94));border:1px solid rgba(255,255,255,.14);border-radius:20px;box-shadow:0 24px 70px #0009;backdrop-filter:blur(16px)}
-.kelmon-login-title{display:flex;align-items:center;gap:12px;margin-bottom:16px}.kelmon-lock{display:grid;place-items:center;width:40px;height:40px;border:1px solid #ff302d;border-radius:12px;color:#ff453d;font-size:25px}.kelmon-login-title h2{margin:0;color:#fff;font-size:18px}.kelmon-login-title p{margin:3px 0 0;color:#aab4c4;font-size:11px}
-.kelmon-login-card label{display:block;color:#c5ccd7;font-size:11px;font-weight:700;margin:12px 0 6px}.kelmon-login-card input{width:100%;padding:13px 14px;background:rgba(5,10,18,.82);border:1px solid #354154;color:#fff;border-radius:10px;outline:none}.kelmon-login-card input:focus{border-color:#ff493d;box-shadow:0 0 0 3px rgba(255,60,48,.12)}.kelmon-login-card .login-submit{width:100%;margin-top:18px;padding:14px;background:linear-gradient(100deg,#e50914,#ff4a2f);color:#fff;letter-spacing:.08em;border-radius:10px;box-shadow:0 8px 24px rgba(229,9,20,.24)}
-.kelmon-login-foot{margin-top:18px;padding-top:14px;border-top:1px solid #ffffff18;color:#aab4c4;text-align:center;font-size:10px}.kelmon-login-right{display:flex;align-items:flex-end;justify-content:center;padding:24px 16px;background:linear-gradient(180deg,rgba(35,4,8,.12),rgba(229,9,20,.12))}.kelmon-network-glow{position:absolute;inset:12% 8% 18%;background:radial-gradient(circle at 55% 45%,rgba(255,50,35,.24),transparent 55%);filter:blur(18px)}.kelmon-login-right:before{content:"";position:absolute;inset:15% 5% 20%;opacity:.6;background-image:radial-gradient(#ff473d 1px,transparent 1.5px);background-size:15px 15px;mask-image:radial-gradient(ellipse,black,transparent 70%)}.kelmon-network-label{position:relative;color:#dce2eb;font-size:9px;letter-spacing:.12em;text-align:center;line-height:2}.kelmon-network-label b{color:#ff5548}
-.kelmon-header-brand .logo{width:42px;height:42px;min-width:42px;border-radius:12px;overflow:hidden;background:#0c111b;display:grid;place-items:center;box-shadow:0 4px 16px rgba(229,9,20,.2)}.kelmon-header-brand .logo img{display:block;width:100%;height:100%;object-fit:contain;padding:5px}.kelmon-header-brand b{font-size:15px;letter-spacing:.06em;color:#f7f8fb}.kelmon-header-brand small{font-size:10px;color:#9ba8ba;letter-spacing:.02em}
-@media(max-width:900px){.login-screen.kelmon-login{grid-template-columns:minmax(150px,30%) minmax(0,70%)}.kelmon-login-right{display:none}.kelmon-login-left{padding:22px 12px}.kelmon-logo-large{width:min(145px,85%)}.kelmon-wordmark strong{font-size:30px}.kelmon-wordmark small{font-size:8px;letter-spacing:.14em}.kelmon-app-icon{width:82px;height:82px}}
-@media(max-width:620px){.login-screen.kelmon-login{display:flex;flex-direction:column;min-height:100svh;background-position:center;background-attachment:scroll}.kelmon-login-left{background:transparent;border:0;padding:26px 16px 8px}.kelmon-brand-lockup{gap:8px}.kelmon-logo-large{width:76px}.kelmon-wordmark strong{font-size:27px}.kelmon-wordmark small{font-size:8px;letter-spacing:.16em;margin-top:5px}.kelmon-login-caption,.kelmon-app-icon{display:none}.kelmon-login-center{padding:18px 18px 30px;flex:1;justify-content:flex-start}.kelmon-welcome{margin-bottom:18px}.kelmon-welcome>span{font-size:10px}.kelmon-welcome h1{font-size:38px}.kelmon-welcome p{font-size:9px}.kelmon-welcome small{font-size:11px}.login-card.kelmon-login-card{padding:20px 18px}.kelmon-login-title h2{font-size:16px}.kelmon-header-brand .logo{width:38px;height:38px;min-width:38px}.kelmon-header-brand b{font-size:13px}.kelmon-header-brand small{font-size:9px}}
+.login-screen.kemon-login{min-height:100svh;width:100%;display:grid;grid-template-columns:minmax(210px,28%) minmax(360px,44%) minmax(190px,28%);align-items:stretch;gap:0;padding:0;position:relative;isolation:isolate;overflow:hidden;background:#080d16 url('./assets/kemon-login-bg.svg') center/cover no-repeat}
+.login-screen.kemon-login:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,9,16,.94),rgba(5,9,16,.58) 45%,rgba(5,9,16,.30));}
+.kemon-login-left,.kemon-login-center,.kemon-login-right{position:relative;z-index:1;min-width:0}
+.kemon-login-left{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:28px 20px;background:rgba(5,10,19,.72);border-right:1px solid rgba(255,255,255,.12);text-align:center}
+.kemon-brand-lockup{display:flex;flex-direction:column;align-items:center;gap:18px}
+.kemon-logo-large{width:min(190px,70%);height:auto;filter:drop-shadow(0 12px 28px rgba(229,9,20,.24))}
+.kemon-wordmark strong{display:block;color:#f4f6fa;font-size:clamp(30px,4vw,48px);line-height:1;letter-spacing:.015em}.kemon-wordmark strong span,.kemon-welcome h1 span{color:#ff302d}
+.kemon-wordmark small{display:block;margin-top:9px;color:#d7dce5;font-size:10px;letter-spacing:.22em;font-weight:700}
+.kemon-login-caption{margin-top:32px;color:#aab4c4;font-size:9px;letter-spacing:.18em}
+.kemon-app-icon{margin-top:22px;width:108px;height:108px;border-radius:25px;overflow:hidden;box-shadow:0 14px 40px #0009;border:1px solid #ffffff24}.kemon-app-icon img{width:100%;height:100%;object-fit:cover}
+.kemon-login-center{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px 24px}
+.kemon-welcome{text-align:center;margin-bottom:24px;max-width:480px}.kemon-welcome>span{color:#ff5548;font-size:12px;font-weight:800;letter-spacing:.18em}.kemon-welcome h1{font-size:clamp(38px,5vw,58px);line-height:1;margin:8px 0 5px;color:#fff;letter-spacing:.025em}.kemon-welcome p{font-size:11px;letter-spacing:.22em;color:#e5e9f0;margin:0 0 14px;font-weight:700}.kemon-welcome small{display:block;margin-top:12px;font-size:13px;color:#c4ccd8;line-height:1.6}
+.login-card.kemon-login-card{width:min(440px,100%);padding:24px;background:linear-gradient(145deg,rgba(20,27,41,.94),rgba(9,14,24,.94));border:1px solid rgba(255,255,255,.14);border-radius:20px;box-shadow:0 24px 70px #0009;backdrop-filter:blur(16px)}
+.kemon-login-title{display:flex;align-items:center;gap:12px;margin-bottom:16px}.kemon-lock{display:grid;place-items:center;width:40px;height:40px;border:1px solid #ff302d;border-radius:12px;color:#ff453d;font-size:25px}.kemon-login-title h2{margin:0;color:#fff;font-size:18px}.kemon-login-title p{margin:3px 0 0;color:#aab4c4;font-size:11px}
+.kemon-login-card label{display:block;color:#c5ccd7;font-size:11px;font-weight:700;margin:12px 0 6px}.kemon-login-card input{width:100%;padding:13px 14px;background:rgba(5,10,18,.82);border:1px solid #354154;color:#fff;border-radius:10px;outline:none}.kemon-login-card input:focus{border-color:#ff493d;box-shadow:0 0 0 3px rgba(255,60,48,.12)}.kemon-login-card .login-submit{width:100%;margin-top:18px;padding:14px;background:linear-gradient(100deg,#e50914,#ff4a2f);color:#fff;letter-spacing:.08em;border-radius:10px;box-shadow:0 8px 24px rgba(229,9,20,.24)}
+.kemon-login-foot{margin-top:18px;padding-top:14px;border-top:1px solid #ffffff18;color:#aab4c4;text-align:center;font-size:10px}.kemon-login-right{display:flex;align-items:flex-end;justify-content:center;padding:24px 16px;background:linear-gradient(180deg,rgba(35,4,8,.12),rgba(229,9,20,.12))}.kemon-network-glow{position:absolute;inset:12% 8% 18%;background:radial-gradient(circle at 55% 45%,rgba(255,50,35,.24),transparent 55%);filter:blur(18px)}.kemon-login-right:before{content:"";position:absolute;inset:15% 5% 20%;opacity:.6;background-image:radial-gradient(#ff473d 1px,transparent 1.5px);background-size:15px 15px;mask-image:radial-gradient(ellipse,black,transparent 70%)}.kemon-network-label{position:relative;color:#dce2eb;font-size:9px;letter-spacing:.12em;text-align:center;line-height:2}.kemon-network-label b{color:#ff5548}
+.kemon-header-brand .logo{width:42px;height:42px;min-width:42px;border-radius:12px;overflow:hidden;background:#0c111b;display:grid;place-items:center;box-shadow:0 4px 16px rgba(229,9,20,.2)}.kemon-header-brand .logo img{display:block;width:100%;height:100%;object-fit:contain;padding:5px}.kemon-header-brand b{font-size:15px;letter-spacing:.06em;color:#f7f8fb}.kemon-header-brand small{font-size:10px;color:#9ba8ba;letter-spacing:.02em}
+@media(max-width:900px){.login-screen.kemon-login{grid-template-columns:minmax(150px,30%) minmax(0,70%)}.kemon-login-right{display:none}.kemon-login-left{padding:22px 12px}.kemon-logo-large{width:min(145px,85%)}.kemon-wordmark strong{font-size:30px}.kemon-wordmark small{font-size:8px;letter-spacing:.14em}.kemon-app-icon{width:82px;height:82px}}
+@media(max-width:620px){.login-screen.kemon-login{display:flex;flex-direction:column;min-height:100svh;background-position:center;background-attachment:scroll}.kemon-login-left{background:transparent;border:0;padding:26px 16px 8px}.kemon-brand-lockup{gap:8px}.kemon-logo-large{width:76px}.kemon-wordmark strong{font-size:27px}.kemon-wordmark small{font-size:8px;letter-spacing:.16em;margin-top:5px}.kemon-login-caption,.kemon-app-icon{display:none}.kemon-login-center{padding:18px 18px 30px;flex:1;justify-content:flex-start}.kemon-welcome{margin-bottom:18px}.kemon-welcome>span{font-size:10px}.kemon-welcome h1{font-size:38px}.kemon-welcome p{font-size:9px}.kemon-welcome small{font-size:11px}.login-card.kemon-login-card{padding:20px 18px}.kemon-login-title h2{font-size:16px}.kemon-header-brand .logo{width:38px;height:38px;min-width:38px}.kemon-header-brand b{font-size:13px}.kemon-header-brand small{font-size:9px}}
 
 
 /* ==========================================================
@@ -701,34 +701,34 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
-<section id="loginPanel" class="login-screen kelmon-login">
- <div class="kelmon-login-left">
-  <div class="kelmon-brand-lockup">
-   <img class="kelmon-logo-large" src="./assets/kelmon-mark.svg" alt="Logo KELMON">
-   <div class="kelmon-wordmark"><strong>KEL<span>MON</span></strong><small>KELING MONITORING SYSTEM</small></div>
+<section id="loginPanel" class="login-screen kemon-login">
+ <div class="kemon-login-left">
+  <div class="kemon-brand-lockup">
+   <img class="kemon-logo-large" src="./assets/kemon-mark.svg" alt="Logo KEMON">
+   <div class="kemon-wordmark"><strong>KEMON</strong><small>KELILING MONITORING SYSTEM</small></div>
   </div>
-  <div class="kelmon-login-caption">INTEGRATED DATA CENTER MANAGEMENT</div>
-  <div class="kelmon-app-icon"><img src="./icons/icon-512.png" alt="Ikon aplikasi KELMON"></div>
+  <div class="kemon-login-caption">INTEGRATED DATA CENTER MANAGEMENT</div>
+  <div class="kemon-app-icon"><img src="./icons/icon-512.png" alt="Ikon aplikasi KEMON"></div>
  </div>
- <div class="kelmon-login-center">
-  <div class="kelmon-welcome"></div>
-  <div class="login-card kelmon-login-card">
-   <div class="kelmon-login-title"><span class="kelmon-lock">⌑</span><div><h2>LOGIN</h2><p>Masukkan kredensial Anda untuk melanjutkan</p></div></div>
+ <div class="kemon-login-center">
+  <div class="kemon-welcome"></div>
+  <div class="login-card kemon-login-card">
+   <div class="kemon-login-title"><span class="kemon-lock">⌑</span><div><h2>LOGIN</h2><p>Masukkan kredensial Anda untuk melanjutkan</p></div></div>
    <form id="loginForm">
     <label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" placeholder="nama@perusahaan.com" required>
     <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
     <button class="primary login-submit" type="submit">LOGIN</button>
    </form>
    <div id="loginMessage" role="status"></div>
-   <div class="kelmon-login-foot">◈ Autentikasi aman menggunakan Firebase Authentication</div>
+   <div class="kemon-login-foot">◈ Autentikasi aman menggunakan Firebase Authentication</div>
   </div>
  </div>
- <div class="kelmon-login-right" aria-hidden="true"><div class="kelmon-network-glow"></div><div class="kelmon-network-label">CONNECTED INFRASTRUCTURE<br><b>MONITORING • INVENTORY • ELECTRICAL</b></div></div>
+ <div class="kemon-login-right" aria-hidden="true"><div class="kemon-network-glow"></div><div class="kemon-network-label">CONNECTED INFRASTRUCTURE<br><b>MONITORING • INVENTORY • ELECTRICAL</b></div></div>
 </section>
 <div id="userInfo" class="user-strip" hidden><span>LOGIN SEBAGAI <b id="userEmail"></b></span><button id="logoutButton" class="ghost small" type="button">↪ Logout</button></div>
 <div id="cloudStatus" class="cloud-status" hidden role="status">☁ Menghubungkan ke database...</div>
 <header id="appHeader"><div class="head">
- <div class="brand kelmon-header-brand"><div class="logo"><img src="./assets/kelmon-mark.svg" alt="KELMON"></div><div><b>KELMON</b><small>Keling Monitoring System</small></div></div>
+ <div class="brand kemon-header-brand"><div class="logo"><img src="./assets/kemon-mark.svg" alt="KEMON"></div><div><b>KEMON</b><small>Keliling Monitoring System</small></div></div>
  <div class="head-actions"><button class="ghost small" onclick="openDownloadDialog()">⇩ Download</button><button class="ghost small" onclick="exportData()">⇩ Backup</button><button class="ghost small" onclick="document.getElementById('importFile').click()">⇧ Import</button><button class="ghost small" onclick="showHelp()">Panduan</button><input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)"></div>
 </div></header>
 <div id="appShell" hidden>
