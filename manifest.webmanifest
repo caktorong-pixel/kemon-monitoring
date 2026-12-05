@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "KELMON \u2014 Keling Monitoring System",
-  "short_name": "KELMON",
-  "description": "Keling Monitoring System \u2014 Inventory, UPS, Electrical, Rack and Infrastructure Monitoring",
+  "name": "KEMON \u2014 Keliling Monitoring System",
+  "short_name": "KEMON",
+  "description": "Keliling Monitoring System \u2014 Inventory, UPS, Electrical, Rack and Infrastructure Monitoring",
   "lang": "id",
   "start_url": "./",
   "scope": "./",
