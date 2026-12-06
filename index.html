@@ -1324,11 +1324,33 @@ function renderHome(root){
  <div class="panel" style="padding:14px"><div class="sub">Total perangkat dengan Source A atau B: <b style="color:var(--txt)">${data.devices.filter(x=>x.sourceA||x.sourceB).length}</b> · Rack terdaftar: <b style="color:var(--txt)">${data.racks.length}</b> · MCB belum ditentukan fase: <b style="color:var(--txt)">${data.mcbs.filter(m=>m.system==='AC'&&m.type==='1P'&&!m.phase).length}</b></div></div>`;
 }
 function homeTile(icon,title,desc,p,cl){return `<div class="card clickable" onclick="setPage('${p}')"><div style="font-size:25px;margin-bottom:10px">${icon}</div><h3>${title}</h3><div class="sub">${desc}</div><div class="cardfoot"><span class="sub">Buka menu</span><b>→</b></div></div>`}
+// Urutan UPS: lantai terkecil -> nomor UPS terkecil -> Source A sebelum B.
+// Nomor lantai dibaca dari kolom Lokasi/Lantai (mis. 'Lantai 3' atau '3'),
+// dengan fallback ke angka pada nama UPS jika lokasi belum diisi.
+function upsFloorNumber(item){
+ const loc=String(item?.location||'').trim();
+ let m=loc.match(/(?:lantai|floor)\s*[-:#]?\s*(\d+)/i);
+ if(!m && /^\d+$/.test(loc))m=[loc,loc];
+ if(!m)m=String(item?.name||'').match(/\bUPS\s*[-_ ]?(\d+)/i);
+ return m?Number(m[1]):Number.MAX_SAFE_INTEGER;
+}
+function upsNumber(item){
+ const m=String(item?.name||'').match(/\bUPS\s*[-_ ]?(\d+(?:\.\d+)?)/i);
+ return m?Number(m[1]):Number.MAX_SAFE_INTEGER;
+}
+function compareUpsInventory(a,b){
+ return upsFloorNumber(a)-upsFloorNumber(b)
+  || upsNumber(a)-upsNumber(b)
+  || (inferSourceSlot(a)==='A'?0:1)-(inferSourceSlot(b)==='A'?0:1)
+  || naturalCompare(a.name,b.name);
+}
 function renderSources(root,sys){
  let arr=srcArr(sys),label=sys==='AC'?'UPS':'RECTIFIER';
  setCrumb([{label:'Overview',fn:"setPage('home')"},{label:label+' Inventory'}]);
+ const filtered=arr.filter(x=>String(x.name||'').toLowerCase().includes(search.toLowerCase()));
+ const ordered=sys==='AC'?[...filtered].sort(compareUpsInventory):naturalSort(filtered,x=>x.name);
  root.innerHTML=`<div class="sectionbar"><div><div class="eyebrow">${sys} POWER SYSTEM</div><h2>${label} Inventory</h2><p>${sys==='AC'?'AC · Load R/S/T · Occupancy · Phase imbalance':'DC · Load DC · Occupancy'}</p></div><div class="toolbar"><input data-focus-key="main-search" autocomplete="off" placeholder="Cari ${label}..." value="${clean(search)}" oninput="search=this.value;render()"><button class="primary" onclick="openForm('${sys==='AC'?'ups':'rectifier'}')">＋ Tambah ${label}</button></div></div>
- <div class="inventory-list-scroll"><div class="grid source-grid">${naturalSort(arr.filter(x=>x.name.toLowerCase().includes(search.toLowerCase())),x=>x.name).map(x=>sourceCard(x,sys)).join('')||'<div class="empty">Belum ada data. Tambahkan '+label+' pertama.</div>'}</div></div>`;
+ <div class="inventory-list-scroll"><div class="grid source-grid">${ordered.map(x=>sourceCard(x,sys)).join('')||'<div class="empty">Belum ada data. Tambahkan '+label+' pertama.</div>'}</div></div>`;
 }
 function sourceCard(x,sys){
  let s=sumSource(x,sys),total=s.R+s.S+s.T,children=pduArr(sys).filter(p=>sys==='DC'?((p.sourceAId||p.parentId)===x.id||p.sourceBId===x.id):p.parentId===x.id).length;
