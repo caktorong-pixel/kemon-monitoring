@@ -1,7 +1,12 @@
-const CACHE_NAME = 'kemon-shell-v4';
+const CACHE_NAME = 'kemon-shell-v5';
 const APP_SHELL = [
   './',
   './index.html',
+  './css/style.css',
+  './js/app.js',
+  './js/firebase-sync.js',
+  './js/pwa.js',
+  './js/device-layout.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

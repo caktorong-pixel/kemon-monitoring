@@ -1,0 +1,26 @@
+KEMON — BUILD MODULAR UNTUK PENGUJIAN
+
+PENTING
+- Ini adalah hasil pemisahan file dari index (1).html; fitur aplikasi dan konfigurasi Firebase dipertahankan.
+- Jangan menghapus atau mengubah data Firestore untuk pengujian ini.
+- Jangan langsung menimpa project Cloudflare/GitHub yang sedang aktif sebelum tes selesai.
+
+STRUKTUR
+- index.html: markup aplikasi dan pemanggilan library eksternal.
+- css/style.css: stylesheet utama.
+- js/app.js: JavaScript aplikasi utama (classic script).
+- js/firebase-sync.js: login dan sinkronisasi Firebase (ES module).
+- js/pwa.js: pendaftaran service worker.
+- js/device-layout.js: penyesuaian tampilan Android portrait.
+- assets/ dan icons/: gambar aplikasi.
+
+CARA UJI DI SPCK
+1. Ekstrak ZIP ke folder proyek baru, jangan menimpa proyek lama.
+2. Buka folder hasil ekstrak sebagai proyek di SPCK.
+3. Jalankan melalui preview/server SPCK (bukan membuka index.html sebagai file://), karena Firebase memerlukan HTTP/HTTPS.
+4. Uji login, status Firestore, menu AC/DC, MCB, Rack, Survey, dan Activity Log.
+5. Untuk tes awal, jangan lakukan tambah/edit/hapus data produksi. Gunakan hanya navigasi dan pemeriksaan tampilan.
+
+CATATAN
+- Data fallback migrasi HP_MIGRATION_DATA yang sudah ada pada sumber dipertahankan apa adanya.
+- Struktur koleksi Firestore tidak diubah oleh proses pemisahan file ini.
