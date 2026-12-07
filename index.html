@@ -15,8 +15,23 @@ button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:10
 header{position:sticky;top:0;z-index:20;background:#0b1423ed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px 18px}
 .head{max-width:1500px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;gap:11px;align-items:center}
 /* FIX LOGO HEADER: batasi SVG agar tidak membesar dan menimpa dashboard */
-.brand .logo{width:39px;height:39px;min-width:39px;flex:0 0 39px;overflow:hidden;}
-.brand .logo img{display:block;width:24px;height:24px;max-width:100%;max-height:100%;object-fit:contain;}
+.brand .logo{
+  width:48px;
+  height:48px;
+  min-width:48px;
+  flex:0 0 48px;
+  overflow:hidden;
+  background:transparent;
+}
+
+.brand .logo img{
+  display:block;
+  width:36px;
+  height:36px;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+}
 /* LOGO HEADER: hilangkan kotak biru, pertahankan ukuran dan posisi logo */
 .brand .logo{background:transparent!important;border-radius:0!important;box-shadow:none!important;}
 .logo{width:39px;height:39px;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#4f46e5);display:grid;place-items:center;font-size:20px}.brand b{font-size:15px;letter-spacing:.06em}.brand small{display:block;color:var(--muted);font-size:11px}
