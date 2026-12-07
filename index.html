@@ -1391,6 +1391,7 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
                  autocomplete="current-password"
                  placeholder="Masukkan password"
                  required>
+           <button class="kemon-password-toggle" type="button" id="togglePassword" aria-label="Tampilkan password" aria-pressed="false">◉</button>
         </div>
 
         <button class="primary login-submit" type="submit">
@@ -2432,7 +2433,72 @@ function renderTopology(root){
  <div class="topology-editor-panel"><h3>Hubungkan Perangkat Existing</h3><div class="toolbar" style="flex-wrap:wrap"><input id="topLinkFrom" list="topology-from-options" placeholder="Ketik perangkat asal">${fromListHtml}<input id="topLinkTo" list="topology-to-options" placeholder="Ketik perangkat tujuan">${toListHtml}<button class="primary" onclick="topologyConnect()">Hubungkan</button></div></div>
  <div class="topology-editor-panel"><h3>Hubungkan Input Suplai Tambahan (Multi-Input)</h3><p class="sub">Koneksi ini hanya menunjukkan sumber suplai. Tidak memindahkan TOB dari LVMDP induknya dan tidak mengubah garis hierarki.</p><div class="toolbar" style="flex-wrap:wrap"><input id="topSourceFrom" list="topology-from-options" placeholder="Sumber, contoh TOB Genset"><input id="topSourceTo" list="topology-to-options" placeholder="Panel penerima, contoh COS DP 7"><select id="topSourceInput"><option value="1">Input 1</option><option value="2">Input 2</option></select><button class="primary" onclick="topologyConnectSource()">Tambah input</button></div></div>
  </div></details>
- <style>.topology-editor-panel{background:#15243a;border:1px solid #2b405c;border-radius:12px;padding:12px;margin:10px 0}.topology-editor-panel h3{margin:0 0 10px;color:#dcecff;font-size:14px}.topology-panel-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}.topology-delete-panel{white-space:nowrap}</style>`;
+ <style>.topology-editor-panel{background:#15243a;border:1px solid #2b405c;border-radius:12px;padding:12px;margin:10px 0}.topology-editor-panel h3{margin:0 0 10px;color:#dcecff;font-size:14px}.topology-panel-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}.topology-delete-panel{white-space:nowrap}
+/* ===== KEMON DEVELOP LOGIN — FINAL VISUAL MATCH ===== */
+.login-screen.kemon-login{min-height:100svh;padding:34px clamp(18px,4vw,44px) 28px;justify-content:flex-start;gap:0;background:radial-gradient(ellipse at 50% 25%,rgba(30,32,43,.42),transparent 55%),linear-gradient(180deg,#08090d 0%,#08090d 70%,#090a0f 100%);position:relative;isolation:isolate}
+.login-screen.kemon-login:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(132deg,transparent 0 10%,rgba(229,9,20,.9) 10.12%,transparent 10.35% 89.6%,rgba(229,9,20,.8) 89.8%,transparent 90%),linear-gradient(48deg,transparent 0 8%,rgba(229,9,20,.45) 8.12%,transparent 8.3% 91%,rgba(229,9,20,.5) 91.15%,transparent 91.35%),repeating-linear-gradient(135deg,transparent 0 110px,rgba(255,255,255,.018) 111px,transparent 113px);opacity:.8}
+.login-screen.kemon-login:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(135deg,transparent 0 16%,rgba(30,35,45,.36) 16.1% 16.3%,transparent 16.4%),linear-gradient(225deg,transparent 0 16%,rgba(30,35,45,.36) 16.1% 16.3%,transparent 16.4%),radial-gradient(circle at 5% 48%,#ed1c24 0 2px,transparent 3px),radial-gradient(circle at 95% 48%,#ed1c24 0 2px,transparent 3px);opacity:.7}
+.kemon-login .kemon-brand-lockup{max-width:900px;margin:8px auto 44px;gap:12px}
+.kemon-login .kemon-logo-large{width:190px;max-width:34vw;filter:drop-shadow(0 10px 24px rgba(229,9,20,.3))}
+.kemon-login .kemon-wordmark strong{font-size:clamp(42px,6vw,66px);letter-spacing:.12em}
+.kemon-login .kemon-wordmark .kemon-develop{font-size:clamp(20px,3vw,30px);letter-spacing:.43em;margin-top:6px}
+.kemon-login .kemon-wordmark small{font-size:clamp(11px,1.5vw,14px);letter-spacing:.2em;margin-top:16px}
+.kemon-login .kemon-wordmark small+small{margin-top:8px;font-size:clamp(10px,1.3vw,13px)}
+.kemon-login-center{max-width:830px;width:100%;margin:0 auto}
+.login-card.kemon-login-card{width:100%;padding:48px 46px;border-radius:30px;background:linear-gradient(145deg,rgba(16,17,22,.97),rgba(7,8,12,.98));border:1px solid rgba(229,9,20,.72);box-shadow:0 22px 65px #000b,0 0 32px rgba(229,9,20,.1)}
+.kemon-login-title{gap:26px;margin-bottom:32px}
+.kemon-lock{width:84px;height:84px;border-radius:22px;font-size:0;position:relative}
+.kemon-lock:before{content:"";width:28px;height:31px;display:block;border:3px solid #ed1c24;border-radius:5px;position:absolute;top:34px}
+.kemon-lock:after{content:"";width:17px;height:17px;display:block;border:3px solid #ed1c24;border-bottom:0;border-radius:12px 12px 0 0;position:absolute;top:22px}
+.kemon-login-title h2{font-size:34px;letter-spacing:.04em}
+.kemon-login-title p{font-size:17px}
+.kemon-login-card label{font-size:17px;margin:22px 0 12px}
+.kemon-input-wrap{min-height:82px;padding:0 24px;gap:20px;border-radius:17px;background:rgba(5,6,10,.86);border-color:#383941}
+.kemon-input-wrap>span{font-size:27px}
+.kemon-login-card .kemon-input-wrap input{padding:18px 0;font-size:21px}
+.kemon-login-card .login-submit{min-height:82px;margin-top:34px;border-radius:17px;font-size:25px;letter-spacing:.12em;background:linear-gradient(100deg,#c90012,#ff2029);box-shadow:0 8px 28px rgba(229,9,20,.28)}
+.kemon-login-foot{margin-top:30px;padding-top:23px;font-size:16px}
+.kemon-feature-strip{max-width:850px;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:54px auto 0}
+.kemon-feature{justify-content:center;gap:13px;padding:7px 10px;border-right:1px solid rgba(255,255,255,.16)}
+.kemon-feature:last-child{border-right:0}
+.kemon-feature>span{font-size:38px}
+.kemon-feature b{font-size:16px}
+.kemon-feature small{font-size:14px;line-height:1.5}
+.kemon-copyright{margin:40px auto 0;font-size:15px}
+.kemon-password-toggle{flex:0 0 auto;background:transparent!important;border:0!important;color:#85858d!important;padding:8px!important;font-size:23px!important;min-width:42px;box-shadow:none!important}
+.kemon-password-toggle:hover{color:#ed1c24!important}
+@media(max-width:900px){.login-screen.kemon-login{padding:28px 22px 24px}.kemon-login .kemon-brand-lockup{margin-bottom:34px}.kemon-login .kemon-logo-large{width:160px}.login-card.kemon-login-card{padding:38px 34px}.kemon-feature-strip{margin-top:40px}}
+@media(max-width:620px){
+.login-screen.kemon-login{padding:25px 18px 22px}
+.kemon-login .kemon-brand-lockup{margin:0 auto 28px;gap:8px}
+.kemon-login .kemon-logo-large{width:118px;max-width:34vw}
+.kemon-login .kemon-wordmark strong{font-size:37px}
+.kemon-login .kemon-wordmark .kemon-develop{font-size:17px;letter-spacing:.4em}
+.kemon-login .kemon-wordmark small{font-size:9px;letter-spacing:.14em;margin-top:11px}
+.kemon-login .kemon-wordmark small+small{font-size:8px;margin-top:7px}
+.login-card.kemon-login-card{padding:26px 21px;border-radius:23px}
+.kemon-login-title{gap:15px;margin-bottom:21px}
+.kemon-lock{width:60px;height:60px;border-radius:16px}
+.kemon-lock:before{width:21px;height:23px;top:25px;border-width:2px}
+.kemon-lock:after{width:13px;height:13px;top:16px;border-width:2px}
+.kemon-login-title h2{font-size:23px}
+.kemon-login-title p{font-size:12px}
+.kemon-login-card label{font-size:14px;margin:17px 0 8px}
+.kemon-input-wrap{min-height:59px;padding:0 14px;gap:11px;border-radius:14px}
+.kemon-input-wrap>span{font-size:21px}
+.kemon-login-card .kemon-input-wrap input{font-size:15px;padding:12px 0}
+.kemon-password-toggle{font-size:19px!important;min-width:34px}
+.kemon-login-card .login-submit{min-height:61px;margin-top:24px;font-size:19px}
+.kemon-login-foot{font-size:11px;margin-top:21px;padding-top:16px}
+.kemon-feature-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 5px;margin-top:28px}
+.kemon-feature{justify-content:flex-start;gap:9px;padding:7px 5px;border-right:0}
+.kemon-feature>span{font-size:27px}
+.kemon-feature b{font-size:12px}
+.kemon-feature small{font-size:10px}
+.kemon-copyright{margin-top:27px;font-size:10px;text-align:center}
+}
+
+</style>`;
 }
 
 function distributionFeed(name){const m=String(name||'').trim().match(/(?:^|[-_\s])([AB])$/i);return m?m[1].toUpperCase():'';}
@@ -3487,6 +3553,23 @@ if ('serviceWorker' in navigator) {
   updateAndroidPortraitClass();
   window.addEventListener('resize',updateAndroidPortraitClass,{passive:true});
   window.addEventListener('orientationchange',updateAndroidPortraitClass,{passive:true});
+})();
+</script>
+
+
+<script>
+/* Kontrol visibilitas password; autentikasi Firebase tetap sama. */
+(function(){
+  const field=document.getElementById('loginPassword');
+  const toggle=document.getElementById('togglePassword');
+  if(!field||!toggle)return;
+  toggle.addEventListener('click',function(){
+    const visible=field.type==='password';
+    field.type=visible?'text':'password';
+    toggle.setAttribute('aria-pressed',String(visible));
+    toggle.setAttribute('aria-label',visible?'Sembunyikan password':'Tampilkan password');
+    toggle.textContent=visible?'◎':'◉';
+  });
 })();
 </script>
 </body></html>
