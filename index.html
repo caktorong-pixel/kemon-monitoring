@@ -727,30 +727,104 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
+
 <section id="loginPanel" class="login-screen kemon-login">
- <div class="kemon-login-left">
+
+  <!-- BRANDING -->
   <div class="kemon-brand-lockup">
-   <img class="kemon-logo-large" src="./assets/kemon-mark.svg" alt="Logo KEMON">
-   <div class="kemon-wordmark"><strong>KEMON</strong><small>KELILING MONITORING SYSTEM</small></div>
+    <img class="kemon-logo-large"
+         src="./assets/kemon-mark.svg"
+         alt="Logo KEMON">
+
+    <div class="kemon-wordmark">
+      <strong>KEMON</strong>
+      <span class="kemon-develop">DEVELOP</span>
+      <small>MONITORING &amp; MANAGEMENT SYSTEM</small>
+      <small>INFRASTRUCTURE <b>•</b> POWER <b>•</b> NETWORK</small>
+    </div>
   </div>
-  <div class="kemon-login-caption">INTEGRATED DATA CENTER MANAGEMENT</div>
-  <div class="kemon-app-icon"><img src="./icons/icon-512.png" alt="Ikon aplikasi KEMON"></div>
- </div>
- <div class="kemon-login-center">
-  <div class="kemon-welcome"></div>
-  <div class="login-card kemon-login-card">
-   <div class="kemon-login-title"><span class="kemon-lock">⌑</span><div><h2>LOGIN</h2><p>Masukkan kredensial Anda untuk melanjutkan</p></div></div>
-   <form id="loginForm">
-    <label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" placeholder="nama@perusahaan.com" required>
-    <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
-    <button class="primary login-submit" type="submit">LOGIN</button>
-   </form>
-   <div id="loginMessage" role="status"></div>
-   <div class="kemon-login-foot">◈ Autentikasi aman menggunakan Firebase Authentication</div>
+
+  <!-- LOGIN CARD -->
+  <div class="kemon-login-center">
+    <div class="login-card kemon-login-card">
+
+      <div class="kemon-login-title">
+        <span class="kemon-lock">♙</span>
+        <div>
+          <h2>LOGIN</h2>
+          <p>Masukkan kredensial Anda untuk melanjutkan</p>
+        </div>
+      </div>
+
+      <form id="loginForm">
+
+        <label for="loginEmail">Email</label>
+        <div class="kemon-input-wrap">
+          <span aria-hidden="true">✉</span>
+          <input id="loginEmail"
+                 type="email"
+                 autocomplete="username"
+                 placeholder="nama@perusahaan.com"
+                 required>
+        </div>
+
+        <label for="loginPassword">Password</label>
+        <div class="kemon-input-wrap">
+          <span aria-hidden="true">♙</span>
+          <input id="loginPassword"
+                 type="password"
+                 autocomplete="current-password"
+                 placeholder="Masukkan password"
+                 required>
+        </div>
+
+        <button class="primary login-submit" type="submit">
+          LOGIN
+        </button>
+
+      </form>
+
+      <div id="loginMessage" role="status"></div>
+
+      <div class="kemon-login-foot">
+        ◈ Autentikasi aman menggunakan Firebase Authentication
+      </div>
+
+    </div>
   </div>
- </div>
- <div class="kemon-login-right" aria-hidden="true"><div class="kemon-network-glow"></div><div class="kemon-network-label">CONNECTED INFRASTRUCTURE<br><b>MONITORING • INVENTORY • ELECTRICAL</b></div></div>
+
+  <!-- FITUR KEMON -->
+  <div class="kemon-feature-strip">
+
+    <div class="kemon-feature">
+      <span>♢</span>
+      <div><b>AMAN</b><small>Authentication<br>&amp; Authorization</small></div>
+    </div>
+
+    <div class="kemon-feature">
+      <span>ϟ</span>
+      <div><b>MONITOR</b><small>Realtime<br>Monitoring</small></div>
+    </div>
+
+    <div class="kemon-feature">
+      <span>⌘</span>
+      <div><b>KELOLA</b><small>Inventory &amp;<br>Infrastructure</small></div>
+    </div>
+
+    <div class="kemon-feature">
+      <span>▥</span>
+      <div><b>ANALISIS</b><small>Data &amp;<br>Reporting</small></div>
+    </div>
+
+  </div>
+
+  <!-- COPYRIGHT -->
+  <div class="kemon-copyright">
+    © 2026 <span>KEMON DEVELOP</span> — All Rights Reserved.
+  </div>
+
 </section>
+ 
 <div id="userInfo" class="user-strip" hidden><span>LOGIN SEBAGAI <b id="userEmail"></b></span><button id="logoutButton" class="ghost small" type="button">↪ Logout</button></div>
 <div id="cloudStatus" class="cloud-status" hidden role="status">☁ Menghubungkan ke database...</div>
 <header id="appHeader"><div class="head">
