@@ -1939,144 +1939,217 @@ function renderLoadBalancing(root){
 }
 
 
-/* ===== SURVEY PENAMBAHAN PERANGKAT: simulasi tanpa mengubah inventori ===== */
-window.ttcSurveyState=window.ttcSurveyState||{system:'AC',sourceId:'',rackMode:'new',rackId:'',loads:[]};
-if(!('rackId' in window.ttcSurveyState))window.ttcSurveyState.rackId='';
+/* ===== SURVEY PENAMBAHAN PERANGKAT: simulasi AC 1P/3P dan DC ===== */
+window.ttcSurveyState=window.ttcSurveyState||{system:'AC',sourceId:'',rackMode:'existing',rackId:'',rackIds:[],loads:[]};
+if(!Array.isArray(window.ttcSurveyState.rackIds))window.ttcSurveyState.rackIds=window.ttcSurveyState.rackId?[window.ttcSurveyState.rackId]:[];
+
+function surveyEntryHtml(v,i,ac,connectedRacks){
+ const type=ac?(v.type==='3P'?'3P':'1P'):'DC';
+ // Setiap perangkat dapat memilih Rack tujuan sendiri dari seluruh Rack yang terhubung.
+ const rackOptions=connectedRacks.map(r=>`<option value="${clean(r.id)}" ${v.rackId===r.id?'selected':''}>${clean(r.name)}${r.location?' · '+clean(r.location):''}</option>`).join('');
+ return `<div class="survey-device-row" data-survey-row="${i}">
+  <div class="field"><label>Nama perangkat ${i+1}</label><input class="survey-input" value="${clean(v.name||('Perangkat '+(i+1)))}" data-survey-name="${i}" autocomplete="off"></div>
+  <div class="field"><label>Jenis beban</label>${ac?`<select class="survey-input" data-survey-type="${i}"><option value="1P" ${type==='1P'?'selected':''}>1 Phase</option><option value="3P" ${type==='3P'?'selected':''}>3 Phase</option></select>`:`<input class="survey-input" value="DC" disabled>`}</div>
+  <div class="field survey-load-1p" data-survey-single-wrap="${i}" ${ac&&type==='3P'?'hidden':''}><label>${ac?'Beban 1 Phase (A)':'Beban DC (A)'}</label><input class="survey-input" type="number" min="0" step="any" value="${clean(v.load??'')}" data-survey-load="${i}" inputmode="decimal"></div>
+  ${ac?`<div class="field survey-load-3p" data-survey-three-wrap="${i}" ${type!=='3P'?'hidden':''}><label>Beban R (A)</label><input class="survey-input" type="number" min="0" step="any" value="${clean(v.loadR??'')}" data-survey-load-r="${i}"></div>
+  <div class="field survey-load-3p" data-survey-three-wrap="${i}" ${type!=='3P'?'hidden':''}><label>Beban S (A)</label><input class="survey-input" type="number" min="0" step="any" value="${clean(v.loadS??'')}" data-survey-load-s="${i}"></div>
+  <div class="field survey-load-3p" data-survey-three-wrap="${i}" ${type!=='3P'?'hidden':''}><label>Beban T (A)</label><input class="survey-input" type="number" min="0" step="any" value="${clean(v.loadT??'')}" data-survey-load-t="${i}"></div>`:''}
+  <div class="field"><label>Rack tujuan</label><select class="survey-input" data-survey-device-rack="${i}"><option value="">Pilih Rack</option>${rackOptions}</select></div>
+ </div>`;
+}
 function renderSurvey(root){
  const st=window.ttcSurveyState,ac=st.system==='AC',sources=naturalSort(ac?data.ups:data.rectifiers,x=>x.name);
  if(!sources.some(x=>x.id===st.sourceId))st.sourceId=sources[0]?.id||'';
+ const src=byId(srcArr(st.system),st.sourceId);
  const options=sources.map(x=>`<option value="${clean(x.id)}" ${x.id===st.sourceId?'selected':''}>${clean(x.name)}</option>`).join('');
  const sourcePdus=pduArr(st.system).filter(p=>ac?p.parentId===st.sourceId:(p.sourceAId||p.parentId)===st.sourceId||p.sourceBId===st.sourceId);
  const sourcePduIds=new Set(sourcePdus.map(p=>p.id));
- const rackHasDevices=r=>!!r&&data.devices.some(d=>d.rackId===r.id);
- const connectedRacks=[...new Map(data.mcbs.filter(m=>sourcePduIds.has(m.parentId)).map(m=>byId(data.racks,rackIdForMcb(m))).filter(r=>r&&rackHasDevices(r)).map(r=>[r.id,r])).values()].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),undefined,{numeric:true}));
- if(!Array.isArray(st.rackIds))st.rackIds=st.rackId?[st.rackId]:[];
+ // Rack terhubung ditentukan dari seluruh MCB pada jalur sumber, bukan dari status kosong/terisi Rack.
+ const connectedRacks=[...new Map(data.mcbs.filter(m=>sourcePduIds.has(m.parentId)).map(m=>byId(data.racks,rackIdForMcb(m))).filter(Boolean).map(r=>[r.id,r])).values()]
+  .sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),undefined,{numeric:true}));
+ if(!Array.isArray(st.rackIds))st.rackIds=[];
  st.rackIds=st.rackIds.filter(id=>connectedRacks.some(r=>r.id===id));
- if(!st.rackIds.length&&connectedRacks.length)st.rackIds=[connectedRacks[0].id];
  st.rackId=st.rackIds[0]||'';
- const rackOptions=connectedRacks.map(r=>`<option value="${clean(r.id)}" ${r.id===st.rackId?'selected':''}>${clean(r.name)}${r.location?' · '+clean(r.location):''}</option>`).join('');
  setCrumb([{label:'Overview',fn:"setPage('home')"},{label:'Survey Penambahan Perangkat'}]);
- root.innerHTML=`<div class="sectionbar"><div><div class="eyebrow">ENGINEERING SIMULATION</div><h2>Survey Penambahan Perangkat</h2><p>Hitung dampak beban sebelum perangkat dipasang. Simulasi tidak mengubah database.</p></div></div>
- <div class="survey-panel"><div class="toolbar" style="margin-bottom:12px">
- <button class="${ac?'primary':'ghost'}" onclick="window.ttcSurveyState.system='AC';window.ttcSurveyState.sourceId='';window.ttcSurveyState.loads=[];render()">⚡ AC · UPS</button>
- <button class="${!ac?'primary':'ghost'}" onclick="window.ttcSurveyState.system='DC';window.ttcSurveyState.sourceId='';window.ttcSurveyState.loads=[];render()">⎓ DC · Rectifier</button></div>
- <div class="survey-grid"><div class="field"><label>${ac?'Pilih UPS':'Pilih Rectifier'}</label><select class="survey-input" id="surveySource">${options}</select></div>
- <div class="field"><label>Jenis Rack tujuan</label><select class="survey-input" id="surveyRackMode"><option value="new" ${st.rackMode==='new'?'selected':''}>Rack Baru · Rack kosong</option><option value="existing" ${st.rackMode==='existing'?'selected':''}>Rack Existing · Pilih Rack di UPS/Rectifier</option></select></div>
- ${st.rackMode==='existing'?`<div class="field full"><label>Rack Existing · ${ac?'di bawah UPS':'di bawah Rectifier'}</label><details class="survey-rack-accordion"><summary><span>Pilih / Atur Rack</span><span class="survey-rack-selected-count">${st.rackIds.length} Rack dipilih</span></summary><div class="survey-rack-picks">${connectedRacks.map(r=>`<label class="survey-rack-pick"><input type="checkbox" data-survey-rack-pick="${clean(r.id)}" ${st.rackIds.includes(r.id)?'checked':''}> <b>${clean(r.name)}</b>${r.location?' · '+clean(r.location):''}</label>`).join('')||'<small class="sub">Tidak ada Rack Existing yang terhubung ke sumber ini.</small>'}</div></details><small class="sub">Buka bagian “Pilih / Atur Rack” untuk memilih beberapa Rack. Setelah selesai, tutup kembali agar hemat tempat.</small></div>`:''}
- <div class="field"><label>Jumlah perangkat baru</label><input class="survey-input" id="surveyCount" type="number" min="1" max="30" step="1" value="${Math.max(1,st.loads.length||1)}" inputmode="numeric"></div></div>
- <div class="toolbar" style="margin-top:12px"><button class="primary" id="surveyPrepare">Buat kolom beban</button></div>
- <div id="surveyLoadFields" style="margin-top:12px">${st.loads.length?st.loads.map((v,i)=>`<div class="survey-device-row"><div class="field"><label>Perangkat ${i+1}</label><input class="survey-input" value="${clean(v.name||('Perangkat '+(i+1)))}" data-survey-name="${i}" autocomplete="off"></div><div class="field"><label>Beban (A)</label><input class="survey-input" type="number" min="0" step="any" value="${clean(v.load??'')}" data-survey-load="${i}" inputmode="decimal" autocomplete="off"></div>${st.rackMode==='existing'?`<div class="field"><label>Rack Existing tujuan</label><select class="survey-input" data-survey-device-rack="${i}">${connectedRacks.filter(r=>st.rackIds.includes(r.id)).map(r=>`<option value="${clean(r.id)}" ${v.rackId===r.id?'selected':''}>${clean(r.name)}${r.location?' · '+clean(r.location):''}</option>`).join('')}</select></div>`:''}</div>`).join(''):'<div class="sub">Masukkan jumlah perangkat, lalu tekan “Buat kolom beban”.</div>'}</div>
- <div class="toolbar" style="margin-top:12px"><button class="green" id="surveyCalculate">Hitung Before / After & Rekomendasi</button><button class="danger" id="surveyReset">↺ Reset Survey / Penambahan</button></div></div><div id="surveyOutput"></div>`;
- const srcSelect=root.querySelector('#surveySource');
- const rackModeSelect=root.querySelector('#surveyRackMode');
- rackModeSelect?.addEventListener('change',()=>{st.rackMode=rackModeSelect.value;st.rackId='';st.rackIds=[];renderSurvey(root);});
- root.querySelectorAll('[data-survey-rack-pick]').forEach(el=>el.addEventListener('change',()=>{
-  // Simpan pilihan checkbox tanpa render ulang seluruh halaman agar beberapa Rack
-  // bisa dicentang berurutan dan posisi/fokus layar tidak hilang.
-  st.rackIds=[...root.querySelectorAll('[data-survey-rack-pick]:checked')].map(x=>x.dataset.surveyRackPick);
-  st.rackId=st.rackIds[0]||'';
-  const selectedCount=root.querySelector('.survey-rack-selected-count');
-  if(selectedCount)selectedCount.textContent=`${st.rackIds.length} Rack dipilih`;
-  root.querySelectorAll('[data-survey-device-rack]').forEach(sel=>{
-   const oldValue=sel.value;
-   sel.innerHTML=connectedRacks.filter(r=>st.rackIds.includes(r.id)).map(r=>`<option value="${clean(r.id)}">${clean(r.name)}${r.location?' · '+clean(r.location):''}</option>`).join('');
-   sel.value=st.rackIds.includes(oldValue)?oldValue:(st.rackIds[0]||'');
+ root.innerHTML=`<div class="sectionbar"><div><div class="eyebrow">ENGINEERING SIMULATION</div><h2>Survey Penambahan Perangkat</h2><p>Simulasi beban sebelum pemasangan. Inventori dan database tidak diubah.</p></div></div>
+ <div class="survey-panel">
+  <div class="toolbar" style="margin-bottom:12px">
+   <button class="${ac?'primary':'ghost'}" id="surveyAC">⚡ AC · UPS</button>
+   <button class="${!ac?'primary':'ghost'}" id="surveyDC">⎓ DC · Rectifier</button>
+  </div>
+  <div class="survey-grid">
+   <div class="field"><label>${ac?'1. Pilih UPS':'1. Pilih Rectifier'}</label><select class="survey-input" id="surveySource">${options}</select></div>
+   <div class="field"><label>2. Jumlah perangkat baru</label><input class="survey-input" id="surveyCount" type="number" min="1" max="100" step="1" value="${Math.max(1,st.loads.length||1)}" inputmode="numeric"></div>
+  </div>
+  <div class="toolbar" style="margin-top:12px"><button class="primary" id="surveyPrepare">Buat kolom beban</button></div>
+  <div id="surveyLoadFields" style="margin-top:12px">${st.loads.length?st.loads.map((v,i)=>surveyEntryHtml(v,i,ac,connectedRacks)).join(''):'<div class="sub">Pilih UPS/Rectifier, masukkan jumlah perangkat, lalu buat kolom beban dan tentukan Rack pada setiap perangkat.</div>'}</div>
+  <div class="toolbar" style="margin-top:12px"><button class="green" id="surveyCalculate">4. Hitung BEFORE / AFTER & Rekomendasi</button><button class="danger" id="surveyReset">↺ Reset Survey</button></div>
+ </div><div id="surveyOutput"></div>`;
+
+ const captureEntries=()=>{
+  const names=[...root.querySelectorAll('[data-survey-name]')];
+  st.loads=names.map((el,i)=>{
+   const type=ac?(root.querySelector(`[data-survey-type="${i}"]`)?.value||'1P'):'DC';
+   return {name:el.value.trim()||`Perangkat ${i+1}`,type,
+    load:Number(root.querySelector(`[data-survey-load="${i}"]`)?.value)||0,
+    loadR:Number(root.querySelector(`[data-survey-load-r="${i}"]`)?.value)||0,
+    loadS:Number(root.querySelector(`[data-survey-load-s="${i}"]`)?.value)||0,
+    loadT:Number(root.querySelector(`[data-survey-load-t="${i}"]`)?.value)||0,
+    rackId:root.querySelector(`[data-survey-device-rack="${i}"]`)?.value||''};
   });
+  st.rackIds=[...new Set(st.loads.map(x=>x.rackId).filter(Boolean))];
+  st.rackId=st.rackIds[0]||'';
+  return st.loads;
+ };
+ root.querySelector('#surveyAC').onclick=()=>{st.system='AC';st.sourceId='';st.loads=[];st.rackIds=[];st.rackId='';renderSurvey(root)};
+ root.querySelector('#surveyDC').onclick=()=>{st.system='DC';st.sourceId='';st.loads=[];st.rackIds=[];st.rackId='';renderSurvey(root)};
+ root.querySelector('#surveySource').onchange=e=>{st.sourceId=e.target.value;st.loads=[];st.rackIds=[];st.rackId='';renderSurvey(root)};
+ root.querySelectorAll('[data-survey-device-rack]').forEach(el=>el.onchange=()=>{
+  st.loads=captureEntries();
   root.querySelector('#surveyOutput').innerHTML='';
- }));
- srcSelect?.addEventListener('change',()=>{st.sourceId=srcSelect.value;st.rackId='';renderSurvey(root);});
- root.querySelector('#surveyRackId')?.addEventListener('change',e=>{st.rackId=e.target.value;root.querySelector('#surveyOutput').innerHTML='';});
- root.querySelector('#surveyPrepare')?.addEventListener('click',()=>{
-  const n=Math.max(1,Math.min(30,parseInt(root.querySelector('#surveyCount').value,10)||1));
-  st.loads=Array.from({length:n},(_,i)=>({name:st.loads[i]?.name||`Perangkat ${i+1}`,load:st.loads[i]?.load??'',rackId:st.loads[i]?.rackId||st.rackIds?.[0]||st.rackId||''}));
+ });
+ root.querySelectorAll('[data-survey-type]').forEach(el=>el.onchange=()=>{
+  const i=el.dataset.surveyType,is3=el.value==='3P';
+  root.querySelectorAll(`[data-survey-single-wrap="${i}"]`).forEach(x=>x.hidden=is3);
+  root.querySelectorAll(`[data-survey-three-wrap="${i}"]`).forEach(x=>x.hidden=!is3);
+  root.querySelector('#surveyOutput').innerHTML='';
+ });
+ root.querySelector('#surveyPrepare').onclick=()=>{
+  const old=captureEntries(),n=Math.max(1,Math.min(100,parseInt(root.querySelector('#surveyCount').value,10)||1));
+  st.loads=Array.from({length:n},(_,i)=>old[i]||{name:`Perangkat ${i+1}`,type:ac?'1P':'DC',load:'',loadR:'',loadS:'',loadT:'',rackId:''});
   renderSurvey(root);
- });
- root.querySelector('#surveyReset')?.addEventListener('click',()=>{
-  st.loads=[];
-  const count=root.querySelector('#surveyCount');if(count)count.value='1';
-  root.querySelector('#surveyLoadFields').innerHTML='<div class="sub">Survey direset. Masukkan jumlah perangkat lalu tekan “Buat kolom beban”.</div>';
-  root.querySelector('#surveyOutput').innerHTML='';
- });
- root.querySelector('#surveyCalculate')?.addEventListener('click',()=>{
-  st.sourceId=srcSelect.value;st.rackMode=rackModeSelect?.value||'new';
-  st.rackId=root.querySelector('#surveyRackId')?.value||st.rackId||'';
-  if(st.rackMode==='existing'&&!(st.rackIds||[]).length)return alert('Pilih minimal satu Rack Existing.');
-  const names=[...root.querySelectorAll('[data-survey-name]')],loads=[...root.querySelectorAll('[data-survey-load]')];
-  const entries=loads.map((el,i)=>({name:names[i]?.value.trim()||`Perangkat ${i+1}`,load:Math.max(0,Number(el.value)||0),rackId:root.querySelector(`[data-survey-device-rack="${i}"]`)?.value||st.rackIds?.[0]||st.rackId||''}));
-  if(!entries.length)return alert('Buat kolom beban perangkat terlebih dahulu.');
-  if(entries.some(x=>!Number.isFinite(x.load)||x.load<=0))return alert('Isi beban setiap perangkat dengan angka lebih dari 0 A.');
-  st.loads=entries;root.querySelector('#surveyOutput').innerHTML=surveyCalculate(st.system,st.sourceId,entries);
- });
+ };
+ root.querySelector('#surveyReset').onclick=()=>{st.loads=[];root.querySelector('#surveyCount').value='1';root.querySelector('#surveyLoadFields').innerHTML='<div class="sub">Survey direset. Buat kolom beban untuk memulai kembali.</div>';root.querySelector('#surveyOutput').innerHTML='';};
+ root.querySelector('#surveyCalculate').onclick=()=>{
+  const output=root.querySelector('#surveyOutput');
+  try{
+   st.loads=captureEntries();
+   if(!st.loads.length)return alert('Buat kolom beban perangkat terlebih dahulu.');
+   if(!st.sourceId||!byId(srcArr(st.system),st.sourceId))return alert('Pilih UPS / Rectifier terlebih dahulu.');
+   if(st.loads.some(x=>!x.rackId))return alert('Pilih Rack tujuan untuk setiap perangkat.');
+   st.rackIds=[...new Set(st.loads.map(x=>x.rackId))];
+   st.rackId=st.rackIds[0]||'';
+   if(st.loads.some(x=>x.type==='3P'?([x.loadR,x.loadS,x.loadT].some(v=>!Number.isFinite(v)||v<0)||x.loadR+x.loadS+x.loadT<=0):(!Number.isFinite(x.load)||x.load<=0)))return alert('Isi beban setiap perangkat. Untuk 3 Phase, isi minimal salah satu nilai R/S/T.');
+   const result=surveyCalculate(st.system,st.sourceId,st.loads);
+   if(typeof result!=='string'||!result.trim())throw new Error('Perhitungan tidak menghasilkan output.');
+   output.innerHTML=result;
+  }catch(err){
+   console.error('KEMON Survey Penambahan gagal:',err);
+   if(output)output.innerHTML=`<div class="notice warn"><b>Simulasi belum berhasil.</b><br>${clean(err?.message||'Terjadi kesalahan saat menghitung.')}. Periksa data UPS/Rectifier, Rack, dan MCB yang dipilih, lalu coba kembali.</div>`;
+  }
+ };
 }
+
 function surveyCalculate(system,sourceId,entries){
  const ac=system==='AC',src=byId(srcArr(system),sourceId);
  if(!src)return '<div class="notice warn">Sumber tidak ditemukan.</div>';
- const totalNew=entries.reduce((a,x)=>a+x.load,0);
- const phaseBefore=ac?sumSource(src,'AC'):{R:sumSource(src,'DC').R,S:0,T:0};
- const beforeOcc=ac?acOccupancy(phaseBefore,src.capacity,src.voltage,src.capacityUnit||src.unit||'kVA'):dcOccupancy(phaseBefore.R,src.capacity,src.voltage,src.capacityUnit||'A');
+ const rackIds=window.ttcSurveyState.rackIds||[],rackNames=rackIds.map(id=>byId(data.racks,id)?.name).filter(Boolean);
  const pduList=pduArr(system).filter(p=>ac?p.parentId===src.id:(p.sourceAId||p.parentId)===src.id||p.sourceBId===src.id),pduIds=new Set(pduList.map(p=>p.id));
- const assigned=m=>!!(m.deviceId||deviceForMcb(m)||num(m.load)>0||(m.type==='3P'&&(num(m.loadR)+num(m.loadS)+num(m.loadT)>0)));
- // Survey hanya boleh merekomendasikan MCB kosong yang sudah memiliki relasi Rack valid.
- // Relasi dibaca dari mcb.rackId, perangkat yang terhubung ke MCB, atau mcb.rackName.
- const rackHasDevices=rack=>!!rack&&data.devices.some(d=>d.rackId===rack.id);
- const rackMode=window.ttcSurveyState.rackMode||'new';
- const selectedRackId=window.ttcSurveyState.rackId||'';
- const free=data.mcbs.filter(m=>{
-  const rack=byId(data.racks,rackIdForMcb(m));
-  const isExisting=rackHasDevices(rack);
-  return pduIds.has(m.parentId)&&(ac?m.system!=='DC':m.system==='DC')&&!assigned(m)&&num(m.capacity)>0&&!!rack&&
-   (rackMode==='existing'?(isExisting&&rack.id===selectedRackId):!isExisting);
- });
- const recommendations=[];let after={...phaseBefore},used=[];
+ const phaseBefore=ac?sumSource(src,'AC'):{R:sumSource(src,'DC').R,S:0,T:0};
+ const beforeTotal=phaseBefore.R+phaseBefore.S+phaseBefore.T;
+ const beforeOcc=ac?acOccupancy(phaseBefore,src.capacity,src.voltage,src.capacityUnit||src.unit||'kVA'):dcOccupancy(beforeTotal,src.capacity,src.voltage,src.capacityUnit||'A');
+ const isAssigned=m=>!!(m.deviceId||deviceForMcb(m)||num(m.load)>0||num(m.loadR)>0||num(m.loadS)>0||num(m.loadT)>0);
+ const eligible=data.mcbs.filter(m=>pduIds.has(m.parentId)&&(ac?m.system!=='DC':m.system==='DC')&&rackIds.includes(rackIdForMcb(m))&&num(m.capacity)>0);
+ // Slot kosong tetap dipakai untuk analisis MOVE; rekomendasi penambahan boleh memakai MCB existing.
+ const free=eligible.filter(m=>!isAssigned(m)),used=[];
+ const after={...phaseBefore},recommendations=[],projected=new Map();
+ const getPdu=m=>byId(pduArr(system),m.parentId);
+ const getRack=m=>byId(data.racks,rackIdForMcb(m));
+ const baseLoads=m=>ac?(m.type==='3P'?loadForMcb(m):(['R','S','T'].includes(m.phase)?loadForMcb(m):{R:num(m.load),S:0,T:0})):{R:num(m.load),S:0,T:0};
+ const projectedLoads=m=>{const b=baseLoads(m),a=projected.get(m.id)||{R:0,S:0,T:0};return {R:b.R+a.R,S:b.S+a.S,T:b.T+a.T};};
+ const canTake=(m,add)=>{const now=projectedLoads(m),cap=num(m.capacity);return ['R','S','T'].every(p=>now[p]+(add[p]||0)<=cap+1e-9);};
+ const addProjected=(m,add)=>{const old=projected.get(m.id)||{R:0,S:0,T:0};projected.set(m.id,{R:old.R+(add.R||0),S:old.S+(add.S||0),T:old.T+(add.T||0)});if(!used.includes(m.id))used.push(m.id);};
+ const canTake1P=(m,phase,load)=>{const a=projected.get(m.id)||{R:0,S:0,T:0};const existing=num(m.load);const projectedTotal=a.R+a.S+a.T;return (!['R','S','T'].includes(m.phase)||m.phase===phase)&&existing+projectedTotal+load<=num(m.capacity)+1e-9;};
  if(ac){
-  const candidates=free.filter(m=>m.type!=='3P'&&['R','S','T'].includes(m.phase));
   entries.forEach(entry=>{
-   const ranked=candidates.filter(m=>!used.includes(m.id)&&num(m.capacity)>=entry.load).map(m=>{const test={...after};test[m.phase]+=entry.load;return {m,phase:m.phase,test,imbalance:imbalance(test)};}).sort((a,b)=>a.imbalance-b.imbalance);
-   const pick=ranked[0];
-   if(pick){used.push(pick.m.id);after=pick.test;recommendations.push({entry,m:pick.m,phase:pick.phase});}
-   else{
-    // Tetap simulasi arus meski belum ada MCB kosong/rating cukup.
-    // Fase teoritis dipilih agar imbalance paling rendah; rekomendasi MCB tetap dinyatakan belum tersedia.
-    const phasePick=['R','S','T'].map(phase=>{const test={...after};test[phase]+=entry.load;return {phase,test,imbalance:imbalance(test)};}).sort((a,b)=>a.imbalance-b.imbalance)[0];
-    after=phasePick.test;recommendations.push({entry,m:null,phase:phasePick.phase});
+   if(entry.type==='3P'){
+    const add={R:num(entry.loadR),S:num(entry.loadS),T:num(entry.loadT)};
+    after.R+=add.R;after.S+=add.S;after.T+=add.T;
+    const candidates=eligible.filter(m=>rackIdForMcb(m)===entry.rackId&&m.type==='3P'&&canTake(m,add))
+      .sort((a,b)=>num(a.capacity)-num(b.capacity));
+    const m=candidates[0]||null;
+    if(m)addProjected(m,add);
+    recommendations.push({entry,m,mode:'3P',loads:add});
+   }else{
+    const phaseOptions=['R','S','T'].map(phase=>{
+     const test={...after};test[phase]+=num(entry.load);
+     const candidates=eligible.filter(m=>rackIdForMcb(m)===entry.rackId&&m.type!=='3P'&&canTake1P(m,phase,num(entry.load)))
+       .sort((a,b)=>num(a.capacity)-num(b.capacity));
+     return {phase,test,imbalance:imbalance(test),m:candidates[0]||null};
+    }).sort((a,b)=>a.imbalance-b.imbalance);
+    const viable=phaseOptions.filter(x=>x.m);
+    const pick=(viable.length?viable:phaseOptions)[0];
+    after[pick.phase]+=num(entry.load);
+    if(pick.m)addProjected(pick.m,{[pick.phase]:num(entry.load)});
+    recommendations.push({entry,m:pick.m,mode:'1P',phase:pick.phase});
    }
   });
  }else{
   entries.forEach(entry=>{
-   const ranked=free.filter(m=>{const p=byId(data.dcpdus,m.parentId),feed=p?.sourceBId===src.id?'B':'A';return !used.includes(m.id)&&num(m.capacity)>=entry.load&&(m.sourceSlot==='B'?'B':'A')===feed;}).sort((a,b)=>num(a.capacity)-num(b.capacity));
-   const pick=ranked[0];if(pick){used.push(pick.id);recommendations.push({entry,m:pick});}else recommendations.push({entry,m:null});
-  });after.R+=totalNew;
+   after.R+=num(entry.load);
+   const pduForRack=eligible.filter(m=>rackIdForMcb(m)===entry.rackId).map(getPdu).filter(Boolean);
+   const validFeeds=new Set(pduForRack.map(p=>p.sourceBId===src.id?'B':'A'));
+   const candidates=eligible.filter(candidate=>{
+    const p=getPdu(candidate),feed=p?.sourceBId===src.id?'B':'A';
+    return rackIdForMcb(candidate)===entry.rackId&&
+      (candidate.sourceSlot==='B'?'B':'A')===feed&&validFeeds.has(feed)&&
+      canTake(candidate,{R:num(entry.load)});
+   }).sort((a,b)=>num(a.capacity)-num(b.capacity));
+   const m=candidates[0]||null;
+   if(m)addProjected(m,{R:num(entry.load)});
+   recommendations.push({entry,m,mode:'DC',feed:m?.sourceSlot==='B'?'B':(pduForRack[0]?.sourceBId===src.id?'B':'A')});
+  });
  }
- const afterOcc=ac?acOccupancy(after,src.capacity,src.voltage,src.capacityUnit||src.unit||'kVA'):dcOccupancy(after.R,src.capacity,src.voltage,src.capacityUnit||'A');
- let swapHtml='';
- if(ac&&imbalance(after)>3){
-  const active=data.mcbs.filter(m=>pduIds.has(m.parentId)&&m.type!=='3P'&&['R','S','T'].includes(m.phase)&&num(m.load)>0);
-  // Rack Existing: prioritaskan swap yang melibatkan MCB aktif pada Rack yang dipilih,
-  // sehingga rekomendasi mempertahankan Rack tujuan, bukan mengarahkan ke Rack baru.
-  const targetRackId=rackMode==='existing'?selectedRackId:'';
-  let best=null;
-  for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
-   const a=active[i],b=active[j];
-   if(targetRackId&&rackIdForMcb(a)!==targetRackId&&rackIdForMcb(b)!==targetRackId)continue;
-   if(a.phase===b.phase||num(a.capacity)<num(b.load)||num(b.capacity)<num(a.load))continue;
-   const test={...after};test[a.phase]+=num(b.load)-num(a.load);test[b.phase]+=num(a.load)-num(b.load);
-   const gain=imbalance(after)-imbalance(test);if(gain>0.01&&(!best||gain>best.gain))best={a,b,test,gain};
-  }
-  if(best){
-   const rackA=byId(data.racks,rackIdForMcb(best.a)),rackB=byId(data.racks,rackIdForMcb(best.b));
-   swapHtml=`<div class="survey-recommendation best"><b>REKOMENDASI SWAP MCB ${rackMode==='existing'?'PADA RACK EXISTING':'UNTUK PENYEIMBANGAN'}</b><p>Tukar MCB <b>${clean(best.a.number)}</b> (${clean(rackA?.name||'Rack tidak diketahui')} · ${clean(byId(data.ipdus,best.a.parentId)?.name||'IPDU')} · Phase ${best.a.phase}) dengan MCB <b>${clean(best.b.number)}</b> (${clean(rackB?.name||'Rack tidak diketahui')} · ${clean(byId(data.ipdus,best.b.parentId)?.name||'IPDU')} · Phase ${best.b.phase}).</p><p>Imbalance setelah penambahan: <b>${fmt(imbalance(after),2)}%</b> → estimasi setelah swap: <b>${fmt(imbalance(best.test),2)}%</b>.</p><small>Rekomendasi swap mempertahankan Rack Existing yang dipilih sebagai fokus penataan. Verifikasi rating, lokasi, dan kondisi instalasi sebelum eksekusi.</small></div>`;
-  }else swapHtml='<div class="notice warn">Imbalance meningkat. Belum ditemukan pasangan MCB yang aman untuk swap berdasarkan data inventori, termasuk pasangan yang melibatkan Rack Existing yang dipilih.</div>';
- }else if(ac)swapHtml=imbalance(after)<=3?'<div class="notice">✓ Phase imbalance setelah penambahan '+fmt(imbalance(after),2)+'% · memenuhi batas di bawah 3%. Tidak diperlukan swap MCB.</div>':'<div class="notice warn">Phase imbalance masih di atas 3%. Perlu pemeriksaan dan penyeimbangan MCB.</div>';
+ const totalNew=entries.reduce((sum,e)=>sum+(ac?(e.type==='3P'?e.loadR+e.loadS+e.loadT:e.load):e.load),0);
+ const afterTotal=after.R+after.S+after.T;
+ const afterOcc=ac?acOccupancy(after,src.capacity,src.voltage,src.capacityUnit||src.unit||'kVA'):dcOccupancy(afterTotal,src.capacity,src.voltage,src.capacityUnit||'A');
  const phaseHtml=s=>`<div class="phase-readings">${['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],2)}</strong><small>A</small></div>`).join('')}</div>`;
+ const active=eligible.filter(m=>!m.type||m.type==='1P').filter(m=>num(m.load)>0&&['R','S','T'].includes(m.phase));
+ let actionHtml='';
+ if(ac&&imbalance(after)>3){
+  let bestSwap=null;
+  for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
+   const a=active[i],b=active[j];if(a.phase===b.phase||num(a.capacity)<num(b.load)||num(b.capacity)<num(a.load))continue;
+   const test={...after};test[a.phase]+=num(b.load)-num(a.load);test[b.phase]+=num(a.load)-num(b.load);
+   const gain=imbalance(after)-imbalance(test);
+   if(gain>.01&&(!bestSwap||gain>bestSwap.gain))bestSwap={a,b,test,gain};
+  }
+  let bestMove=null;
+  for(const m of active){
+   const targets=free.filter(slot=>!used.includes(slot.id)&&slot.type!=='3P'&&slot.phase!==m.phase&&num(slot.capacity)>=num(m.load));
+   for(const slot of targets){
+    const test={...after};test[m.phase]-=num(m.load);test[slot.phase]+=num(m.load);
+    const gain=imbalance(after)-imbalance(test);
+    if(gain>.01&&(!bestMove||gain>bestMove.gain))bestMove={m,slot,test,gain};
+   }
+  }
+  if(bestSwap&&(!bestMove||bestSwap.gain>=bestMove.gain)){
+   const ra=getRack(bestSwap.a),rb=getRack(bestSwap.b),pa=getPdu(bestSwap.a),pb=getPdu(bestSwap.b);
+   actionHtml=`<div class="survey-recommendation best"><b>REKOMENDASI SWAP MCB</b><p>Tukar MCB <b>${clean(bestSwap.a.number)}</b> (${clean(ra?.name||'Rack —')} · ${clean(pa?.name||'IPDU')} · Phase ${bestSwap.a.phase}) dengan MCB <b>${clean(bestSwap.b.number)}</b> (${clean(rb?.name||'Rack —')} · ${clean(pb?.name||'IPDU')} · Phase ${bestSwap.b.phase}).</p><p>Imbalance simulasi: <b>${fmt(imbalance(after),2)}%</b> → setelah swap: <b>${fmt(imbalance(bestSwap.test),2)}%</b>.</p></div>`;
+  }else if(bestMove){
+   const rack=getRack(bestMove.slot),pdu=getPdu(bestMove.slot);
+   actionHtml=`<div class="survey-recommendation best"><b>REKOMENDASI MOVE MCB</b><p>Pindahkan MCB <b>${clean(bestMove.m.number)}</b> dari Phase ${bestMove.m.phase} ke slot kosong <b>${clean(bestMove.slot.number)}</b> pada ${clean(rack?.name||'Rack tujuan')} · ${clean(pdu?.name||'IPDU')} · Phase ${bestMove.slot.phase}.</p><p>Imbalance simulasi: <b>${fmt(imbalance(after),2)}%</b> → setelah MOVE: <b>${fmt(imbalance(bestMove.test),2)}%</b>.</p></div>`;
+  }else actionHtml='<div class="notice warn">Phase imbalance AFTER melebihi 3%. Belum ditemukan kombinasi SWAP/MOVE dari MCB terdata yang memperbaiki keseimbangan. Perlu pemeriksaan konfigurasi dan beban lapangan.</div>';
+ }else if(ac)actionHtml=`<div class="notice">✓ Phase imbalance AFTER ${fmt(imbalance(after),2)}%. Tidak diperlukan rekomendasi SWAP/MOVE berdasarkan batas 3%.</div>`;
+ else actionHtml='<div class="notice">Sistem DC tidak menggunakan perhitungan phase imbalance. Evaluasi dilakukan berdasarkan total arus, occupancy, kapasitas MCB, Rack, dan feed A/B.</div>';
+
  const rows=recommendations.map((r,i)=>{
-  if(!r.m)return `<div class="survey-recommendation"><b>${clean(r.entry.name)}</b> · ${fmt(r.entry.load,2)} A<br>Simulasi arus: <b>Phase ${clean(r.phase||'—')}</b><br><span class="sub">Fase simulasi dipilih untuk menekan imbalance, tetapi belum ditemukan MCB kosong dengan rating cukup pada ${rackMode==='existing'?'Rack Existing '+clean(byId(data.racks,selectedRackId)?.name||'yang dipilih'):'Rack Baru (kosong)'} yang terhubung ke ${clean(src.name)}. Periksa relasi Rack dan ketersediaan MCB.</span></div>`;
-  const p=byId(pduArr(system),r.m.parentId),rack=byId(data.racks,rackIdForMcb(r.m));
-  return `<div class="survey-recommendation ${i===0?'best':''}"><b>${clean(r.entry.name)}</b> · ${fmt(r.entry.load,2)} A<br>Rekomendasi Rack terhubung: <b>${clean(rack.name)}</b> · MCB ${clean(r.m.number||'-')} · ${clean(p?.name||'PDU')} ${ac?'· Phase '+r.phase:'· Feed '+(r.m.sourceSlot||'A')}<br><span class="sub">Lokasi Rack: ${clean(rack.location||'Belum diisi')} · Containment: ${clean(rack.containment||'—')} · Rating MCB ${fmt(r.m.capacity,0)} A</span></div>`;
+  const rack=byId(data.racks,r.entry.rackId);
+  const destination=r.m?`Rack <b>${clean(getRack(r.m)?.name||rack?.name||'—')}</b> · MCB <b>${clean(r.m.number||'—')}</b> · ${clean(getPdu(r.m)?.name||'PDU')}`:`<span class="imbalance-danger">MCB yang memiliki sisa kapasitas/rating sesuai belum ditemukan pada Rack ${clean(rack?.name||'pilihan')}.</span>`;
+  const loadLabel=ac?(r.mode==='3P'?`R ${fmt(r.loads.R,2)} A · S ${fmt(r.loads.S,2)} A · T ${fmt(r.loads.T,2)} A`:`${fmt(r.entry.load,2)} A · Phase simulasi ${r.phase}`):`${fmt(r.entry.load,2)} A · Feed ${r.feed}`;
+  return `<div class="survey-recommendation ${i===0?'best':''}"><b>${clean(r.entry.name)}</b> · ${r.mode==='3P'?'3 Phase':r.mode==='1P'?'1 Phase':'DC'}<br>Beban penambahan: ${loadLabel}<br>Tujuan rekomendasi: ${destination}${r.m&&r.mode==='1P'&&!['R','S','T'].includes(r.m.phase)?'<br><span class="imbalance-danger">Phase MCB belum terisi di inventori; phase fisik wajib diverifikasi sebelum pemasangan.</span>':''}<br><span class="sub">Rack tujuan pilihan: ${clean(rack?.name||'—')} · ${clean(rack?.location||'Lokasi belum diisi')}</span></div>`;
  }).join('');
- return `<div class="survey-panel"><div class="sectionbar"><div><h2>Before / After · ${clean(src.name)}</h2><p>Penambahan ${entries.length} perangkat · total beban baru ${fmt(totalNew,2)} A</p></div></div>
- <div class="survey-power-compare"><div class="survey-power-head"><h3>${ac?'UPS':'RECTIFIER'} · ${clean(src.name)}</h3><span>BEFORE / AFTER SIMULASI</span></div><div class="survey-power-columns"><div class="survey-power-side before"><b>BEFORE</b><div class="survey-power-kpis"><div><small>Occupancy</small><strong>${beforeOcc===null?'—':fmt(beforeOcc,2)+'%'}</strong></div><div><small>${ac?'Phase imbalance':'Load'}</small><strong>${ac?fmt(imbalance(phaseBefore),2)+'%':fmt(phaseBefore.R,2)+' A'}</strong></div></div>${ac?phaseHtml(phaseBefore):''}</div><div class="survey-power-side after"><b>AFTER</b><div class="survey-power-kpis"><div><small>Occupancy</small><strong>${afterOcc===null?'—':fmt(afterOcc,2)+'%'}</strong></div><div><small>${ac?'Phase imbalance':'Load'}</small><strong>${ac?fmt(imbalance(after),2)+'%':fmt(after.R,2)+' A'}</strong></div></div>${ac?phaseHtml(after):''}</div></div></div>
- <div class="notice ${ac&&imbalance(after)>3?'warn':''}">${ac?(imbalance(after)<3?'✓ Phase imbalance AFTER '+fmt(imbalance(after),2)+'% — memenuhi syarat (< 3%).':'⚠ Phase imbalance AFTER '+fmt(imbalance(after),2)+'% — melebihi batas 3%, sistem menyarankan SWAP MCB.'):'Simulasi beban DC.'}</div><h3 style="margin:16px 0 8px">Rekomendasi Rack & MCB</h3><div class="notice">${rackMode==='existing'?'Mode Rack Existing: load baru diarahkan ke Rack '+clean(byId(data.racks,selectedRackId)?.name||'yang dipilih')+' di bawah sumber '+clean(src.name)+'. Rekomendasi hanya memakai MCB kosong yang terhubung ke Rack tersebut.':'Mode Rack Baru: sistem mencari Rack kosong yang sudah terkoneksi ke MCB kosong yang sesuai.'}</div>${rows}${swapHtml}
- <div class="notice warn">Hasil simulasi berdasarkan MCB kosong, rating, relasi sumber, dan data Rack. Verifikasi teknis di lapangan sebelum pemasangan atau swap. Database tidak diubah.</div></div>`;
+ return `<div class="survey-panel"><div class="sectionbar"><div><h2>BEFORE / AFTER · ${ac?'UPS':'RECTIFIER'} ${clean(src.name)}</h2><p>${entries.length} perangkat baru · total beban penambahan ${fmt(totalNew,2)} A · Rack dipilih: ${rackNames.map(clean).join(', ')}</p></div></div>
+  <div class="survey-power-compare"><div class="survey-power-head"><h3>${ac?'UPS':'RECTIFIER'} · ${clean(src.name)}</h3><span>HASIL SIMULASI</span></div>
+   <div class="survey-power-columns">
+    <div class="survey-power-side before"><b>BEFORE</b><div class="survey-power-kpis"><div><small>Total Load</small><strong>${fmt(beforeTotal,2)} A</strong></div><div><small>Occupancy</small><strong>${beforeOcc===null?'—':fmt(beforeOcc,2)+'%'}</strong></div>${ac?`<div><small>Phase Imbalance</small><strong>${fmt(imbalance(phaseBefore),2)}%</strong></div>`:''}</div>${ac?phaseHtml(phaseBefore):`<div class="survey-kpi"><small>DC Load</small><b>${fmt(beforeTotal,2)} A</b></div>`}</div>
+    <div class="survey-power-side after"><b>AFTER</b><div class="survey-power-kpis"><div><small>Total Load</small><strong>${fmt(afterTotal,2)} A</strong></div><div><small>Occupancy</small><strong>${afterOcc===null?'—':fmt(afterOcc,2)+'%'}</strong></div>${ac?`<div><small>Phase Imbalance</small><strong>${fmt(imbalance(after),2)}%</strong></div>`:''}</div>${ac?phaseHtml(after):`<div class="survey-kpi"><small>DC Load</small><b>${fmt(afterTotal,2)} A</b></div>`}</div>
+   </div>
+  </div>
+  <div class="notice ${afterOcc!==null&&afterOcc>=40?'warn':''}">Occupancy BEFORE ${beforeOcc===null?'—':fmt(beforeOcc,2)+'%'} → AFTER ${afterOcc===null?'—':fmt(afterOcc,2)+'%'} · Load BEFORE ${fmt(beforeTotal,2)} A → AFTER ${fmt(afterTotal,2)} A.</div>
+  ${actionHtml}<h3 style="margin:16px 0 8px">Rekomendasi Rack & MCB</h3>${rows}
+  <div class="notice warn">Semua hasil hanya simulasi. Rekomendasi MCB dapat menggunakan MCB yang masih kosong maupun yang sudah terhubung ke perangkat, selama sisa kapasitasnya mencukupi beban tambahan. Verifikasi rating, sumber, dan kondisi instalasi di lapangan sebelum pemasangan atau pemindahan. Database tidak diubah.</div>
+ </div>`;
 }
 
 function renderHome(root){
