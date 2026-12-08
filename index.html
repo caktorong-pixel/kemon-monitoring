@@ -1371,7 +1371,19 @@ body.android-portrait .logo img {
 
 
 .survey-power-compare{border:1px solid #30435e;border-radius:13px;background:#0c1727;padding:12px;margin:10px 0}.survey-power-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #263750;padding-bottom:8px;margin-bottom:9px}.survey-power-head h3{margin:0;font-size:15px}.survey-power-head span{font-size:10px;color:var(--muted)}.survey-power-columns{display:grid;grid-template-columns:1fr 1fr;gap:9px}.survey-power-side{border:1px solid #263750;border-radius:10px;padding:9px;min-width:0}.survey-power-side.before{border-top:3px solid #ef4444}.survey-power-side.after{border-top:3px solid #3b82f6}.survey-power-side> b{font-size:12px}.survey-power-kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.survey-power-kpis>div{background:#142238;border-radius:8px;padding:7px;min-width:0}.survey-power-kpis small{display:block;color:var(--muted);font-size:9px}.survey-power-kpis strong{font-size:13px;overflow-wrap:anywhere}.survey-power-side .phase-readings{gap:4px;margin:8px 0 0}.survey-power-side .phase-reading{padding:6px 2px}.survey-power-side .phase-reading>strong{font-size:14px}.survey-power-side .phase-reading>small{font-size:9px}@media(max-width:580px){.survey-power-compare{padding:9px}.survey-power-columns{gap:6px}.survey-power-side{padding:7px}.survey-power-head h3{font-size:13px}.survey-power-kpis{gap:4px}.survey-power-kpis>div{padding:5px}.survey-power-kpis strong{font-size:11px}}
-</style>
+.survey-rack-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;padding:10px;background:#0c1727;border:1px solid #30435e;border-radius:10px}.survey-rack-pick{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #263750;border-radius:8px;font-size:12px}.survey-rack-pick input{accent-color:#38bdf8;width:17px;height:17px}
+.survey-rack-accordion{width:100%;border:1px solid #30435e;border-radius:10px;background:#0c1727;overflow:hidden}
+.survey-rack-accordion>summary{display:flex;align-items:center;gap:9px;padding:11px 12px;cursor:pointer;list-style:none;font-size:12px;font-weight:800;color:#dcecff}
+.survey-rack-accordion>summary::-webkit-details-marker{display:none}
+.survey-rack-accordion>summary:after{content:'＋';margin-left:auto;color:#38bdf8;font-size:16px}
+.survey-rack-accordion[open]>summary:after{content:'−'}
+.survey-rack-selected-count{margin-left:auto;color:#8bdcff;font-size:11px;font-weight:700}
+.survey-rack-accordion[open] .survey-rack-selected-count{margin-left:0}
+.survey-rack-accordion .survey-rack-picks{border:0;border-top:1px solid #263750;border-radius:0;padding:10px}
+.survey-rack-pick{background:#132238;min-width:0}
+.survey-rack-pick:has(input:checked){border-color:#168ac0;background:#12334b}
+.survey-rack-pick b{overflow-wrap:anywhere}
+.survey-device-row{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:10px;padding:10px;margin-bottom:8px;border:1px solid #263750;border-radius:10px;background:#0c1727}@media(max-width:580px){.survey-device-row{grid-template-columns:1fr}}\n</style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
@@ -1938,7 +1950,10 @@ function renderSurvey(root){
  const sourcePduIds=new Set(sourcePdus.map(p=>p.id));
  const rackHasDevices=r=>!!r&&data.devices.some(d=>d.rackId===r.id);
  const connectedRacks=[...new Map(data.mcbs.filter(m=>sourcePduIds.has(m.parentId)).map(m=>byId(data.racks,rackIdForMcb(m))).filter(r=>r&&rackHasDevices(r)).map(r=>[r.id,r])).values()].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),undefined,{numeric:true}));
- if(!connectedRacks.some(r=>r.id===st.rackId))st.rackId=connectedRacks[0]?.id||'';
+ if(!Array.isArray(st.rackIds))st.rackIds=st.rackId?[st.rackId]:[];
+ st.rackIds=st.rackIds.filter(id=>connectedRacks.some(r=>r.id===id));
+ if(!st.rackIds.length&&connectedRacks.length)st.rackIds=[connectedRacks[0].id];
+ st.rackId=st.rackIds[0]||'';
  const rackOptions=connectedRacks.map(r=>`<option value="${clean(r.id)}" ${r.id===st.rackId?'selected':''}>${clean(r.name)}${r.location?' · '+clean(r.location):''}</option>`).join('');
  setCrumb([{label:'Overview',fn:"setPage('home')"},{label:'Survey Penambahan Perangkat'}]);
  root.innerHTML=`<div class="sectionbar"><div><div class="eyebrow">ENGINEERING SIMULATION</div><h2>Survey Penambahan Perangkat</h2><p>Hitung dampak beban sebelum perangkat dipasang. Simulasi tidak mengubah database.</p></div></div>
@@ -1947,19 +1962,33 @@ function renderSurvey(root){
  <button class="${!ac?'primary':'ghost'}" onclick="window.ttcSurveyState.system='DC';window.ttcSurveyState.sourceId='';window.ttcSurveyState.loads=[];render()">⎓ DC · Rectifier</button></div>
  <div class="survey-grid"><div class="field"><label>${ac?'Pilih UPS':'Pilih Rectifier'}</label><select class="survey-input" id="surveySource">${options}</select></div>
  <div class="field"><label>Jenis Rack tujuan</label><select class="survey-input" id="surveyRackMode"><option value="new" ${st.rackMode==='new'?'selected':''}>Rack Baru · Rack kosong</option><option value="existing" ${st.rackMode==='existing'?'selected':''}>Rack Existing · Pilih Rack di UPS/Rectifier</option></select></div>
- ${st.rackMode==='existing'?`<div class="field"><label>Pilih Rack Existing · ${ac?'di bawah UPS':'di bawah Rectifier'}</label><select class="survey-input" id="surveyRackId" ${connectedRacks.length?'':'disabled'}>${rackOptions||'<option value="">Tidak ada Rack Existing yang terhubung ke sumber ini</option>'}</select><small class="sub">Load baru akan disimulasikan pada Rack yang dipilih.</small></div>`:''}
+ ${st.rackMode==='existing'?`<div class="field full"><label>Rack Existing · ${ac?'di bawah UPS':'di bawah Rectifier'}</label><details class="survey-rack-accordion"><summary><span>Pilih / Atur Rack</span><span class="survey-rack-selected-count">${st.rackIds.length} Rack dipilih</span></summary><div class="survey-rack-picks">${connectedRacks.map(r=>`<label class="survey-rack-pick"><input type="checkbox" data-survey-rack-pick="${clean(r.id)}" ${st.rackIds.includes(r.id)?'checked':''}> <b>${clean(r.name)}</b>${r.location?' · '+clean(r.location):''}</label>`).join('')||'<small class="sub">Tidak ada Rack Existing yang terhubung ke sumber ini.</small>'}</div></details><small class="sub">Buka bagian “Pilih / Atur Rack” untuk memilih beberapa Rack. Setelah selesai, tutup kembali agar hemat tempat.</small></div>`:''}
  <div class="field"><label>Jumlah perangkat baru</label><input class="survey-input" id="surveyCount" type="number" min="1" max="30" step="1" value="${Math.max(1,st.loads.length||1)}" inputmode="numeric"></div></div>
  <div class="toolbar" style="margin-top:12px"><button class="primary" id="surveyPrepare">Buat kolom beban</button></div>
- <div id="surveyLoadFields" style="margin-top:12px">${st.loads.length?st.loads.map((v,i)=>`<div class="survey-device-row"><div class="field"><label>Perangkat ${i+1}</label><input class="survey-input" value="${clean(v.name||('Perangkat '+(i+1)))}" data-survey-name="${i}" autocomplete="off"></div><div class="field"><label>Beban (A)</label><input class="survey-input" type="number" min="0" step="any" value="${clean(v.load??'')}" data-survey-load="${i}" inputmode="decimal" autocomplete="off"></div></div>`).join(''):'<div class="sub">Masukkan jumlah perangkat, lalu tekan “Buat kolom beban”.</div>'}</div>
+ <div id="surveyLoadFields" style="margin-top:12px">${st.loads.length?st.loads.map((v,i)=>`<div class="survey-device-row"><div class="field"><label>Perangkat ${i+1}</label><input class="survey-input" value="${clean(v.name||('Perangkat '+(i+1)))}" data-survey-name="${i}" autocomplete="off"></div><div class="field"><label>Beban (A)</label><input class="survey-input" type="number" min="0" step="any" value="${clean(v.load??'')}" data-survey-load="${i}" inputmode="decimal" autocomplete="off"></div>${st.rackMode==='existing'?`<div class="field"><label>Rack Existing tujuan</label><select class="survey-input" data-survey-device-rack="${i}">${connectedRacks.filter(r=>st.rackIds.includes(r.id)).map(r=>`<option value="${clean(r.id)}" ${v.rackId===r.id?'selected':''}>${clean(r.name)}${r.location?' · '+clean(r.location):''}</option>`).join('')}</select></div>`:''}</div>`).join(''):'<div class="sub">Masukkan jumlah perangkat, lalu tekan “Buat kolom beban”.</div>'}</div>
  <div class="toolbar" style="margin-top:12px"><button class="green" id="surveyCalculate">Hitung Before / After & Rekomendasi</button><button class="danger" id="surveyReset">↺ Reset Survey / Penambahan</button></div></div><div id="surveyOutput"></div>`;
  const srcSelect=root.querySelector('#surveySource');
  const rackModeSelect=root.querySelector('#surveyRackMode');
- rackModeSelect?.addEventListener('change',()=>{st.rackMode=rackModeSelect.value;st.rackId='';renderSurvey(root);});
+ rackModeSelect?.addEventListener('change',()=>{st.rackMode=rackModeSelect.value;st.rackId='';st.rackIds=[];renderSurvey(root);});
+ root.querySelectorAll('[data-survey-rack-pick]').forEach(el=>el.addEventListener('change',()=>{
+  // Simpan pilihan checkbox tanpa render ulang seluruh halaman agar beberapa Rack
+  // bisa dicentang berurutan dan posisi/fokus layar tidak hilang.
+  st.rackIds=[...root.querySelectorAll('[data-survey-rack-pick]:checked')].map(x=>x.dataset.surveyRackPick);
+  st.rackId=st.rackIds[0]||'';
+  const selectedCount=root.querySelector('.survey-rack-selected-count');
+  if(selectedCount)selectedCount.textContent=`${st.rackIds.length} Rack dipilih`;
+  root.querySelectorAll('[data-survey-device-rack]').forEach(sel=>{
+   const oldValue=sel.value;
+   sel.innerHTML=connectedRacks.filter(r=>st.rackIds.includes(r.id)).map(r=>`<option value="${clean(r.id)}">${clean(r.name)}${r.location?' · '+clean(r.location):''}</option>`).join('');
+   sel.value=st.rackIds.includes(oldValue)?oldValue:(st.rackIds[0]||'');
+  });
+  root.querySelector('#surveyOutput').innerHTML='';
+ }));
  srcSelect?.addEventListener('change',()=>{st.sourceId=srcSelect.value;st.rackId='';renderSurvey(root);});
  root.querySelector('#surveyRackId')?.addEventListener('change',e=>{st.rackId=e.target.value;root.querySelector('#surveyOutput').innerHTML='';});
  root.querySelector('#surveyPrepare')?.addEventListener('click',()=>{
   const n=Math.max(1,Math.min(30,parseInt(root.querySelector('#surveyCount').value,10)||1));
-  st.loads=Array.from({length:n},(_,i)=>({name:st.loads[i]?.name||`Perangkat ${i+1}`,load:st.loads[i]?.load??''}));
+  st.loads=Array.from({length:n},(_,i)=>({name:st.loads[i]?.name||`Perangkat ${i+1}`,load:st.loads[i]?.load??'',rackId:st.loads[i]?.rackId||st.rackIds?.[0]||st.rackId||''}));
   renderSurvey(root);
  });
  root.querySelector('#surveyReset')?.addEventListener('click',()=>{
@@ -1971,9 +2000,9 @@ function renderSurvey(root){
  root.querySelector('#surveyCalculate')?.addEventListener('click',()=>{
   st.sourceId=srcSelect.value;st.rackMode=rackModeSelect?.value||'new';
   st.rackId=root.querySelector('#surveyRackId')?.value||st.rackId||'';
-  if(st.rackMode==='existing'&&!st.rackId)return alert('Pilih Rack Existing terlebih dahulu.');
+  if(st.rackMode==='existing'&&!(st.rackIds||[]).length)return alert('Pilih minimal satu Rack Existing.');
   const names=[...root.querySelectorAll('[data-survey-name]')],loads=[...root.querySelectorAll('[data-survey-load]')];
-  const entries=loads.map((el,i)=>({name:names[i]?.value.trim()||`Perangkat ${i+1}`,load:Math.max(0,Number(el.value)||0)}));
+  const entries=loads.map((el,i)=>({name:names[i]?.value.trim()||`Perangkat ${i+1}`,load:Math.max(0,Number(el.value)||0),rackId:root.querySelector(`[data-survey-device-rack="${i}"]`)?.value||st.rackIds?.[0]||st.rackId||''}));
   if(!entries.length)return alert('Buat kolom beban perangkat terlebih dahulu.');
   if(entries.some(x=>!Number.isFinite(x.load)||x.load<=0))return alert('Isi beban setiap perangkat dengan angka lebih dari 0 A.');
   st.loads=entries;root.querySelector('#surveyOutput').innerHTML=surveyCalculate(st.system,st.sourceId,entries);
