@@ -2591,11 +2591,15 @@ function topologyAcNode(key,depth=0,visited=new Set()){
  return `<div class="dist-node" style="margin-left:${depth?14:0}px"><div class="topology-card-row">${cardButton}${nodeActions}</div>${locationTag}${topologyPanelMetricHtml(n)}${topologyPanelInputSummary(n.key)}${children?`<div class="tree-children">${children}</div>`:''}</div>`;
 }
 function ensureTopologyLinks(){if(Array.isArray(data.topologyLinks))return;data.topologyLinks=[];const add=(a,b)=>{if(a&&b)data.topologyLinks.push({id:uid(),from:a,to:b});};(data.ups||[]).forEach(x=>(data.ipdus||[]).filter(y=>y.parentId===x.id).forEach(y=>add('ups:'+x.id,'ipdu:'+y.id)));(data.rectifiers||[]).forEach(x=>(data.dcpdus||[]).filter(y=>(y.sourceAId||y.parentId)===x.id||y.sourceBId===x.id).forEach(y=>add('rectifier:'+x.id,'dcpdu:'+y.id)));(data.ipdus||[]).forEach(x=>(data.mcbs||[]).filter(y=>y.parentId===x.id).forEach(y=>add('ipdu:'+x.id,'mcb:'+y.id)));(data.dcpdus||[]).forEach(x=>(data.mcbs||[]).filter(y=>y.parentId===x.id).forEach(y=>add('dcpdu:'+x.id,'mcb:'+y.id)));}
+let topologyCatalogCache=null;
 function topologyNodeCatalog(){
  const out=[];const add=(type,rows,label)=>rows.forEach(x=>out.push({key:type+':'+x.id,label:(label?label(x):x.name)||x.id,type,id:x.id,item:x}));
  add('ups',data.ups||[],x=>x.name);add('rectifier',data.rectifiers||[],x=>x.name);add('panel',[...(data.topologyPanels||[])].sort((a,b)=>naturalCompare(a.location||'',b.location||'')||naturalCompare(a.name||'',b.name||'')),x=>x.name);add('ipdu',data.ipdus||[],x=>x.name);add('dcpdu',data.dcpdus||[],x=>x.name);add('mcb',data.mcbs||[],x=>'MCB '+(x.number||x.id));return out;
 }
-function topologyNodeInfo(key){return topologyNodeCatalog().find(x=>x.key===key);}
+function topologyNodeInfo(key){
+ const list=topologyCatalogCache||topologyNodeCatalog();
+ return list.find(x=>x.key===key);
+}
 function topologyNodeDisplay(n){const names={ups:'UPS',rectifier:'Rectifier',panel:'Panel',ipdu:'IPDU',dcpdu:'DCPDU',mcb:'MCB'};return `${names[n.type]||n.type} — ${n.label}`;}
 function topologyResolveNode(value){const v=String(value||'').trim();if(!v)return null;const list=topologyNodeCatalog(),low=v.toLowerCase();let hit=list.find(n=>topologyNodeDisplay(n).toLowerCase()===low)||list.find(n=>n.key.toLowerCase()===low)||list.find(n=>String(n.label||'').trim().toLowerCase()===low)||list.find(n=>topologyNodeDisplay(n).toLowerCase().endsWith(' — '+low));if(hit)return hit;const typeAliases={ups:['ups'],rectifier:['rectifier','recti'],panel:['panel'],ipdu:['ipdu'],dcpdu:['dcpdu'],mcb:['mcb']};for(const [type,aliases] of Object.entries(typeAliases)){if(aliases.includes(low)){const matches=list.filter(n=>n.type===type);if(matches.length===1)return matches[0];}}const fuzzy=list.filter(n=>String(n.label||'').trim().toLowerCase().startsWith(low)||topologyNodeDisplay(n).toLowerCase().startsWith(low));return fuzzy.length===1?fuzzy[0]:null;}
 function topologyDatalist(id,list){return `<datalist id="${id}">${list.map(n=>`<option value="${clean(topologyNodeDisplay(n))}"></option>`).join('')}</datalist>`;}
@@ -2731,8 +2735,8 @@ function topologySearchExpand(q){
 }
 function renderTopology(root){
  const q=search.toLowerCase().trim();
- data.topologyPanels=data.topologyPanels||[];ensureTopologyLinks();if(q!==topologyLastExpandedSearch){topologySearchExpand(q);topologyLastExpandedSearch=q;}
- const nodes=topologyNodeCatalog(),parents=nodes.filter(x=>x.type!=='mcb'),children=nodes;
+ data.topologyPanels=data.topologyPanels||[];ensureTopologyLinks();topologyCatalogCache=topologyNodeCatalog();if(q!==topologyLastExpandedSearch){topologySearchExpand(q);topologyLastExpandedSearch=q;}
+ const nodes=topologyCatalogCache,parents=nodes.filter(x=>x.type!=='mcb'),children=nodes;
  const roots=nodes.filter(n=>!data.topologyLinks.some(x=>x.to===n.key));
  const parentList=nodes.filter(x=>x.type!=='mcb'),targetList=nodes;const parentListHtml=topologyDatalist('topology-parent-options',parentList),fromListHtml=topologyDatalist('topology-from-options',targetList),toListHtml=topologyDatalist('topology-to-options',targetList);
  const trees=roots.map(n=>topologyTreeNode(n.key)).join('');
