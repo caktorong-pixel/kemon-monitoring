@@ -1393,6 +1393,101 @@ body.android-portrait .logo img {
 .survey-device-row{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:10px;padding:10px;margin-bottom:8px;border:1px solid #263750;border-radius:10px;background:#0c1727}@media(max-width:580px){.survey-device-row{grid-template-columns:1fr}}\n</style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+
+/* ===== KEMON DESKTOP UI REFINEMENT: visual hierarchy + varied card sizing ===== */
+@media (min-width: 901px){
+  :root{
+    --bg:#080f1b;--panel:#111d30;--panel2:#172840;--line:#2a3d56;
+    --txt:#edf4ff;--muted:#9aadc5;--cyan:#45c5f5;--green:#3bd6a0;
+  }
+  body{
+    background:
+      radial-gradient(ellipse at 8% -10%,rgba(28,91,139,.24),transparent 34%),
+      radial-gradient(ellipse at 95% 0%,rgba(30,64,112,.16),transparent 28%),
+      #080f1b;
+    font-size:14px;
+  }
+  header{padding:10px 28px;background:rgba(7,15,27,.96)}
+  .head{max-width:1720px;gap:20px}
+  .brand .logo{width:42px;height:42px;min-width:42px;flex-basis:42px}
+  .brand .logo img{width:34px;height:34px}
+  .brand b{font-size:16px}
+  .head-actions button{padding:8px 12px;font-size:12px}
+  .user-strip{padding:7px 28px;font-size:11px}
+  .cloud-status{padding:6px 28px;font-size:11px}
+  .wrap{max-width:1720px;margin:0 auto;padding:22px 30px 28px}
+  .hero{align-items:center;margin:8px 0 18px}
+  .hero h1{font-size:29px;letter-spacing:-.025em}
+  .hero p{font-size:13px;max-width:760px}
+  .nav{gap:9px;padding:5px 0 15px;margin-bottom:14px}
+  .nav button{padding:10px 15px;border-radius:11px;font-size:13px}
+  .nav button.active{box-shadow:inset 0 -2px #38bdf8,0 4px 14px #0284c722}
+  .sectionbar{margin:22px 0 14px}
+  .sectionbar h2{font-size:20px}
+  .sectionbar p{font-size:13px}
+  .stats{grid-template-columns:repeat(6,minmax(140px,1fr));gap:14px;margin:16px 0 24px}
+  .stat{padding:17px 18px;border-radius:16px;min-height:105px}
+  .stat span{font-size:12px}
+  .stat strong{font-size:27px}
+  .panel,.card{border-radius:16px}
+  .card{padding:16px}
+  .card h3{font-size:16px}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:15px}
+  /* Overview: cards intentionally use mixed widths for a clear dashboard hierarchy */
+  #app .overview-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:15px}
+  #app .overview-grid>.card{grid-column:span 3;min-height:175px;padding:18px}
+  #app .overview-grid>.card:nth-child(1),
+  #app .overview-grid>.card:nth-child(2){grid-column:span 6;min-height:205px}
+  #app .overview-grid>.card:nth-child(1) h3,
+  #app .overview-grid>.card:nth-child(2) h3{font-size:18px}
+  #app .overview-grid>.card:nth-child(1) .metric b,
+  #app .overview-grid>.card:nth-child(2) .metric b{font-size:16px}
+  /* Inventory cards: responsive 4–6 columns based on actual card width */
+  #app .source-grid,#app .pdu-grid,#app .mcb-grid{
+    grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px
+  }
+  #app .source-grid>.card,#app .pdu-grid>.card,#app .mcb-grid>.card{padding:14px}
+  #app .source-grid .card h3,#app .pdu-grid .card h3,#app .mcb-grid .card h3{font-size:15px}
+  #app .source-grid .metric,#app .pdu-grid .metric,#app .mcb-grid .metric{padding:8px}
+  #app .source-grid .metric b,#app .pdu-grid .metric b,#app .mcb-grid .metric b{font-size:13px}
+  #app .cardfoot{flex-direction:row;align-items:center}
+  #app .cardfoot .actions{display:flex;width:auto;gap:7px}
+  #app .cardfoot .actions button{min-height:34px;padding:7px 10px;font-size:11px}
+  .toolbar{gap:9px}
+  .toolbar button{padding:9px 13px}
+  .toolbar input{width:300px}
+  .topology-dropdown{margin:14px 0;border-radius:15px}
+  .topology-dropdown>summary{padding:16px 18px;font-size:14px}
+  .topology-content{padding:16px 18px 20px}
+  .topology-content .dist-tree{grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px}
+  .topology-content .tree-toggle{min-height:66px;padding:14px 16px}
+  .topology-content .tree-title{font-size:14px}
+  .topology-content .tree-meta{font-size:11px;max-width:42%}
+  .topology-content .tree-children{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .power-system-section{padding:18px 20px;border-radius:17px;margin:16px 0 20px}
+  .power-section-title h3{font-size:17px}
+  .power-source-list{grid-template-columns:repeat(auto-fit,minmax(390px,1fr));gap:16px}
+  .power-source-card{padding:14px;border-radius:15px}
+  .power-node{padding:12px 14px}
+  .power-node-copy b{font-size:13px}
+  .tablewrap,.activity-scroll{border-radius:14px}
+  .tbl th,.tbl td{padding:12px 14px;font-size:13px}
+  .notice{padding:13px 16px;font-size:13px}
+}
+/* Mid-size PC / laptop: cards resize naturally instead of becoming cramped */
+@media (min-width:901px) and (max-width:1250px){
+  .wrap{padding-left:20px;padding-right:20px}
+  #app .overview-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #app .overview-grid>.card{grid-column:span 3}
+  #app .overview-grid>.card:nth-child(1),
+  #app .overview-grid>.card:nth-child(2){grid-column:span 6}
+  #app .source-grid,#app .pdu-grid,#app .mcb-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .topology-content .dist-tree{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+}
+/* Keep phone/tablet layout and existing app behavior unchanged */
+
+</style>
 </head>
 <body>
 
