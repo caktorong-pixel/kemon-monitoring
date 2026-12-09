@@ -1488,6 +1488,44 @@ body.android-portrait .logo img {
 /* Keep phone/tablet layout and existing app behavior unchanged */
 
 </style>
+
+<style id="kemon-55inch-compact-ui">
+/* Desktop wide display: denser information layout for 55-inch screens */
+@media (min-width: 1251px){
+  .wrap{max-width:1720px;padding:14px 24px 24px!important}
+  .hero{padding:14px 18px!important}
+  .nav{gap:7px!important;margin:8px 0 12px!important}
+  .nav button{padding:8px 12px!important;font-size:12px!important;min-height:34px!important}
+  .topology-dropdown{margin:10px 0 14px!important;border-radius:12px!important}
+  .topology-dropdown>summary{padding:12px 16px!important;font-size:13px!important}
+  .topology-dropdown>summary small{font-size:11px!important}
+  .topology-content{padding:12px 16px 16px!important}
+  .topology-content .dist-tree{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+  .topology-content .dist-node>.tree-children{margin-left:8px!important;padding-left:10px!important;gap:6px!important}
+  .topology-content .topology-card-row{gap:6px!important}
+  .topology-content .tree-toggle{min-height:48px!important;padding:9px 10px!important;border-radius:9px!important}
+  .topology-content .tree-title{font-size:12px!important;line-height:1.25!important}
+  .topology-content .tree-meta{font-size:10px!important;max-width:30%!important}
+  .topology-content .tree-chevron{width:24px!important;height:24px!important;min-width:24px!important}
+  .topology-content .topology-card-actions button{padding:5px 8px!important;font-size:10px!important;min-height:27px!important}
+  .topology-content .tree-children{gap:7px!important}
+  .power-system-section{padding:13px 16px!important;margin:10px 0 14px!important;border-radius:12px!important}
+  .power-section-title h3{font-size:14px!important}
+  .power-source-list{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+  .power-source-card{padding:10px!important;border-radius:11px!important}
+  .power-node{padding:9px 10px!important;gap:8px!important}
+  .power-node-copy b{font-size:11px!important}
+  .power-node-copy small{font-size:9px!important}
+  .power-node-icon{width:24px!important;height:24px!important}
+  .head{padding:10px 22px!important}
+  .head-actions button{padding:7px 10px!important;font-size:11px!important}
+}
+@media (min-width:1251px) and (max-width:1600px){
+  .topology-content .dist-tree{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .power-source-list{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+</style>
+
 </head>
 <body>
 
