@@ -1390,7 +1390,94 @@ body.android-portrait .logo img {
 .survey-rack-pick{background:#132238;min-width:0}
 .survey-rack-pick:has(input:checked){border-color:#168ac0;background:#12334b}
 .survey-rack-pick b{overflow-wrap:anywhere}
-.survey-device-row{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:10px;padding:10px;margin-bottom:8px;border:1px solid #263750;border-radius:10px;background:#0c1727}@media(max-width:580px){.survey-device-row{grid-template-columns:1fr}}\n</style>
+.survey-device-row{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:10px;padding:10px;margin-bottom:8px;border:1px solid #263750;border-radius:10px;background:#0c1727}@media(max-width:580px){.survey-device-row{grid-template-columns:1fr}}\n
+/* COMPACT ENTERPRISE DASHBOARD — desktop/PC only. Mobile/Android rules stay untouched. */
+@media (min-width:901px){
+  :root{--pc-ui-scale:1}
+  body{font-size:13px}
+  header{padding:9px 16px}
+  .head{max-width:1720px;gap:10px}
+  .brand{gap:8px}
+  .brand b{font-size:15px}
+  .brand small{font-size:10px}
+  .head-actions{gap:6px;flex-wrap:nowrap;align-items:center}
+  .head-actions button{padding:7px 10px;font-size:11px;min-height:31px}
+  .user-strip{padding:7px 16px;font-size:11px}
+  .user-strip button{padding:6px 10px;font-size:11px}
+  .wrap{max-width:1720px;padding:14px 18px}
+  .hero{gap:10px;margin-bottom:10px}
+  .hero h1{font-size:clamp(20px,2vw,28px)}
+  .hero p{font-size:12px}
+  .nav{gap:6px;padding:3px 0 8px;margin-bottom:8px}
+  .nav button{padding:7px 10px;font-size:11px;border-radius:9px}
+  .sectionbar{margin:13px 0 9px;gap:8px}
+  .sectionbar h2{font-size:16px}
+  .sectionbar p{font-size:11px}
+  .stats{gap:8px;margin:9px 0 13px}
+  .stat{padding:10px;border-radius:11px}
+  .stat span{font-size:10px}
+  .stat strong{font-size:20px}
+  .grid{gap:9px}
+  .card{padding:10px;border-radius:11px}
+  .card h3{font-size:14px}
+  .sub{font-size:10px}
+  .tag{font-size:9px;padding:3px 6px}
+  .metrics{gap:6px;margin:9px 0}
+  .metric{padding:6px;border-radius:7px}
+  .metric small{font-size:9px}
+  .metric b{font-size:12px}
+  .bar{height:5px;margin-top:5px}
+  .cardfoot{gap:7px;padding-top:7px;margin-top:7px}
+  .cardfoot .actions{gap:5px}
+  .cardfoot .actions button{min-height:30px;padding:6px 8px;font-size:10px;border-radius:7px}
+  .toolbar{gap:7px}
+  .toolbar button,.toolbar input,.toolbar select{padding:8px 10px;font-size:11px}
+  .notice{padding:9px 12px;font-size:11px;border-radius:9px}
+  .panel{border-radius:12px}
+  .topology-dropdown{margin:10px 0;border-radius:12px}
+  .topology-dropdown>summary{padding:11px 14px;font-size:12px}
+  .topology-content{padding:11px 13px 14px}
+  .topology-content .dist-tree{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+  .topology-content .dist-tree>.dist-node{min-width:0}
+  .topology-content .tree-toggle{min-height:48px;padding:9px 10px}
+  .topology-content .tree-title{font-size:12px}
+  .topology-content .tree-meta{font-size:10px;max-width:38%}
+  .topology-content .tree-children{gap:8px}
+  .topology-content .dist-node>.tree-children{margin-left:8px;padding-left:10px;gap:7px}
+  .power-system-section{padding:12px 14px;border-radius:12px;margin:10px 0 13px}
+  .power-section-title h3{font-size:15px}
+  .power-source-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+  .power-source-card{padding:10px;border-radius:11px}
+  .power-node{padding:8px 10px}
+  .power-node-copy b{font-size:12px}
+  .tablewrap,.activity-scroll{border-radius:10px}
+  .tbl th,.tbl td{padding:8px 10px;font-size:11px}
+  #app .overview-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  #app .source-grid,#app .pdu-grid,#app .mcb-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+  #app .source-grid>.card,#app .pdu-grid>.card,#app .mcb-grid>.card{padding:10px}
+  #app .source-grid .card h3,#app .pdu-grid .card h3,#app .mcb-grid .card h3{font-size:13px}
+  #app .source-grid .metric,#app .pdu-grid .metric,#app .mcb-grid .metric{padding:6px}
+  #app .source-grid .metric b,#app .pdu-grid .metric b,#app .mcb-grid .metric b{font-size:11px}
+  #app .rack-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+}
+/* Small PC/laptop: adapt the card count while keeping compact desktop styling. */
+@media (min-width:901px) and (max-width:1199px){
+  .wrap{padding:12px}
+  #app .source-grid,#app .pdu-grid,#app .mcb-grid,#app .rack-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .topology-content .dist-tree{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .head-actions button{padding:6px 8px}
+}
+@media (min-width:1200px) and (max-width:1599px){
+  #app .source-grid,#app .pdu-grid,#app .mcb-grid,#app .rack-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .topology-content .dist-tree{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:1600px){
+  .wrap{padding:15px 22px}
+  #app .source-grid,#app .pdu-grid,#app .mcb-grid,#app .rack-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .topology-content .dist-tree{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+</style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -2820,7 +2907,35 @@ function topologyDownloadExcel(){
  const headers=Object.keys(rows[0]||{'Jenis':'','Nama Perangkat':'','Induk / Jalur Utama':'','Input Tambahan':'','Kapasitas':'','Satuan':'','Lokasi':'','ID':''});
  const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const table=`<table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${headers.map(h=>`<td>${esc(r[h])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
- const blob=new Blob(['\ufeff',`<html><head><meta charset="utf-8"></head><body>${table}</body></html>`],{type:'application/vnd.ms-excel;charset=utf-8'});
+ const blob=new Blob(['\ufeff',`<html><head><meta charset="utf-8"></head><body>${table}
+<style id="kemon-desktop-logout-alignment">
+/* PC: Logout satu baris dengan Download, Backup, Import, dan Panduan.
+   Android/mobile tetap memakai posisi user-strip seperti sebelumnya. */
+@media (min-width:901px){
+  .head-actions{align-items:center;justify-content:flex-end;gap:7px}
+  .head-actions #logoutButton{padding:7px 10px!important;font-size:11px!important;border-color:#40516a!important;color:#dce8f7!important}
+  .head-actions #logoutButton:hover{border-color:#38bdf8!important;color:#fff!important}
+  #userInfo{min-height:0;padding:0 28px!important;font-size:11px}
+}
+</style>
+<script>
+(function(){
+  const logout=document.getElementById('logoutButton');
+  const actions=document.querySelector('#appHeader .head-actions');
+  const strip=document.getElementById('userInfo');
+  if(!logout||!actions||!strip)return;
+  function placeLogout(){
+    if(window.matchMedia('(min-width:901px)').matches){
+      if(logout.parentElement!==actions) actions.appendChild(logout);
+    }else if(logout.parentElement!==strip){
+      strip.appendChild(logout);
+    }
+  }
+  placeLogout();
+  window.addEventListener('resize',placeLogout,{passive:true});
+})();
+
+`],{type:'application/vnd.ms-excel;charset=utf-8'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='TTC_BSD_Topology.xls';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 function topologyDownloadDrawing(){
@@ -3757,6 +3872,7 @@ document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='
 render();
 </script>
 
+</script>
 <script type="module">
 (async function initTTCLoginAndCloudSync(){
  const loginPanel=document.getElementById('loginPanel');
@@ -4122,4 +4238,33 @@ if ('serviceWorker' in navigator) {
   });
 })();
 </script>
+
+<style id="kemon-desktop-logout-alignment">
+/* PC: Logout satu baris dengan Download, Backup, Import, dan Panduan.
+   Android/mobile tetap memakai posisi user-strip seperti sebelumnya. */
+@media (min-width:901px){
+  .head-actions{align-items:center;justify-content:flex-end;gap:7px}
+  .head-actions #logoutButton{padding:7px 10px!important;font-size:11px!important;border-color:#40516a!important;color:#dce8f7!important}
+  .head-actions #logoutButton:hover{border-color:#38bdf8!important;color:#fff!important}
+  #userInfo{min-height:0;padding:0 28px!important;font-size:11px}
+}
+</style>
+<script>
+(function(){
+  const logout=document.getElementById('logoutButton');
+  const actions=document.querySelector('#appHeader .head-actions');
+  const strip=document.getElementById('userInfo');
+  if(!logout||!actions||!strip)return;
+  function placeLogout(){
+    if(window.matchMedia('(min-width:901px)').matches){
+      if(logout.parentElement!==actions) actions.appendChild(logout);
+    }else if(logout.parentElement!==strip){
+      strip.appendChild(logout);
+    }
+  }
+  placeLogout();
+  window.addEventListener('resize',placeLogout,{passive:true});
+})();
+</script>
+
 </body></html>
