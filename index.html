@@ -2372,7 +2372,12 @@ function mcbTopologyDetails(m){
 function topologySystem(sys,q=''){
  if(sys==='AC'){
   const catalog=topologyNodeCatalog();
-  const roots=catalog.filter(n=>n.type==='ups'||n.type==='panel').filter(n=>!(data.topologyLinks||[]).some(e=>e.to===n.key));
+  // Panel yang menerima suplai dari panel lain bukan root; tampilkan di bawah
+  // masing-masing sumber input (termasuk relasi Input 1 dan Input 2).
+  const roots=catalog.filter(n=>n.type==='ups'||n.type==='panel').filter(n=>
+   !(data.topologyLinks||[]).some(e=>e.to===n.key) &&
+   !(data.topologySourceLinks||[]).some(e=>e.to===n.key)
+  );
   const hasMatch=(n)=>!q||(n.label||'').toLowerCase().includes(q)||topologyDescendantKeys(n.key).some(k=>(topologyNodeInfo(k)?.label||'').toLowerCase().includes(q));
   const html=roots.filter(hasMatch).sort((a,b)=>a.label.localeCompare(b.label)).map(n=>topologyAcNode(n.key,0,new Set())).join('');
   return `<div class="dist-tree">${html||'<div class="empty">Belum ada jalur AC Topology.</div>'}</div>`;
@@ -2383,22 +2388,52 @@ function topologySystem(sys,q=''){
  return `<div class="dist-tree">${naturalSort(sources,u=>u.name).map(u=>{const uk=`top:DC:src:${u.id}`,children=pdus.filter(p=>(p.sourceAId||p.parentId)===u.id||p.sourceBId===u.id);const pduHtml=children.map(p=>{const pk=`top:DC:pdu:${p.id}`,mcbs=data.mcbs.filter(m=>m.parentId===p.id);const mcbHtml=mcbSort(mcbs).map(m=>{const mk=`top:DC:mcb:${m.id}`;return `<div>${treeButton(mk,`MCB ${clean(m.number)}`,`${clean(m.capacity??'—')} ${clean(m.capacityUnit||'A')}`,'⚡')}${treeIsOpen(mk)?mcbTopologyDetails(m):''}</div>`}).join('');return `<div>${treeButton(pk,clean(p.name),`${mcbs.length} MCB`,'▤')}${treeIsOpen(pk)?`<div class="tree-children">${mcbHtml}</div>`:''}</div>`}).join('');return `<div class="dist-node">${treeButton(uk,clean(u.name),`${children.length} DCPDU`,'⎓')}${treeIsOpen(uk)?`<div class="tree-children">${pduHtml}</div>`:''}</div>`}).join('')}</div>`;
 }
 function topologyDescendantKeys(key,seen=new Set()){
- if(seen.has(key))return [];seen.add(key);const next=(data.topologyLinks||[]).filter(e=>e.from===key).map(e=>e.to);return next.flatMap(k=>[k,...topologyDescendantKeys(k,seen)]);
+ if(!key||seen.has(key))return [];
+ seen.add(key);
+ // Gabungkan jalur hierarki biasa dan jalur suplai tambahan agar sorotan
+ // mengikuti seluruh cabang penerima dari Input 1 maupun Input 2.
+ const next=[
+  ...(data.topologyLinks||[]).filter(e=>e.from===key).map(e=>e.to),
+  ...(data.topologySourceLinks||[]).filter(e=>e.from===key).map(e=>e.to)
+ ];
+ return [...new Set(next)].flatMap(k=>seen.has(k)?[]:[k,...topologyDescendantKeys(k,seen)]);
 }
 // Mobile interaction: tap once to highlight, tap the same card twice to expand/collapse.
 let topologyLastTapKey=null,topologyLastTapAt=0;
 function topologyUiKey(key){const n=topologyNodeInfo(key);return n?`top:AC:${n.type}:${n.id}`:'';}
+function topologyInputColor(input){
+ const n=Math.max(1,parseInt(input,10)||1);
+ if(n===1)return '#34d399';
+ if(n===2)return '#fb7185';
+ return `hsl(${(n*137.508)%360} 72% 62%)`;
+}
 function topologyTap(keyUI,key){
  const now=Date.now();
+ const clearHighlights=()=>document.querySelectorAll('.topology-card-highlight,.topology-card-highlight-input1,.topology-card-highlight-input2,.topology-card-highlight-input').forEach(el=>{
+  el.classList.remove('topology-card-highlight','topology-card-highlight-input1','topology-card-highlight-input2','topology-card-highlight-input');
+  el.style.removeProperty('--input-color');
+ });
  if(topologyLastTapKey===keyUI && now-topologyLastTapAt<450){
-  topologyLastTapKey=null;topologyLastTapAt=0;
-  document.querySelectorAll('.topology-card-highlight').forEach(el=>el.classList.remove('topology-card-highlight'));
-  treeToggle(keyUI);return;
+  topologyLastTapKey=null;topologyLastTapAt=0;clearHighlights();treeToggle(keyUI);return;
  }
- topologyLastTapKey=keyUI;topologyLastTapAt=now;
- document.querySelectorAll('.topology-card-highlight').forEach(el=>el.classList.remove('topology-card-highlight'));
- const keys=[key,...topologyDescendantKeys(key)];
- keys.forEach(k=>{const ui=topologyUiKey(k);const el=document.querySelector(`[data-topology-card-key="${CSS.escape(ui)}"]`);if(el)el.classList.add('topology-card-highlight');});
+ topologyLastTapKey=keyUI;topologyLastTapAt=now;clearHighlights();
+ // Sorot cabang hierarki normal dari panel yang dipilih.
+ const baseKeys=[key,...topologyDescendantKeys(key)];
+ const baseSet=new Set(baseKeys);
+ const mark=(nodeKey,cls,color)=>{
+  const ui=topologyUiKey(nodeKey);
+  const el=document.querySelector(`[data-topology-card-key="${CSS.escape(ui)}"]`);
+  if(el){el.classList.add(cls);if(color)el.style.setProperty('--input-color',color);}
+ };
+ baseKeys.forEach(k=>mark(k,'topology-card-highlight'));
+ // Sorotan suplai tambahan memakai warna berbeda untuk setiap nomor input.
+ (data.topologySourceLinks||[]).forEach(edge=>{
+  if(!baseSet.has(edge.from))return;
+  const input=Math.max(1,parseInt(edge.input,10)||1);
+  const cls=input===1?'topology-card-highlight-input1':input===2?'topology-card-highlight-input2':'topology-card-highlight-input';
+  const color=topologyInputColor(input);
+  [edge.to,...topologyDescendantKeys(edge.to)].forEach(k=>mark(k,cls,color));
+ });
 }
 function topologyEditPanel(id){
  const p=(data.topologyPanels||[]).find(x=>String(x.id)===String(id));if(!p)return;
@@ -2473,23 +2508,36 @@ function topologySourceInputBlock(targetKey){
  return `<div class="topology-source-block"><div class="topology-source-title">INPUT SUPLAI TAMBAHAN</div>${rows.map(({edge,node})=>`<div class="topology-source-row"><span class="source-label">${edge.input==='2'?'🔴':'🟢'} <b>Input ${clean(edge.input||'1')}</b> · ${clean(node.label)}</span><button class="small ghost" onclick="topologyDisconnectSource('${clean(edge.id)}')">Lepas</button></div>`).join('')}</div>`;
 }
 function topologyConnectSource(){
- const from=topologyResolveNode(document.getElementById('topSourceFrom')?.value||''),to=topologyResolveNode(document.getElementById('topSourceTo')?.value||''),input=document.getElementById('topSourceInput')?.value||'1';
- if(!from||!to)return alert('Pilih perangkat sumber dan panel penerima dari rekomendasi.');if(from.key===to.key)return alert('Sumber dan panel penerima tidak boleh sama.');
+ const from=topologyResolveNode(document.getElementById('topSourceFrom')?.value||''),to=topologyResolveNode(document.getElementById('topSourceTo')?.value||''),inputRaw=document.getElementById('topSourceInput')?.value||'1',inputNumber=Number(inputRaw);
+ if(!from||!to)return alert('Pilih perangkat sumber dan panel penerima dari rekomendasi.');
+ if(from.key===to.key)return alert('Sumber dan panel penerima tidak boleh sama.');
+ if(!Number.isInteger(inputNumber)||inputNumber<1)return alert('Nomor input harus berupa bilangan bulat mulai dari 1.');
+ const input=String(inputNumber);
  data.topologySourceLinks=data.topologySourceLinks||[];
- if(data.topologySourceLinks.some(x=>x.to===to.key&&String(x.input)===String(input)))return alert('Input tersebut sudah terhubung.');
+ if(data.topologySourceLinks.some(x=>x.to===to.key&&String(x.input||'1')===input))return alert(`Input ${input} pada panel penerima tersebut sudah terhubung.`);
  if(data.topologySourceLinks.some(x=>x.from===from.key&&x.to===to.key))return alert('Sumber tersebut sudah terhubung ke panel penerima.');
- data.topologySourceLinks.push({id:uid(),from:from.key,to:to.key,input:String(input)});save();render();
+ data.topologySourceLinks.push({id:uid(),from:from.key,to:to.key,input});save();render();
 }
 function topologyDisconnectSource(id){if(!confirm('Lepaskan koneksi input suplai ini? Hierarki panel utama tidak akan berubah.'))return;data.topologySourceLinks=(data.topologySourceLinks||[]).filter(x=>x.id!==id);save();render();}
 function topologyAcNode(key,depth=0,visited=new Set()){
  const n=topologyNodeInfo(key);if(!n||visited.has(key))return '';const next=new Set(visited);next.add(key);
- const edges=(data.topologyLinks||[]).filter(e=>e.from===key),kids=edges.map(e=>topologyNodeInfo(e.to)).filter(Boolean);
+ const normalEdges=(data.topologyLinks||[]).filter(e=>e.from===key);
+ const sourceEdges=(data.topologySourceLinks||[]).filter(e=>e.from===key);
+ const edgeMap=new Map();
+ normalEdges.forEach(e=>edgeMap.set(e.to,{to:e.to,input:''}));
+ sourceEdges.forEach(e=>{const prev=edgeMap.get(e.to)||{to:e.to,input:String(e.input||'1')};prev.input=String(e.input||prev.input||'1');edgeMap.set(e.to,prev);});
+ const childEdges=[...edgeMap.values()];
+ const kids=childEdges.map(e=>({...topologyNodeInfo(e.to),_input:e.input})).filter(Boolean);
  const childCount=kids.length;let meta=n.type==='panel'?'Panel tambahan':n.type==='ups'?`${clean(n.item?.capacity??'—')} ${clean(n.item?.capacityUnit||n.item?.unit||'kVA')}`:n.type==='ipdu'?`${data.mcbs.filter(m=>m.parentId===n.id).length} MCB`:n.type==='mcb'?`${clean(n.item?.capacity??'—')} ${clean(n.item?.capacityUnit||'A')}`:'Perangkat';
  const keyUI=`top:AC:${n.type}:${n.id}`;const icon=n.type==='panel'?'▤':n.type==='ups'?'⚡':n.type==='ipdu'?'▣':'⚡';
  let children='';
  if(treeIsOpen(keyUI)){
   if(n.type==='mcb')children=mcbTopologyDetails(n.item||byId(data.mcbs,n.id));
-  else children=topologySourceInputBlock(n.key)+kids.map(k=>topologyAcNode(k.key,depth+1,next)).join('')||'<div class="tree-empty">Belum ada perangkat turunan.</div>';
+  else children=kids.map(k=>{
+   const inputNo=Math.max(1,parseInt(k._input,10)||1);
+   const inputTag=k._input?`<div class="topology-crossfeed-tag ${inputNo===1?'input-1':inputNo===2?'input-2':'input-n'}" style="--input-color:${topologyInputColor(inputNo)}">INPUT ${inputNo} · SUPLAI SILANG</div>`:'';
+   return `${inputTag}${topologyAcNode(k.key,depth+1,next)}`;
+  }).join('')||'<div class="tree-empty">Belum ada perangkat turunan.</div>';
  }
  const cardButton=`<button class="tree-toggle topology-card" data-topology-card-key="${clean(keyUI)}" type="button" aria-expanded="${treeIsOpen(keyUI)}" oncontextmenu="event.preventDefault();return false;" onclick="topologyTap('${clean(keyUI)}','${clean(n.key)}')"><span class="tree-chevron">›</span><span class="tree-title">${icon} ${clean(n.label)}</span><span class="tree-meta">${meta}${childCount?` · ${childCount} turunan`:''}</span></button>`;
  const editButton=n.type==='panel'?`<span class="topology-panel-actions"><button class="small ghost topology-edit-name" type="button" onclick="topologyEditPanel('${clean(n.id)}')">✏️ Edit</button><button class="small danger topology-delete-panel" type="button" onclick="topologyDeletePanel('${clean(n.id)}')">Hapus</button></span>`:'';
@@ -2586,7 +2634,7 @@ function renderTopology(root){
  <div class="topology-editor-panel"><h3>Tambah Panel</h3><div class="toolbar" style="flex-wrap:wrap"><input id="topPanelName" placeholder="Nama panel baru"><input id="topPanelParent" list="topology-parent-options" placeholder="Perangkat tujuan (opsional — boleh dikosongkan)">${parentListHtml}<select id="topPanelPosition"><option value="before">Panel berada SEBELUM perangkat</option><option value="after">Panel berada SESUDAH perangkat</option></select><button class="primary" onclick="topologyAddPanel()">Tambah Panel</button></div></div>
  <div class="topology-editor-panel"><h3>Atur Panel Sibling (Sejajar)</h3><div class="toolbar" style="flex-wrap:wrap"><input id="topSiblingMoving" list="topology-parent-options" placeholder="Panel yang dipindahkan"> <input id="topSiblingReference" list="topology-parent-options" placeholder="Perangkat referensi untuk posisi sejajar"><button class="primary" onclick="topologyMakeSibling()">Jadikan Sejajar</button></div><small>Memindahkan panel manual ke tingkat induk yang sama dengan perangkat referensi. Cabang turunannya tetap dipertahankan.</small></div>
  <div class="topology-editor-panel"><h3>Hubungkan Perangkat Existing</h3><div class="toolbar" style="flex-wrap:wrap"><input id="topLinkFrom" list="topology-from-options" placeholder="Ketik perangkat asal">${fromListHtml}<input id="topLinkTo" list="topology-to-options" placeholder="Ketik perangkat tujuan">${toListHtml}<button class="primary" onclick="topologyConnect()">Hubungkan</button></div></div>
- <div class="topology-editor-panel"><h3>Hubungkan Input Suplai Tambahan (Multi-Input)</h3><p class="sub">Koneksi ini hanya menunjukkan sumber suplai. Tidak memindahkan TOB dari LVMDP induknya dan tidak mengubah garis hierarki.</p><div class="toolbar" style="flex-wrap:wrap"><input id="topSourceFrom" list="topology-from-options" placeholder="Sumber, contoh TOB Genset"><input id="topSourceTo" list="topology-to-options" placeholder="Panel penerima, contoh COS DP 7"><select id="topSourceInput"><option value="1">Input 1</option><option value="2">Input 2</option></select><button class="primary" onclick="topologyConnectSource()">Tambah input</button></div></div>
+ <div class="topology-editor-panel"><h3>Hubungkan Input Suplai Tambahan (Multi-Input)</h3><p class="sub">Koneksi ini hanya menunjukkan sumber suplai. Tidak memindahkan TOB dari LVMDP induknya dan tidak mengubah garis hierarki.</p><div class="toolbar" style="flex-wrap:wrap"><input id="topSourceFrom" list="topology-from-options" placeholder="Sumber, contoh TOB Genset"><input id="topSourceTo" list="topology-to-options" placeholder="Panel penerima, contoh COS DP 7"><input id="topSourceInput" type="number" min="1" step="1" value="3" inputmode="numeric" placeholder="Nomor input (1, 2, 3, ...)" style="width:190px"><button class="primary" onclick="topologyConnectSource()">Tambah input</button></div></div>
  </div></details>
  <style>.topology-editor-panel{background:#15243a;border:1px solid #2b405c;border-radius:12px;padding:12px;margin:10px 0}.topology-editor-panel h3{margin:0 0 10px;color:#dcecff;font-size:14px}.topology-panel-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}.topology-delete-panel{white-space:nowrap}
 /* ===== KEMON DEVELOP LOGIN — FINAL VISUAL MATCH ===== */
@@ -2653,6 +2701,73 @@ function renderTopology(root){
 .kemon-copyright{margin-top:27px;font-size:10px;text-align:center}
 }
 
+
+/* TOPOLOGY AC — cross-feed highlighting and compact, aligned branches */
+.topology-card-highlight{
+ background:linear-gradient(110deg,#174d38,#123b31)!important;
+ border-color:#34d399!important;
+ box-shadow:0 0 0 2px #34d399,0 0 12px #34d39955!important;
+ color:#d1fae5!important;
+}
+.topology-card-highlight-input1{
+ background:linear-gradient(110deg,#174d38,#123b31)!important;
+ border-color:#34d399!important;
+ box-shadow:0 0 0 2px #34d399,0 0 13px #34d39988!important;
+ color:#d1fae5!important;
+}
+.topology-card-highlight-input2{
+ background:linear-gradient(110deg,#552b35,#3b202b)!important;
+ border-color:#fb7185!important;
+ box-shadow:0 0 0 2px #fb7185,0 0 13px #fb718588!important;
+ color:#ffe4e6!important;
+}
+.topology-card-highlight-input1 .tree-chevron{background:#176348;color:#d1fae5}
+.topology-card-highlight-input2 .tree-chevron{background:#783344;color:#ffe4e6}
+.topology-card-highlight-input{background:linear-gradient(110deg,color-mix(in srgb,var(--input-color) 28%,#122137),#122137)!important;border-color:var(--input-color)!important;box-shadow:0 0 0 2px var(--input-color),0 0 13px color-mix(in srgb,var(--input-color) 55%,transparent)!important;color:#f8fafc!important}
+.topology-card-highlight-input .tree-chevron{background:color-mix(in srgb,var(--input-color) 35%,#20334d);color:#fff}
+.topology-content .dist-tree{
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+ align-items:start;
+}
+.topology-content .dist-tree>.dist-node{min-width:0;width:100%}
+.topology-content .dist-node>.tree-children{
+ grid-template-columns:minmax(0,1fr);
+ gap:8px;
+ margin-left:12px;
+ padding-left:13px;
+}
+.topology-content .topology-card-row{align-items:stretch}
+.topology-content .topology-card{min-width:0}
+.topology-content .tree-meta{max-width:34%;overflow-wrap:anywhere}
+@media(max-width:620px){
+ .topology-content .dist-tree{grid-template-columns:minmax(0,1fr);gap:10px}
+ .topology-content .dist-node>.tree-children{margin-left:8px;padding-left:11px}
+ .topology-content .topology-card-row{gap:5px}
+ .topology-content .topology-panel-actions{flex-direction:row}
+}
+
+/* AC topology cross-feed: COS 2B is rendered under both independent input branches. */
+.topology-crossfeed-tag{
+ display:inline-flex;align-items:center;gap:5px;
+ margin:4px 0 5px 12px;padding:3px 7px;border-radius:6px;
+ font-size:9px;font-weight:800;letter-spacing:.04em;
+}
+.topology-crossfeed-tag.input-1{color:#86efac;background:#123b31;border:1px solid #34d39988}
+.topology-crossfeed-tag.input-2{color:#fda4af;background:#3b202b;border:1px solid #fb718588}
+.topology-crossfeed-tag.input-n{color:var(--input-color);background:color-mix(in srgb,var(--input-color) 13%,#0b1727);border:1px solid color-mix(in srgb,var(--input-color) 65%,transparent)}
+.topology-card-highlight-input1{
+ background:linear-gradient(110deg,#174d38,#123b31)!important;
+ border-color:#34d399!important;
+ box-shadow:0 0 0 2px #34d399,0 0 13px #34d39988!important;
+ color:#d1fae5!important;
+}
+.topology-card-highlight-input2{
+ background:linear-gradient(110deg,#552b35,#3b202b)!important;
+ border-color:#fb7185!important;
+ box-shadow:0 0 0 2px #fb7185,0 0 13px #fb718588!important;
+ color:#ffe4e6!important;
+}
 </style>`;
 }
 
