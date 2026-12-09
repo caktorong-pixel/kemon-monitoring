@@ -2540,9 +2540,14 @@ function topologyAcNode(key,depth=0,visited=new Set()){
   }).join('')||'<div class="tree-empty">Belum ada perangkat turunan.</div>';
  }
  const cardButton=`<button class="tree-toggle topology-card" data-topology-card-key="${clean(keyUI)}" type="button" aria-expanded="${treeIsOpen(keyUI)}" oncontextmenu="event.preventDefault();return false;" onclick="topologyTap('${clean(keyUI)}','${clean(n.key)}')"><span class="tree-chevron">›</span><span class="tree-title">${icon} ${clean(n.label)}</span><span class="tree-meta">${meta}${childCount?` · ${childCount} turunan`:''}</span></button>`;
- const incomingPanelLink=n.type==='panel'?(data.topologyLinks||[]).find(e=>e.to===n.key):null;
- const editButton=n.type==='panel'?`<span class="topology-panel-actions">${incomingPanelLink?`<button class="small ghost topology-disconnect-panel" type="button" title="Lepaskan panel dari sumber/induk saat ini" onclick="topologyDisconnect('${clean(incomingPanelLink.id)}')">↗ Lepas Koneksi</button>`:''}<button class="small ghost topology-edit-name" type="button" onclick="topologyEditPanel('${clean(n.id)}')">✏️ Edit</button><button class="small danger topology-delete-panel" type="button" onclick="topologyDeletePanel('${clean(n.id)}')">Hapus</button></span>`:'';
- return `<div class="dist-node" style="margin-left:${depth?14:0}px"><div class="topology-card-row">${cardButton}${editButton}</div>${topologyPanelMetricHtml(n)}${children?`<div class="tree-children">${children}</div>`:''}</div>`;
+ // Tombol lepas koneksi ditampilkan pada setiap perangkat yang memiliki induk
+ // di hierarki AC (Panel, UPS, IPDU, dan node turunan lain). Yang dilepas hanya
+ // topologyLinks; inventori dan topologySourceLinks/Multi-Input tidak disentuh.
+ const incomingLink=(data.topologyLinks||[]).find(e=>e.to===n.key);
+ const disconnectButton=incomingLink?`<button class="small ghost topology-disconnect-panel" type="button" title="Lepaskan perangkat dari sumber/induk saat ini" onclick="topologyDisconnect('${clean(incomingLink.id)}')">↗ Lepas Koneksi</button>`:'';
+ const panelButtons=n.type==='panel'?`<button class="small ghost topology-edit-name" type="button" onclick="topologyEditPanel('${clean(n.id)}')">✏️ Edit</button><button class="small danger topology-delete-panel" type="button" onclick="topologyDeletePanel('${clean(n.id)}')">Hapus</button>`:'';
+ const nodeActions=(disconnectButton||panelButtons)?`<span class="topology-panel-actions">${disconnectButton}${panelButtons}</span>`:'';
+ return `<div class="dist-node" style="margin-left:${depth?14:0}px"><div class="topology-card-row">${cardButton}${nodeActions}</div>${topologyPanelMetricHtml(n)}${children?`<div class="tree-children">${children}</div>`:''}</div>`;
 }
 function ensureTopologyLinks(){if(Array.isArray(data.topologyLinks))return;data.topologyLinks=[];const add=(a,b)=>{if(a&&b)data.topologyLinks.push({id:uid(),from:a,to:b});};(data.ups||[]).forEach(x=>(data.ipdus||[]).filter(y=>y.parentId===x.id).forEach(y=>add('ups:'+x.id,'ipdu:'+y.id)));(data.rectifiers||[]).forEach(x=>(data.dcpdus||[]).filter(y=>(y.sourceAId||y.parentId)===x.id||y.sourceBId===x.id).forEach(y=>add('rectifier:'+x.id,'dcpdu:'+y.id)));(data.ipdus||[]).forEach(x=>(data.mcbs||[]).filter(y=>y.parentId===x.id).forEach(y=>add('ipdu:'+x.id,'mcb:'+y.id)));(data.dcpdus||[]).forEach(x=>(data.mcbs||[]).filter(y=>y.parentId===x.id).forEach(y=>add('dcpdu:'+x.id,'mcb:'+y.id)));}
 function topologyNodeCatalog(){
