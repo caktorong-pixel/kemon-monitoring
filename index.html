@@ -2646,9 +2646,78 @@ function topologyTreeNode(key,depth=0,visited=new Set()){
  const meta=n.type==='panel'?'Panel tambahan':n.type==='mcb'?`${n.label}`:n.type.toUpperCase();
  return `<div class="topology-edit-node" style="margin-left:${depth?18:0}px"><div class="topology-edit-row"><span><b>${clean(n.label)}</b><small>${clean(meta)}</small></span>${depth?`<button class="ghost tiny" onclick="topologyDisconnect('${clean(data.topologyLinks.find(x=>x.to===key)?.id||'')}')">Lepas</button>`:''}</div>${children.map(x=>topologyTreeNode(x.node.key,depth+1,next)).join('')}</div>`;
 }
+function topologyExportRows(){
+ const catalog=topologyNodeCatalog();
+ const rows=[];
+ catalog.forEach(n=>{
+  const parent=(data.topologyLinks||[]).find(e=>e.to===n.key);
+  const extra=(data.topologySourceLinks||[]).filter(e=>e.to===n.key);
+  const info=(key)=>topologyNodeInfo(key)?.label||key||'';
+  rows.push({
+   'Jenis':n.type,'Nama Perangkat':n.label,'Induk / Jalur Utama':info(parent?.from),
+   'Input Tambahan':extra.map(e=>`Input ${e.input||1} dari ${info(e.from)}`).join(' | '),
+   'Kapasitas':n.item?.capacity??n.item?.capacityKva??'',
+   'Satuan':n.item?.capacityUnit??(n.item?.capacityKva!=null?'kVA':''),
+   'Lokasi':n.item?.location??n.item?.floor??'',
+   'ID':n.id
+  });
+ });
+ return rows;
+}
+function topologyDownloadExcel(){
+ const rows=topologyExportRows();
+ const headers=Object.keys(rows[0]||{'Jenis':'','Nama Perangkat':'','Induk / Jalur Utama':'','Input Tambahan':'','Kapasitas':'','Satuan':'','Lokasi':'','ID':''});
+ const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const table=`<table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${headers.map(h=>`<td>${esc(r[h])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ const blob=new Blob(['\ufeff',`<html><head><meta charset="utf-8"></head><body>${table}</body></html>`],{type:'application/vnd.ms-excel;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='TTC_BSD_Topology.xls';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function topologyDownloadDrawing(){
+ const catalog=topologyNodeCatalog(),links=[...(data.topologyLinks||[]),...(data.topologySourceLinks||[])];
+ if(!catalog.length)return alert('Belum ada data Topology untuk dibuat drawing.');
+ const levels=new Map(),children=new Map(),parents=new Map();
+ catalog.forEach(n=>children.set(n.key,[]));
+ links.forEach(e=>{if(children.has(e.from)&&children.has(e.to)){children.get(e.from).push(e.to);parents.set(e.to,e.from);}});
+ const roots=catalog.filter(n=>!parents.has(n.key));
+ const place=(key,level,seen=new Set())=>{if(seen.has(key))return;seen.add(key);levels.set(key,Math.max(levels.get(key)||0,level));(children.get(key)||[]).forEach(k=>place(k,level+1,seen));};
+ roots.forEach(n=>place(n.key,0));
+ catalog.forEach(n=>{if(!levels.has(n.key))levels.set(n.key,0);});
+ const grouped={};catalog.forEach(n=>{const l=levels.get(n.key)||0;(grouped[l]||(grouped[l]=[])).push(n);});
+ const maxLevel=Math.max(...Object.keys(grouped).map(Number),0),nodeW=190,nodeH=54,gapX=34,gapY=85,pad=35;
+ const width=Math.max(900,...Object.values(grouped).map(arr=>arr.length*(nodeW+gapX)))+pad*2,height=(maxLevel+1)*(nodeH+gapY)+pad*2;
+ const positions={};Object.keys(grouped).forEach(l=>{const arr=grouped[l],total=arr.length*(nodeW+gapX)-gapX,start=(width-total)/2;arr.forEach((n,i)=>positions[n.key]={x:start+i*(nodeW+gapX),y:pad+Number(l)*(nodeH+gapY)});});
+ const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const edgeSvg=links.filter(e=>positions[e.from]&&positions[e.to]).map(e=>{const a=positions[e.from],b=positions[e.to],x1=a.x+nodeW/2,y1=a.y+nodeH,x2=b.x+nodeW/2,y2=b.y;return `<path d="M${x1} ${y1} V${(y1+y2)/2} H${x2} V${y2}" fill="none" stroke="${e.input&&e.input!=='1'?'#fb7185':'#67a5d9'}" stroke-width="2"/><text x="${x2+8}" y="${(y1+y2)/2-4}" fill="#a9c6df" font-size="11">${e.input?'Input '+esc(e.input):''}</text>`;}).join('');
+ const nodeSvg=catalog.map(n=>{const pos=positions[n.key],label=esc(n.label).slice(0,34),type=esc(n.type);return `<g><rect x="${pos.x}" y="${pos.y}" width="${nodeW}" height="${nodeH}" rx="9" fill="#15243a" stroke="#4a6687"/><text x="${pos.x+12}" y="${pos.y+21}" fill="#dcecff" font-size="13" font-weight="600">${label}</text><text x="${pos.x+12}" y="${pos.y+40}" fill="#93a9c3" font-size="10">${type}</text></g>`;}).join('');
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="#0b1422"/><text x="${pad}" y="24" fill="#dcecff" font-size="18" font-weight="bold">TTC BSD — Electrical Topology</text>${edgeSvg}${nodeSvg}</svg>`;
+ const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='TTC_BSD_Topology_Drawing.svg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+let topologySearchTimer=null,topologyLastExpandedSearch='__initial__';
+function topologySearchInput(value){
+ search=String(value||'');
+ if(topologySearchTimer)clearTimeout(topologySearchTimer);
+ // Render setelah pengguna berhenti mengetik sebentar, bukan setiap karakter.
+ topologySearchTimer=setTimeout(()=>{topologySearchTimer=null;render();},320);
+}
+function topologySearchSubmit(){if(topologySearchTimer)clearTimeout(topologySearchTimer);topologySearchTimer=null;render();}
+function topologySearchExpand(q){
+ if(!q)return;
+ const catalog=topologyNodeCatalog(),matches=catalog.filter(n=>(n.label||'').toLowerCase().includes(q));
+ const linkSet=[...(data.topologyLinks||[]),...(data.topologySourceLinks||[])];
+ matches.forEach(n=>{
+  let cur=n.key,guard=new Set();
+  while(cur&&!guard.has(cur)){guard.add(cur);const parent=linkSet.find(e=>e.to===cur)?.from;if(!parent)break;
+   const p=topologyNodeInfo(parent);if(p){treeOpen.add(topologyUiKey(p.key));topologySectionOpen[p.type==='rectifier'||p.type==='dcpdu'?'dc':'ac']=true;}cur=parent;
+  }
+  const uiKey=n.type==='rectifier'?`top:DC:src:${n.id}`:n.type==='dcpdu'?`top:DC:pdu:${n.id}`:n.type==='mcb'&&String(n.key).startsWith('dcpdu:')?`top:DC:mcb:${n.id}`:topologyUiKey(n.key);
+  treeOpen.add(uiKey);
+ });
+ if(matches.some(n=>n.type==='rectifier'||n.type==='dcpdu'||(n.type==='mcb'&&String(n.key).startsWith('dcpdu:'))))topologySectionOpen.dc=true;
+ if(matches.length)topologySectionOpen.ac=true;
+}
 function renderTopology(root){
  const q=search.toLowerCase().trim();
- data.topologyPanels=data.topologyPanels||[];ensureTopologyLinks();
+ data.topologyPanels=data.topologyPanels||[];ensureTopologyLinks();if(q!==topologyLastExpandedSearch){topologySearchExpand(q);topologyLastExpandedSearch=q;}
  const nodes=topologyNodeCatalog(),parents=nodes.filter(x=>x.type!=='mcb'),children=nodes;
  const roots=nodes.filter(n=>!data.topologyLinks.some(x=>x.to===n.key));
  const parentList=nodes.filter(x=>x.type!=='mcb'),targetList=nodes;const parentListHtml=topologyDatalist('topology-parent-options',parentList),fromListHtml=topologyDatalist('topology-from-options',targetList),toListHtml=topologyDatalist('topology-to-options',targetList);
@@ -2658,7 +2727,7 @@ function renderTopology(root){
   const key=`top:device:${d.id}`;
   return `<div class="dist-node">${treeButton(key,clean(d.name),clean(byId(data.racks,d.rackId)?.name||'Rack belum ditentukan'),'▣')}${treeIsOpen(key)?`<div class="tree-children"><div class="sourcecols"><div class="sourcebox a"><h3>Source A</h3><div class="sub">${clean(sourceLabel(byId(data.mcbs,d.sourceA)))}</div></div><div class="sourcebox b"><h3>Source B</h3><div class="sub">${clean(sourceLabel(byId(data.mcbs,d.sourceB)))}</div></div></div><div class="tree-leaf sub">Posisi U: ${clean(d.position||'Belum diisi')}${d.notes?' · '+clean(d.notes):''}</div></div>`:''}</div>`;
  }).join('');
- root.innerHTML=`<div class="sectionbar"><div><div class="eyebrow">ELECTRICAL MAP</div><h2>Topology</h2><p>Jalur distribusi ditata bertingkat agar mudah dibaca. Buka setiap perangkat untuk menelusuri cabang hingga MCB, Rack, dan Service.</p></div><div class="toolbar"><input data-focus-key="main-search" autocomplete="off" placeholder="Cari UPS / PDU / MCB / perangkat..." value="${clean(search)}" oninput="search=this.value;render()"><button class="ghost" onclick="window.print()">Cetak</button></div></div>
+ root.innerHTML=`<div class="sectionbar"><div><div class="eyebrow">ELECTRICAL MAP</div><h2>Topology</h2><p>Jalur distribusi ditata bertingkat agar mudah dibaca. Buka setiap perangkat untuk menelusuri cabang hingga MCB, Rack, dan Service.</p></div><div class="toolbar"><input data-focus-key="main-search" autocomplete="off" placeholder="Cari UPS / PDU / MCB / perangkat..." value="${clean(search)}" oninput="topologySearchInput(this.value)" onkeydown="if(event.key==='Enter')topologySearchSubmit()"><button class="ghost" onclick="topologyDownloadExcel()">Download Excel</button><button class="ghost" onclick="topologyDownloadDrawing()">Download Drawing</button><button class="ghost" onclick="window.print()">Cetak / PDF</button></div></div>
  <div class="notice">Diagram ditampilkan bertingkat: sumber di bagian atas, cabang perangkat di bawahnya. Buka hanya jalur yang ingin diperiksa agar tampilan tetap ringkas.</div>
  <details class="topology-dropdown" ${topologySectionOpen.ac?'open':''} ontoggle="setTopologySection('ac',this.open)"><summary><span>⚡ AC Topology</span><small>UPS → IPDU → MCB → Rack / Service</small></summary><div class="topology-content">${topologySystem('AC',q)}</div></details>
  <details class="topology-dropdown" ${topologySectionOpen.dc?'open':''} ontoggle="setTopologySection('dc',this.open)"><summary><span>⎓ DC Topology</span><small>Rectifier → DCPDU → MCB → Rack / Service</small></summary><div class="topology-content">${topologySystem('DC',q)}</div></details>
@@ -2760,7 +2829,7 @@ function renderTopology(root){
 .topology-card-highlight-input{background:linear-gradient(110deg,color-mix(in srgb,var(--input-color) 28%,#122137),#122137)!important;border-color:var(--input-color)!important;box-shadow:0 0 0 2px var(--input-color),0 0 13px color-mix(in srgb,var(--input-color) 55%,transparent)!important;color:#f8fafc!important}
 .topology-card-highlight-input .tree-chevron{background:color-mix(in srgb,var(--input-color) 35%,#20334d);color:#fff}
 .topology-content .dist-tree{
- grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-columns:repeat(3,minmax(0,1fr));
  gap:12px;
  align-items:start;
 }
@@ -2774,6 +2843,9 @@ function renderTopology(root){
 .topology-content .topology-card-row{align-items:stretch}
 .topology-content .topology-card{min-width:0}
 .topology-content .tree-meta{max-width:34%;overflow-wrap:anywhere}
+@media(min-width:621px) and (max-width:1050px){
+ .topology-content .dist-tree{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
 @media(max-width:620px){
  .topology-content .dist-tree{grid-template-columns:minmax(0,1fr);gap:10px}
  .topology-content .dist-node>.tree-children{margin-left:8px;padding-left:11px}
