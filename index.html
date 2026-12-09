@@ -2386,7 +2386,8 @@ function topologySystem(sys,q=''){
    !(data.topologySourceLinks||[]).some(e=>e.to===n.key)
   );
   const hasMatch=(n)=>!q||(n.label||'').toLowerCase().includes(q)||topologyDescendantKeys(n.key).some(k=>(topologyNodeInfo(k)?.label||'').toLowerCase().includes(q));
-  const html=roots.filter(hasMatch).sort((a,b)=>a.label.localeCompare(b.label)).map(n=>topologyAcNode(n.key,0,new Set())).join('');
+  const rootSort=(a,b)=>a.type==='panel'&&b.type==='panel'?(naturalCompare(a.item?.location||'',b.item?.location||'')||naturalCompare(a.label||'',b.label||'')):naturalCompare(a.label||'',b.label||'');
+  const html=roots.filter(hasMatch).sort(rootSort).map(n=>topologyAcNode(n.key,0,new Set())).join('');
   return `<div class="dist-tree">${html||'<div class="empty">Belum ada jalur AC Topology.</div>'}</div>`;
  }
  const isAC=false,allSources=data.rectifiers||[],pdus=data.dcpdus||[];
@@ -2445,6 +2446,7 @@ function topologyTap(keyUI,key){
 function topologyEditPanel(id){
  const p=(data.topologyPanels||[]).find(x=>String(x.id)===String(id));if(!p)return;
  const next=prompt('Nama panel:',p.name||'');if(next===null)return;const name=next.trim();if(!name)return alert('Nama panel tidak boleh kosong.');
+ const locationText=prompt('Lokasi panel (contoh: Lantai 1 / Ruang UPS / Area A):',p.location||'');if(locationText===null)return;const location=locationText.trim();
  const legacyCap=p.capacity??p.capacityKva??'';
  const capText=prompt('Kapasitas nominal panel:',legacyCap);if(capText===null)return;
  const unitText=prompt('Satuan kapasitas: ketik A atau kVA',p.capacityUnit||(p.capacityKva!=null?'kVA':'A'));if(unitText===null)return;
@@ -2456,7 +2458,7 @@ function topologyEditPanel(id){
  if(!loadUnit)return alert('Satuan load harus A atau kVA.');
  const parse=v=>{if(String(v).trim()==='')return null;const n=Number(String(v).replace(',','.'));return Number.isFinite(n)&&n>=0?n:NaN;};
  const cap=parse(capText),load=parse(loadText);if(Number.isNaN(cap)||Number.isNaN(load))return alert('Kapasitas dan load harus berupa angka nol atau lebih.');
- p.name=name;p.capacity=cap;p.capacityUnit=unit;p.load=load;p.loadUnit=loadUnit;delete p.capacityKva;delete p.loadKva;save();
+ p.name=name;p.location=location;p.capacity=cap;p.capacityUnit=unit;p.load=load;p.loadUnit=loadUnit;delete p.capacityKva;delete p.loadKva;save();
  try{localStorage.setItem('ttc_topology_panel_recovery_v1',JSON.stringify({panels:data.topologyPanels||[],links:(data.topologyLinks||[]).filter(e=>String(e.from||'').startsWith('panel:')||String(e.to||'').startsWith('panel:'))}));}catch(e){}
  render();
 }
@@ -2489,10 +2491,17 @@ function topologyNodeLoadKva(key,visited=new Set()){
  const next=new Set(visited);next.add(key);const n=topologyNodeInfo(key);if(!n)return 0;
  if(n.type==='mcb')return topologyLoadKvaForMcb(n.item||byId(data.mcbs,n.id));
  const item=n.item||{};
- if(item.load!==undefined&&item.load!==null&&String(item.load)!=='')return topologyToKva(item.load,item.loadUnit||item.capacityUnit||'kVA');
- const edges=(data.topologyLinks||[]).filter(e=>e.from===key);let total=0;const seen=new Set();
- edges.forEach(e=>{if(!seen.has(e.to)){seen.add(e.to);total+=topologyNodeLoadKva(e.to,next);}});
- if(!edges.length&&(n.type==='ipdu'||n.type==='dcpdu'))(data.mcbs||[]).filter(m=>m.parentId===n.id).forEach(m=>{total+=topologyLoadKvaForMcb(m);});
+ // Nilai load manual tetap menjadi override. Jika kosong, hitung dari semua
+ // cabang yang ditampilkan pada Topology: hierarki utama + input suplai silang.
+ if(item.load!==undefined&&item.load!==null&&String(item.load).trim()!=='')return topologyToKva(item.load,item.loadUnit||item.capacityUnit||'kVA');
+ const allEdges=[...(data.topologyLinks||[]),...(data.topologySourceLinks||[])];
+ const edges=allEdges.filter(e=>e&&e.from===key&&e.to);
+ // Satu tujuan mungkin tercatat di dua jenis relasi. Hitung hanya satu kali
+ // untuk sumber yang sama agar koneksi utama + input tambahan tidak menggandakan load.
+ const uniqueTargets=[...new Set(edges.map(e=>e.to))];
+ let total=0;
+ uniqueTargets.forEach(target=>{total+=topologyNodeLoadKva(target,next);});
+ if(!uniqueTargets.length&&(n.type==='ipdu'||n.type==='dcpdu'))(data.mcbs||[]).filter(m=>m.parentId===n.id).forEach(m=>{total+=topologyLoadKvaForMcb(m);});
  return total;
 }
 function topologyDescendantLoadKva(key){return topologyNodeLoadKva(key);}
@@ -2502,7 +2511,10 @@ function topologyPanelMetricHtml(n){
  const unit=item.capacityUnit||(item.capacityKva!=null?'kVA':'kVA');
  const hasCap=rawCap!==null&&rawCap!==undefined&&rawCap!==''&&Number.isFinite(cap)&&cap>0;
  const loadKva=topologyDescendantLoadKva(n.key);
- const hasLoad=(item.load!==null&&item.load!==undefined&&String(item.load)!=='')||(data.topologyLinks||[]).some(e=>e.from===n.key)||((n.type==='ipdu'||n.type==='dcpdu')&&(data.mcbs||[]).some(m=>m.parentId===n.id));
+ const hasLoad=(item.load!==null&&item.load!==undefined&&String(item.load).trim()!=='')||
+  (data.topologyLinks||[]).some(e=>e.from===n.key)||
+  (data.topologySourceLinks||[]).some(e=>e.from===n.key)||
+  ((n.type==='ipdu'||n.type==='dcpdu')&&(data.mcbs||[]).some(m=>m.parentId===n.id));
  const loadShown=topologyFromKva(loadKva,unit),loadUnit=unit==='A'?'A':'kVA';
  const capacityShown=hasCap?cap.toLocaleString('id-ID')+' '+unit:'—';
  const occ=hasCap&&hasLoad?(loadShown/cap)*100:null,shownOcc=occ===null?'—':`${occ.toFixed(1).replace(/\.0$/,'')}%`;
@@ -2555,7 +2567,7 @@ function topologyAcNode(key,depth=0,visited=new Set()){
  normalEdges.forEach(e=>edgeMap.set(e.to,{to:e.to,input:''}));
  sourceEdges.forEach(e=>{const prev=edgeMap.get(e.to)||{to:e.to,input:String(e.input||'1')};prev.input=String(e.input||prev.input||'1');edgeMap.set(e.to,prev);});
  const childEdges=[...edgeMap.values()];
- const kids=childEdges.map(e=>({...topologyNodeInfo(e.to),_input:e.input})).filter(Boolean);
+ const kids=childEdges.map(e=>({...topologyNodeInfo(e.to),_input:e.input})).filter(Boolean).sort((a,b)=>a.type==='panel'&&b.type==='panel'?(naturalCompare(a.item?.location||'',b.item?.location||'')||naturalCompare(a.label||'',b.label||'')):naturalCompare(a.label||'',b.label||''));
  const childCount=kids.length;let meta=n.type==='panel'?'Panel tambahan':n.type==='ups'?`${clean(n.item?.capacity??'—')} ${clean(n.item?.capacityUnit||n.item?.unit||'kVA')}`:n.type==='ipdu'?`${data.mcbs.filter(m=>m.parentId===n.id).length} MCB`:n.type==='mcb'?`${clean(n.item?.capacity??'—')} ${clean(n.item?.capacityUnit||'A')}`:'Perangkat';
  const keyUI=`top:AC:${n.type}:${n.id}`;const icon=n.type==='panel'?'▤':n.type==='ups'?'⚡':n.type==='ipdu'?'▣':'⚡';
  let children='';
@@ -2567,6 +2579,7 @@ function topologyAcNode(key,depth=0,visited=new Set()){
    return `${inputTag}${topologyAcNode(k.key,depth+1,next)}`;
   }).join('')||'<div class="tree-empty">Belum ada perangkat turunan.</div>';
  }
+ const locationTag=n.type==='panel'&&n.item?.location?`<div class="topology-panel-location">📍 ${clean(n.item.location)}</div>`:'';
  const cardButton=`<button class="tree-toggle topology-card" data-topology-card-key="${clean(keyUI)}" type="button" aria-expanded="${treeIsOpen(keyUI)}" oncontextmenu="event.preventDefault();return false;" onclick="topologyTap('${clean(keyUI)}','${clean(n.key)}')"><span class="tree-chevron">›</span><span class="tree-title">${icon} ${clean(n.label)}</span><span class="tree-meta">${meta}${childCount?` · ${childCount} turunan`:''}</span></button>`;
  // Tombol lepas koneksi ditampilkan pada setiap perangkat yang memiliki induk
  // di hierarki AC (Panel, UPS, IPDU, dan node turunan lain). Yang dilepas hanya
@@ -2575,12 +2588,12 @@ function topologyAcNode(key,depth=0,visited=new Set()){
  const disconnectButton=incomingLink?`<button class="small ghost topology-disconnect-panel" type="button" title="Lepaskan perangkat dari sumber/induk saat ini" onclick="topologyDisconnect('${clean(incomingLink.id)}')">↗ Lepas Koneksi</button>`:'';
  const panelButtons=n.type==='panel'?`<button class="small ghost topology-edit-name" type="button" onclick="topologyEditPanel('${clean(n.id)}')">✏️ Edit</button><button class="small danger topology-delete-panel" type="button" onclick="topologyDeletePanel('${clean(n.id)}')">Hapus</button>`:'';
  const nodeActions=(disconnectButton||panelButtons)?`<span class="topology-panel-actions">${disconnectButton}${panelButtons}</span>`:'';
- return `<div class="dist-node" style="margin-left:${depth?14:0}px"><div class="topology-card-row">${cardButton}${nodeActions}</div>${topologyPanelMetricHtml(n)}${topologyPanelInputSummary(n.key)}${children?`<div class="tree-children">${children}</div>`:''}</div>`;
+ return `<div class="dist-node" style="margin-left:${depth?14:0}px"><div class="topology-card-row">${cardButton}${nodeActions}</div>${locationTag}${topologyPanelMetricHtml(n)}${topologyPanelInputSummary(n.key)}${children?`<div class="tree-children">${children}</div>`:''}</div>`;
 }
 function ensureTopologyLinks(){if(Array.isArray(data.topologyLinks))return;data.topologyLinks=[];const add=(a,b)=>{if(a&&b)data.topologyLinks.push({id:uid(),from:a,to:b});};(data.ups||[]).forEach(x=>(data.ipdus||[]).filter(y=>y.parentId===x.id).forEach(y=>add('ups:'+x.id,'ipdu:'+y.id)));(data.rectifiers||[]).forEach(x=>(data.dcpdus||[]).filter(y=>(y.sourceAId||y.parentId)===x.id||y.sourceBId===x.id).forEach(y=>add('rectifier:'+x.id,'dcpdu:'+y.id)));(data.ipdus||[]).forEach(x=>(data.mcbs||[]).filter(y=>y.parentId===x.id).forEach(y=>add('ipdu:'+x.id,'mcb:'+y.id)));(data.dcpdus||[]).forEach(x=>(data.mcbs||[]).filter(y=>y.parentId===x.id).forEach(y=>add('dcpdu:'+x.id,'mcb:'+y.id)));}
 function topologyNodeCatalog(){
  const out=[];const add=(type,rows,label)=>rows.forEach(x=>out.push({key:type+':'+x.id,label:(label?label(x):x.name)||x.id,type,id:x.id,item:x}));
- add('ups',data.ups||[],x=>x.name);add('rectifier',data.rectifiers||[],x=>x.name);add('panel',data.topologyPanels||[],x=>x.name);add('ipdu',data.ipdus||[],x=>x.name);add('dcpdu',data.dcpdus||[],x=>x.name);add('mcb',data.mcbs||[],x=>'MCB '+(x.number||x.id));return out;
+ add('ups',data.ups||[],x=>x.name);add('rectifier',data.rectifiers||[],x=>x.name);add('panel',[...(data.topologyPanels||[])].sort((a,b)=>naturalCompare(a.location||'',b.location||'')||naturalCompare(a.name||'',b.name||'')),x=>x.name);add('ipdu',data.ipdus||[],x=>x.name);add('dcpdu',data.dcpdus||[],x=>x.name);add('mcb',data.mcbs||[],x=>'MCB '+(x.number||x.id));return out;
 }
 function topologyNodeInfo(key){return topologyNodeCatalog().find(x=>x.key===key);}
 function topologyNodeDisplay(n){const names={ups:'UPS',rectifier:'Rectifier',panel:'Panel',ipdu:'IPDU',dcpdu:'DCPDU',mcb:'MCB'};return `${names[n.type]||n.type} — ${n.label}`;}
@@ -2599,8 +2612,9 @@ function topologyAddPanel(){
  if(!name)return alert('Isi nama panel terlebih dahulu.');
  if(parentText&&!targets.length)return alert('Perangkat tujuan belum dikenali. Ketik nama perangkat lengkap atau pilih dari rekomendasi.');
  data.topologyPanels=data.topologyPanels||[];data.topologyLinks=data.topologyLinks||[];
+ const location=(document.getElementById('topPanelLocation')?.value||'').trim();
  const id=uid(),panelKey='panel:'+id;
- data.topologyPanels.push({id,name,capacity:null,capacityUnit:'A'});
+ data.topologyPanels.push({id,name,location,capacity:null,capacityUnit:'A'});
 
  // Perangkat tujuan bersifat opsional.
  // Jika dikosongkan, panel dibuat mandiri tanpa hubungan ke perangkat lain.
@@ -2734,12 +2748,12 @@ function renderTopology(root){
  <details class="topology-dropdown" ${topologySectionOpen.devices?'open':''} ontoggle="setTopologySection('devices',this.open)"><summary><span>▣ Device power paths</span><small>Source A / Source B setiap perangkat</small></summary><div class="topology-content"><div class="dist-tree">${devices||'<div class="empty">Belum ada perangkat.</div>'}</div></div></details>
  <details class="topology-dropdown"><summary><span>＋ Tambah Panel & Atur Hubungan Topology</span><small>Perubahan hanya untuk susunan Topology</small></summary><div class="topology-content">
  <div class="notice">Lepaskan hubungan lama dari jalur Topology, lalu sambungkan perangkat existing melalui panel baru. Hubungan asli pada menu AC/DC dan inventori tetap aman.</div>
- <div class="topology-editor-panel"><h3>Tambah Panel</h3><div class="toolbar" style="flex-wrap:wrap"><input id="topPanelName" placeholder="Nama panel baru"><input id="topPanelParent" list="topology-parent-options" placeholder="Perangkat tujuan (opsional — boleh dikosongkan)">${parentListHtml}<select id="topPanelPosition"><option value="before">Panel berada SEBELUM perangkat</option><option value="after">Panel berada SESUDAH perangkat</option></select><button class="primary" onclick="topologyAddPanel()">Tambah Panel</button></div></div>
+ <div class="topology-editor-panel"><h3>Tambah Panel</h3><div class="toolbar" style="flex-wrap:wrap"><input id="topPanelName" placeholder="Nama panel baru (nomor/nama)"><input id="topPanelLocation" placeholder="Lokasi panel (lantai / ruang / area)"><input id="topPanelParent"> list="topology-parent-options" placeholder="Perangkat tujuan (opsional — boleh dikosongkan)">${parentListHtml}<select id="topPanelPosition"><option value="before">Panel berada SEBELUM perangkat</option><option value="after">Panel berada SESUDAH perangkat</option></select><button class="primary" onclick="topologyAddPanel()">Tambah Panel</button></div></div>
  <div class="topology-editor-panel"><h3>Atur Panel Sibling (Sejajar)</h3><div class="toolbar" style="flex-wrap:wrap"><input id="topSiblingMoving" list="topology-parent-options" placeholder="Panel yang dipindahkan"> <input id="topSiblingReference" list="topology-parent-options" placeholder="Perangkat referensi untuk posisi sejajar"><button class="primary" onclick="topologyMakeSibling()">Jadikan Sejajar</button></div><small>Memindahkan panel manual ke tingkat induk yang sama dengan perangkat referensi. Cabang turunannya tetap dipertahankan.</small></div>
  <div class="topology-editor-panel"><h3>Hubungkan Perangkat Existing</h3><div class="toolbar" style="flex-wrap:wrap"><input id="topLinkFrom" list="topology-from-options" placeholder="Ketik perangkat asal">${fromListHtml}<input id="topLinkTo" list="topology-to-options" placeholder="Ketik perangkat tujuan">${toListHtml}<button class="primary" onclick="topologyConnect()">Hubungkan</button></div></div>
  <div class="topology-editor-panel"><h3>Hubungkan Input Suplai Tambahan (Multi-Input)</h3><p class="sub">Koneksi ini hanya menunjukkan sumber suplai. Tidak memindahkan TOB dari LVMDP induknya dan tidak mengubah garis hierarki.</p><div class="toolbar" style="flex-wrap:wrap"><input id="topSourceFrom" list="topology-from-options" placeholder="Sumber, contoh TOB Genset"><input id="topSourceTo" list="topology-to-options" placeholder="Panel penerima, contoh COS DP 7"><input id="topSourceInput" type="number" min="1" step="1" value="3" inputmode="numeric" placeholder="Nomor input (1, 2, 3, ...)" style="width:190px"><button class="primary" onclick="topologyConnectSource()">Tambah input</button></div></div>
  </div></details>
- <style>.topology-editor-panel{background:#15243a;border:1px solid #2b405c;border-radius:12px;padding:12px;margin:10px 0}.topology-editor-panel h3{margin:0 0 10px;color:#dcecff;font-size:14px}.topology-panel-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}.topology-delete-panel{white-space:nowrap}
+ <style>.topology-editor-panel{background:#15243a;border:1px solid #2b405c;border-radius:12px;padding:12px;margin:10px 0}.topology-editor-panel h3{margin:0 0 10px;color:#dcecff;font-size:14px}.topology-panel-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}.topology-delete-panel{white-space:nowrap}.topology-panel-location{font-size:11px;color:#a8c5e8;margin:3px 0 5px 10px}
 /* ===== KEMON DEVELOP LOGIN — FINAL VISUAL MATCH ===== */
 .login-screen.kemon-login{min-height:100svh;padding:34px clamp(18px,4vw,44px) 28px;justify-content:flex-start;gap:0;background:radial-gradient(ellipse at 50% 25%,rgba(30,32,43,.42),transparent 55%),linear-gradient(180deg,#08090d 0%,#08090d 70%,#090a0f 100%);position:relative;isolation:isolate}
 .login-screen.kemon-login:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(132deg,transparent 0 10%,rgba(229,9,20,.9) 10.12%,transparent 10.35% 89.6%,rgba(229,9,20,.8) 89.8%,transparent 90%),linear-gradient(48deg,transparent 0 8%,rgba(229,9,20,.45) 8.12%,transparent 8.3% 91%,rgba(229,9,20,.5) 91.15%,transparent 91.35%),repeating-linear-gradient(135deg,transparent 0 110px,rgba(255,255,255,.018) 111px,transparent 113px);opacity:.8}
