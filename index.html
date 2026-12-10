@@ -2613,7 +2613,7 @@ function topologySystem(sys,q=''){
  const isAC=false,allSources=data.rectifiers||[],pdus=data.dcpdus||[];
  const sources=allSources.filter(u=>!q||(u.name+' '+(u.location||'')).toLowerCase().includes(q)||pdus.some(p=>(p.sourceAId||p.parentId)===u.id&&((p.name+' '+(p.location||'')).toLowerCase().includes(q))));
  if(!sources.length)return `<div class="empty">Belum ada Rectifier DC.</div>`;
- return `<div class="dist-tree">${naturalSort(sources,u=>u.name).map(u=>{const uk=`top:DC:src:${u.id}`,children=pdus.filter(p=>(p.sourceAId||p.parentId)===u.id||p.sourceBId===u.id);const pduHtml=children.map(p=>{const pk=`top:DC:pdu:${p.id}`,mcbs=data.mcbs.filter(m=>m.parentId===p.id);const mcbHtml=mcbSort(mcbs).map(m=>{const mk=`top:DC:mcb:${m.id}`;return `<div>${treeButton(mk,`MCB ${clean(m.number)}`,`${clean(m.capacity??'—')} ${clean(m.capacityUnit||'A')}`,'⚡')}${treeIsOpen(mk)?mcbTopologyDetails(m):''}</div>`}).join('');return `<div>${treeButton(pk,clean(p.name),`${mcbs.length} MCB`,'▤')}${treeIsOpen(pk)?`<div class="tree-children">${mcbHtml}</div>`:''}</div>`}).join('');return `<div class="dist-node">${treeButton(uk,clean(u.name),`${children.length} DCPDU`,'⎓')}${treeIsOpen(uk)?`<div class="tree-children">${pduHtml}</div>`:''}</div>`}).join('')}</div>`;
+ return `<div class="dist-tree">${naturalSort(sources,u=>u.name).map(u=>{const uk=`top:DC:src:${u.id}`,children=pdus.filter(p=>(p.sourceAId||p.parentId)===u.id||p.sourceBId===u.id);const pduHtml=children.map(p=>{const pk=`top:DC:pdu:${p.id}`,mcbs=data.mcbs.filter(m=>m.parentId===p.id);const mcbHtml=mcbSort(mcbs).map(m=>{const mk=`top:DC:mcb:${m.id}`;return `<div>${treeButton(mk,`MCB ${clean(m.number)}`,`${clean(m.capacity??'—')} ${clean(m.capacityUnit||'A')}`,'⚡')}${treeIsOpen(mk)?mcbTopologyDetails(m):''}</div>`}).join('');return `<div>${treeButton(pk,clean(p.name),`${mcbs.length} MCB`,'▤')}${topologySourceInputBlock(`dcpdu:${p.id}`)}${treeIsOpen(pk)?`<div class="tree-children">${mcbHtml}</div>`:''}</div>`}).join('');return `<div class="dist-node">${treeButton(uk,clean(u.name),`${children.length} DCPDU`,'⎓')}${treeIsOpen(uk)?`<div class="tree-children">${pduHtml}</div>`:''}</div>`}).join('')}</div>`;
 }
 function topologyDescendantKeys(key,seen=new Set()){
  if(!key||seen.has(key))return [];
@@ -2742,30 +2742,52 @@ function topologyPanelMetricHtml(n){
  return `<div class="topology-panel-metrics"><span>Kapasitas: <b>${capacityShown}</b></span><span>Load: <b>${hasLoad?loadShown.toLocaleString('id-ID',{maximumFractionDigits:2})+' '+loadUnit:'—'}</b></span><span>Occupancy: <b>${shownOcc}</b><span class="topology-occupancy-track"><i style="width:${width}%;background:${color}"></i></span></span></div>`;
 }
 function topologyPanelInputSummary(targetKey){
- // Tampilkan semua jalur suplai masuk di kartu panel: koneksi induk biasa
- // dianggap Input 1, sedangkan koneksi suplai tambahan memakai nomor input tersimpan.
+ // Setiap input dapat diedit sendiri. Mengganti sumber hanya mengubah edge
+ // input terpilih; seluruh cabang turunan pada target tetap utuh.
  const incoming=[];
- const normal=(data.topologyLinks||[]).filter(e=>e.to===targetKey);
- normal.forEach(e=>incoming.push({input:String(e.input||'1'),from:e.from}));
- (data.topologySourceLinks||[]).filter(e=>e.to===targetKey).forEach(e=>{
-  const input=String(e.input||'1');
-  // Hindari duplikasi sumber yang sudah ditampilkan sebagai koneksi utama.
-  if(!incoming.some(x=>x.from===e.from&&x.input===input))incoming.push({input,from:e.from});
+ (data.topologyLinks||[]).filter(e=>e.to===targetKey).forEach(edge=>incoming.push({kind:'main',edge,input:String(edge.input||'1'),from:edge.from}));
+ (data.topologySourceLinks||[]).filter(e=>e.to===targetKey).forEach(edge=>{
+  const input=String(edge.input||'1');
+  if(!incoming.some(x=>x.from===edge.from&&x.input===input))incoming.push({kind:'source',edge,input,from:edge.from});
  });
  if(!incoming.length)return '';
  incoming.sort((a,b)=>(parseInt(a.input,10)||1)-(parseInt(b.input,10)||1));
  const rows=incoming.map(e=>{
-  const source=topologyNodeInfo(e.from);
-  if(!source)return '';
+  const source=topologyNodeInfo(e.from);if(!source)return '';
   const num=Math.max(1,parseInt(e.input,10)||1);
-  return `<div class="topology-input-origin"><b>INPUT ${num}</b><span>Dari: ${clean(source.label)}</span></div>`;
+  return `<div class="topology-input-origin"><b>INPUT ${num}</b><span>Dari: ${clean(source.label)}</span><button class="small ghost" type="button" onclick="topologyEditInput('${e.kind}','${clean(e.edge.id)}')">Edit Input</button>${e.kind==='source'?`<button class="small ghost" type="button" onclick="topologyDisconnectSource('${clean(e.edge.id)}')">Lepas</button>`:''}</div>`;
  }).filter(Boolean).join('');
  return rows?`<div class="topology-input-origins">${rows}</div>`:'';
 }
 function topologySourceInputBlock(targetKey){
  const rows=(data.topologySourceLinks||[]).filter(x=>x.to===targetKey).map(x=>({edge:x,node:topologyNodeInfo(x.from)})).filter(x=>x.node);
  if(!rows.length)return '';
- return `<div class="topology-source-block"><div class="topology-source-title">INPUT SUPLAI TAMBAHAN</div>${rows.map(({edge,node})=>`<div class="topology-source-row"><span class="source-label">${edge.input==='2'?'🔴':'🟢'} <b>Input ${clean(edge.input||'1')}</b> · ${clean(node.label)}</span><button class="small ghost" onclick="topologyDisconnectSource('${clean(edge.id)}')">Lepas</button></div>`).join('')}</div>`;
+ return `<div class="topology-source-block"><div class="topology-source-title">INPUT SUPLAI TAMBAHAN</div>${rows.map(({edge,node})=>`<div class="topology-source-row"><span class="source-label">${edge.input==='2'?'🔴':'🟢'} <b>Input ${clean(edge.input||'1')}</b> · ${clean(node.label)}</span><span class="topology-panel-actions"><button class="small ghost" type="button" onclick="topologyEditInput('source','${clean(edge.id)}')">Edit Input</button><button class="small ghost" type="button" onclick="topologyDisconnectSource('${clean(edge.id)}')">Lepas</button></span></div>`).join('')}</div>`;
+}
+function topologyEditInput(kind,id){
+ const list=kind==='main'?(data.topologyLinks||[]):(data.topologySourceLinks||[]);
+ const edge=list.find(x=>String(x.id)===String(id));if(!edge)return alert('Koneksi input tidak ditemukan. Muat ulang Topology lalu coba lagi.');
+ const current=topologyNodeInfo(edge.from),target=topologyNodeInfo(edge.to);if(!target)return alert('Panel penerima tidak ditemukan.');
+ const catalog=topologyNodeCatalog().filter(n=>n.key!==edge.to);
+ const inputNo=String(edge.input||'1');
+ document.getElementById('modalBody').innerHTML=`<h2>Edit Input ${clean(inputNo)}</h2><p class="sub">Panel penerima: <b>${clean(target.label)}</b>. Hanya sumber Input ${clean(inputNo)} yang akan diganti. Cabang turunan dan input lainnya tetap dipertahankan.</p><label for="topologyEditSource">Sumber baru</label><input id="topologyEditSource" list="topology-edit-source-options" autocomplete="off" value="${clean(current?topologyNodeDisplay(current):'')}" placeholder="Pilih sumber baru"><datalist id="topology-edit-source-options">${catalog.map(n=>`<option value="${clean(topologyNodeDisplay(n))}"></option>`).join('')}</datalist><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Batal</button><button type="button" class="primary" onclick="topologySaveInputEdit('${kind}','${clean(id)}')">Simpan Perubahan</button></div>`;
+ document.getElementById('modal').classList.add('show');
+}
+function topologySaveInputEdit(kind,id){
+ const list=kind==='main'?(data.topologyLinks||[]):(data.topologySourceLinks||[]);
+ const edge=list.find(x=>String(x.id)===String(id));if(!edge)return alert('Koneksi input tidak ditemukan.');
+ const source=topologyResolveNode(document.getElementById('topologyEditSource')?.value||'');
+ if(!source)return alert('Pilih sumber baru dari daftar rekomendasi.');
+ if(source.key===edge.to)return alert('Sumber dan panel penerima tidak boleh sama.');
+ const input=String(edge.input||'1');
+ const all=[...(data.topologyLinks||[]).map(x=>({kind:'main',edge:x})),...(data.topologySourceLinks||[]).map(x=>({kind:'source',edge:x}))];
+ if(all.some(x=>!(x.kind===kind&&String(x.edge.id)===String(id))&&x.edge.to===edge.to&&String(x.edge.input||'1')===input))return alert(`Input ${input} pada panel ini sudah memiliki koneksi lain. Nomor input lain tidak diubah.`);
+ if(all.some(x=>!(x.kind===kind&&String(x.edge.id)===String(id))&&x.edge.from===source.key&&x.edge.to===edge.to))return alert('Sumber tersebut sudah terhubung ke panel penerima.');
+ if(topologyDescendantKeys(edge.to).includes(source.key))return alert('Perubahan ini membentuk putaran pada Topology. Pilih sumber lain.');
+ const oldSource=topologyNodeInfo(edge.from)?.label||edge.from;
+ edge.from=source.key;
+ save();closeModal();render();
+ alert(`Input ${input} berhasil diubah dari ${oldSource} menjadi ${source.label}. Cabang turunan dan input lainnya tetap dipertahankan.`);
 }
 function topologyConnectSource(){
  const from=topologyResolveNode(document.getElementById('topSourceFrom')?.value||''),to=topologyResolveNode(document.getElementById('topSourceTo')?.value||''),inputRaw=document.getElementById('topSourceInput')?.value||'1',inputNumber=Number(inputRaw);
@@ -3006,6 +3028,10 @@ function renderTopology(root){
  <div class="topology-editor-panel"><h3>Hubungkan Input Suplai Tambahan (Multi-Input)</h3><p class="sub">Koneksi ini hanya menunjukkan sumber suplai. Tidak memindahkan TOB dari LVMDP induknya dan tidak mengubah garis hierarki.</p><div class="toolbar" style="flex-wrap:wrap"><input id="topSourceFrom" list="topology-from-options" placeholder="Sumber, contoh TOB Genset"><input id="topSourceTo" list="topology-to-options" placeholder="Panel penerima, contoh COS DP 7"><input id="topSourceInput" type="number" min="1" step="1" value="3" inputmode="numeric" placeholder="Nomor input (1, 2, 3, ...)" style="width:190px"><button class="primary" onclick="topologyConnectSource()">Tambah input</button></div></div>
  </div></details>
  <style>.topology-editor-panel{background:#15243a;border:1px solid #2b405c;border-radius:12px;padding:12px;margin:10px 0}
+.topology-input-origin{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topology-input-origin>span{flex:1;min-width:120px}
+.topology-input-origin button,.topology-source-row button{flex:0 0 auto}
+.topology-source-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 /* FIX TOPOLOGY EDITOR LAYOUT: setiap editor memakai baris penuh, tidak saling menyamping */
 .topology-editor-panel{display:block;width:100%;min-width:0;clear:both}
 .topology-editor-panel>.toolbar{display:grid!important;width:100%;min-width:0;gap:9px;align-items:stretch}
