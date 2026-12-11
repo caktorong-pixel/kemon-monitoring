@@ -452,7 +452,7 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
  #app.rack-page>.sectionbar .toolbar{width:100%}
  #app.rack-page>.sectionbar .toolbar input{width:100%;min-width:0}
 }
-.topology-card-row{display:flex;align-items:stretch;gap:6px}.topology-card-row .topology-card{flex:1;min-width:0}.topology-card-highlight{background:#174d38!important;border-color:#34d399!important;box-shadow:0 0 0 2px #34d399,0 0 12px #34d39966!important;color:#d1fae5!important}.topology-edit-name{white-space:nowrap;align-self:center}
+.topology-card-row{display:flex;align-items:stretch;gap:6px}.topology-card-row .topology-card{flex:1;min-width:0}.topology-card-highlight{--input-color:#34d399;background:color-mix(in srgb,var(--input-color) 22%,#122137)!important;border-color:var(--input-color)!important;box-shadow:0 0 0 2px var(--input-color),0 0 14px color-mix(in srgb,var(--input-color) 45%,transparent)!important;color:#f0f9ff!important}.topology-card-highlight-input1,.topology-card-highlight-input2,.topology-card-highlight-input{background:color-mix(in srgb,var(--input-color) 22%,#122137)!important;border-color:var(--input-color)!important;box-shadow:0 0 0 2px var(--input-color),0 0 14px color-mix(in srgb,var(--input-color) 45%,transparent)!important;color:#f0f9ff!important}.topology-edit-name{white-space:nowrap;align-self:center}
 
 .topology-card{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 
@@ -1919,7 +1919,7 @@ function imbalanceMarkup(s){const v=imbalance(s);return `<span class="imbalance-
 function occupancy(load,cap){return cap>0?load/cap*100:0}
 function occClass(v){return v<=35?'occ-green':v<40?'occ-yellow':'occ-red'}
 function occMarkup(v){if(v===null||!Number.isFinite(v))return '<span class="sub">Occupancy —</span>';let c=occClass(v),w=Math.max(0,Math.min(100,v));return `<div class="occ-value ${c}">Occupancy ${fmt(v)}%</div><div class="occ-track"><i class="${c}" style="width:${w}%"></i></div>`}
-function acOccupancy(s,cap,voltage,unit='kVA'){if(!cap)return null;if(unit==='A')return Math.max(s.R,s.S,s.T)/cap*100;let v=parseFloat(String(voltage||'400').replace(',','.'));if(!v||!Number.isFinite(v))return null;let avg=(s.R+s.S+s.T)/3;let kva=Math.sqrt(3)*v*avg/1000;return kva/cap*100}
+function acOccupancy(s,cap,voltage,unit='kVA'){if(!cap)return null;const peak=Math.max(num(s.R),num(s.S),num(s.T));if(unit==='A')return peak/cap*100;let v=parseFloat(String(voltage||'400').replace(',','.'));if(!v||!Number.isFinite(v))return null;/* Occupancy konservatif berdasarkan fase terberat, bukan arus rata-rata. */let kva=Math.sqrt(3)*v*peak/1000;return kva/cap*100}
 function dcOccupancy(load,cap,voltage,unit='A'){if(!cap)return null;if(unit==='A')return load/cap*100;let v=parseFloat(String(voltage||'').replace(',','.'));if(!v||!Number.isFinite(v))return null;return (load*v/1000)/cap*100}
 function mcbOccupancy(m,sys,pdu){if(!m.capacity)return null;if(sys==='DC')return dcOccupancy(num(m.load),num(m.capacity),pdu?.voltage,m.capacityUnit||'A');if(m.capacityUnit==='A'){let loads=loadForMcb(m);return Math.max(loads.R,loads.S,loads.T)/num(m.capacity)*100}let loads=loadForMcb(m),v=parseFloat(String(pdu?.voltage||'').replace(',','.'));if(!v)return null;if(m.type==='1P')return v*num(m.load)/1000/num(m.capacity)*100;let avg=(loads.R+loads.S+loads.T)/3;return Math.sqrt(3)*v*avg/1000/num(m.capacity)*100}
 function fmt(v,d=1){return num(v).toFixed(d)}
@@ -2653,7 +2653,7 @@ function topologyTap(keyUI,key){
   const el=document.querySelector(`[data-topology-card-key="${CSS.escape(ui)}"]`);
   if(el){el.classList.add(cls);if(color)el.style.setProperty('--input-color',color);}
  };
- baseKeys.forEach(k=>mark(k,'topology-card-highlight'));
+ baseKeys.forEach(k=>mark(k,'topology-card-highlight','#ef4444'));
  // Sorotan suplai tambahan memakai warna berbeda untuk setiap nomor input.
  (data.topologySourceLinks||[]).forEach(edge=>{
   if(!baseSet.has(edge.from))return;
@@ -2725,6 +2725,15 @@ function topologyNodeLoadKva(key,visited=new Set()){
  return total;
 }
 function topologyDescendantLoadKva(key){return topologyNodeLoadKva(key);}
+function topologyNodePhaseLoad(key,visited=new Set()){
+ if(!key||visited.has(key))return {R:0,S:0,T:0};
+ const next=new Set(visited);next.add(key);const n=topologyNodeInfo(key);if(!n)return {R:0,S:0,T:0};
+ if(n.type==='mcb'){const m=n.item||byId(data.mcbs,n.id);return m?loadForMcb(m):{R:0,S:0,T:0};}
+ const out={R:0,S:0,T:0},edges=[...(data.topologyLinks||[]),...(data.topologySourceLinks||[])].filter(e=>e&&e.from===key&&e.to),targets=[...new Set(edges.map(e=>e.to))];
+ targets.forEach(t=>{const x=topologyNodePhaseLoad(t,next);out.R+=x.R;out.S+=x.S;out.T+=x.T;});
+ if(!targets.length&&(n.type==='ipdu'||n.type==='dcpdu'))(data.mcbs||[]).filter(m=>m.parentId===n.id).forEach(m=>{const x=loadForMcb(m);out.R+=x.R;out.S+=x.S;out.T+=x.T;});
+ return out;
+}
 function topologyPanelMetricHtml(n){
  if(!['panel','ups','ipdu'].includes(n.type))return '';
  const item=n.item||{},rawCap=item.capacity??item.capacityKva,cap=Number(rawCap);
@@ -2737,7 +2746,7 @@ function topologyPanelMetricHtml(n){
   ((n.type==='ipdu'||n.type==='dcpdu')&&(data.mcbs||[]).some(m=>m.parentId===n.id));
  const loadShown=topologyFromKva(loadKva,unit),loadUnit=unit==='A'?'A':'kVA';
  const capacityShown=hasCap?cap.toLocaleString('id-ID')+' '+unit:'—';
- const occ=hasCap&&hasLoad?(loadShown/cap)*100:null,shownOcc=occ===null?'—':`${occ.toFixed(1).replace(/\.0$/,'')}%`;
+ const phaseLoad=topologyNodePhaseLoad(n.key),peakA=Math.max(phaseLoad.R,phaseLoad.S,phaseLoad.T),voltage=parseFloat(String(item.voltage||item.voltageAC||'380').replace(',','.'))||380;const occupancyLoad=unit==='A'?peakA:(Math.sqrt(3)*voltage*peakA/1000);const occ=hasCap&&hasLoad?(occupancyLoad/cap)*100:null,shownOcc=occ===null?'—':`${occ.toFixed(1).replace(/\.0$/,'')}%`;
  const width=occ===null?0:Math.max(0,Math.min(100,occ)),color=occ===null?'#64748b':occ>=100?'#ef4444':occ>=85?'#f59e0b':occ>=70?'#eab308':'#34c879';
  return `<div class="topology-panel-metrics"><span>Kapasitas: <b>${capacityShown}</b></span><span>Load: <b>${hasLoad?loadShown.toLocaleString('id-ID',{maximumFractionDigits:2})+' '+loadUnit:'—'}</b></span><span>Occupancy: <b>${shownOcc}</b><span class="topology-occupancy-track"><i style="width:${width}%;background:${color}"></i></span></span></div>`;
 }
