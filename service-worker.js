@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kemon-shell-v6';
+const CACHE_NAME = 'kemon-live-delete-optimization-v7';
 const APP_SHELL = [
   './',
   './index.html',
