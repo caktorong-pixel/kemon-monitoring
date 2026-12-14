@@ -4102,17 +4102,74 @@ async function exportHTML(){
     if(button){button.disabled=false;button.textContent=originalText;}
   }
 }
+
+
+function prepareLiveHTML(source){
+
+  const liveConfig = {
+    apiKey: 'AIzaSyCgeGBh8o2u2HOx2I9eWUonFCJD_tj3I_Y',
+    authDomain: 'ttc-bsd-electrical-inventory.firebaseapp.com',
+    projectId: 'ttc-bsd-electrical-inventory',
+    storageBucket: 'ttc-bsd-electrical-inventory.firebasestorage.app',
+    messagingSenderId: '841755081879',
+    appId: '1:841755081879:web:979e4e91eb56f5c0c53dd2',
+    measurementId: 'G-HZ6PQLN876'
+  };
+
+  const configPattern =
+    /const\s+config\s*=\s*\{[^}]*projectId\s*:\s*['"]kelmon-monitoring-test['"][^}]*\}\s*;/;
+
+  if (!configPattern.test(source)) {
+    throw new Error('Konfigurasi Firebase Tes tidak ditemukan.');
+  }
+
+  const replacement =
+    'const config = ' + JSON.stringify(liveConfig, null, 2) + ';';
+
+  const result = source.replace(configPattern, replacement);
+
+  if (configPattern.test(result)) {
+    throw new Error('Firebase Tes masih aktif. Export dibatalkan.');
+  }
+
+  // Bersihkan iframe Firebase Auth yang mungkin ikut tersalin
+  // dari tampilan aplikasi Tes saat Export memakai fallback outerHTML.
+  const cleanResult = result.replace(
+    /<iframe\b(?=[^>]*\bsrc\s*=\s*["'][^"']*\/__\/auth\/iframe[^"']*["'])[^>]*>[\s\S]*?<\/iframe>/gi,
+    ''
+  );
+
+  return cleanResult;
+}
+
+
 function downloadKemonHTML(source){
-  const blob=new Blob([source],{type:'text/html;charset=utf-8'});
+  let liveSource;
+
+  try {
+    liveSource = prepareLiveHTML(source);
+  } catch(error) {
+    alert('EXPORT DIBATALKAN!\n\n' + error.message);
+    return;
+  }
+
+  const blob=new Blob([liveSource],{
+    type:'text/html;charset=utf-8'
+  });
+
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');
+
   link.href=url;
   link.download='index.html';
+
   document.body.appendChild(link);
   link.click();
   link.remove();
+
   setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
+
 
 function exportData(){let blob=new Blob([JSON.stringify({app:"DC Inventorie's Facility",version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='TTC_BSD_Inventory_Backup.json';a.click();logActivity('EXPORT','BACKUP JSON','TTC_BSD_Inventory_Backup.json');save();URL.revokeObjectURL(a.href)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result),d=x.data||x;if(!d.ups||!d.mcbs)throw Error('Format data tidak sesuai');data=d;data.activityLogs=data.activityLogs||[];logActivity('IMPORT','BACKUP JSON',f.name);save();render();alert('Data berhasil diimpor')}catch(err){alert('Gagal import: '+err.message)}};r.readAsText(f);e.target.value=''}
@@ -4655,14 +4712,15 @@ render();
      import('https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js'),
      import('https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js')
    ]);
-   const config={
-     apiKey:'AIzaSyB8m9u5B3oOKZbjRtC5uc3Mv4KtV1XmGRE',
-     authDomain:'kelmon-monitoring-test.firebaseapp.com',
-     projectId:'kelmon-monitoring-test',
-     storageBucket:'kelmon-monitoring-test.firebasestorage.app',
-     messagingSenderId:'921909486521',
-     appId:'1:921909486521:web:9c06a3bdeb051154898c68'
-   };
+   const config = {
+  "apiKey": "AIzaSyCgeGBh8o2u2HOx2I9eWUonFCJD_tj3I_Y",
+  "authDomain": "ttc-bsd-electrical-inventory.firebaseapp.com",
+  "projectId": "ttc-bsd-electrical-inventory",
+  "storageBucket": "ttc-bsd-electrical-inventory.firebasestorage.app",
+  "messagingSenderId": "841755081879",
+  "appId": "1:841755081879:web:979e4e91eb56f5c0c53dd2",
+  "measurementId": "G-HZ6PQLN876"
+};
    const app=appMod.initializeApp(config);
    auth=authMod.getAuth(app);
    db=firestoreMod.getFirestore(app);
