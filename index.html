@@ -3052,7 +3052,7 @@ function topologySystem(sys,q=''){
   const catalog=topologyNodeCatalog();
   // Panel yang menerima suplai dari panel lain bukan root; tampilkan di bawah
   // masing-masing sumber input (termasuk relasi Input 1 dan Input 2).
-  const roots=catalog.filter(n=>n.type==='ups'||n.type==='panel').filter(n=>
+  const roots=catalog.filter(n=>n.type==='ups'||n.type==='panel'||n.type==='pac').filter(n=>
    !(data.topologyLinks||[]).some(e=>e.to===n.key) &&
    !(data.topologySourceLinks||[]).some(e=>e.to===n.key)
   );
@@ -3270,8 +3270,8 @@ function topologyAcNode(key,depth=0,visited=new Set()){
  sourceEdges.forEach(e=>{const prev=edgeMap.get(e.to)||{to:e.to,input:String(e.input||'1')};prev.input=String(e.input||prev.input||'1');edgeMap.set(e.to,prev);});
  const childEdges=[...edgeMap.values()];
  const kids=childEdges.map(e=>({...topologyNodeInfo(e.to),_input:e.input})).filter(Boolean).sort((a,b)=>a.type==='panel'&&b.type==='panel'?(naturalCompare(a.item?.location||'',b.item?.location||'')||naturalCompare(a.label||'',b.label||'')):naturalCompare(a.label||'',b.label||''));
- const childCount=kids.length;let meta=n.type==='panel'?'Panel tambahan':n.type==='ups'?`${clean(n.item?.capacity??'—')} ${clean(n.item?.capacityUnit||n.item?.unit||'kVA')}`:n.type==='ipdu'?`${data.mcbs.filter(m=>m.parentId===n.id).length} MCB`:n.type==='mcb'?`${clean(n.item?.capacity??'—')} ${clean(n.item?.capacityUnit||'A')}`:'Perangkat';
- const keyUI=`top:AC:${n.type}:${n.id}`;const icon=n.type==='panel'?'▤':n.type==='ups'?'⚡':n.type==='ipdu'?'▣':'⚡';
+ const childCount=kids.length;let meta=n.type==='panel'?'Panel tambahan':n.type==='pac'?`Panel PAC · ${clean(n.item?.floor||n.item?.location||'Lokasi belum diisi')}`:n.type==='ups'?`${clean(n.item?.capacity??'—')} ${clean(n.item?.capacityUnit||n.item?.unit||'kVA')}`:n.type==='ipdu'?`${data.mcbs.filter(m=>m.parentId===n.id).length} MCB`:n.type==='mcb'?`${clean(n.item?.capacity??'—')} ${clean(n.item?.capacityUnit||'A')}`:'Perangkat';
+ const keyUI=`top:AC:${n.type}:${n.id}`;const icon=n.type==='panel'?'▤':n.type==='pac'?'❄':n.type==='ups'?'⚡':n.type==='ipdu'?'▣':'⚡';
  let children='';
  if(treeIsOpen(keyUI)){
   if(n.type==='mcb')children=mcbTopologyDetails(n.item||byId(data.mcbs,n.id));
@@ -3304,14 +3304,14 @@ function buildTopologyRenderIndexes(){
 }
 function topologyNodeCatalog(){
  const out=[];const add=(type,rows,label)=>rows.forEach(x=>out.push({key:type+':'+x.id,label:(label?label(x):x.name)||x.id,type,id:x.id,item:x}));
- add('ups',data.ups||[],x=>x.name);add('rectifier',data.rectifiers||[],x=>x.name);add('panel',[...(data.topologyPanels||[])].sort((a,b)=>naturalCompare(a.location||'',b.location||'')||naturalCompare(a.name||'',b.name||'')),x=>x.name);add('ipdu',data.ipdus||[],x=>x.name);add('dcpdu',data.dcpdus||[],x=>x.name);add('mcb',data.mcbs||[],x=>'MCB '+(x.number||x.id));return out;
+ add('ups',data.ups||[],x=>x.name);add('rectifier',data.rectifiers||[],x=>x.name);add('panel',[...(data.topologyPanels||[])].sort((a,b)=>naturalCompare(a.location||'',b.location||'')||naturalCompare(a.name||'',b.name||'')),x=>x.name);add('pac',[...(data.coolingPanels||[])].sort((a,b)=>naturalCompare(a.floor||a.location||'',b.floor||b.location||'')||naturalCompare(a.name||'',b.name||'')),x=>x.name);add('ipdu',data.ipdus||[],x=>x.name);add('dcpdu',data.dcpdus||[],x=>x.name);add('mcb',data.mcbs||[],x=>'MCB '+(x.number||x.id));return out;
 }
 function topologyNodeInfo(key){
  if(topologyNodeMap.size)return topologyNodeMap.get(key);
  const list=topologyCatalogCache||topologyNodeCatalog();
  return list.find(x=>x.key===key);
 }
-function topologyNodeDisplay(n){const names={ups:'UPS',rectifier:'Rectifier',panel:'Panel',ipdu:'IPDU',dcpdu:'DCPDU',mcb:'MCB'};return `${names[n.type]||n.type} — ${n.label}`;}
+function topologyNodeDisplay(n){const names={ups:'UPS',rectifier:'Rectifier',panel:'Panel',pac:'Panel PAC',ipdu:'IPDU',dcpdu:'DCPDU',mcb:'MCB'};return `${names[n.type]||n.type} — ${n.label}`;}
 function topologyResolveNode(value){const v=String(value||'').trim();if(!v)return null;const list=topologyNodeCatalog(),low=v.toLowerCase();let hit=list.find(n=>topologyNodeDisplay(n).toLowerCase()===low)||list.find(n=>n.key.toLowerCase()===low)||list.find(n=>String(n.label||'').trim().toLowerCase()===low)||list.find(n=>topologyNodeDisplay(n).toLowerCase().endsWith(' — '+low));if(hit)return hit;const typeAliases={ups:['ups'],rectifier:['rectifier','recti'],panel:['panel'],ipdu:['ipdu'],dcpdu:['dcpdu'],mcb:['mcb']};for(const [type,aliases] of Object.entries(typeAliases)){if(aliases.includes(low)){const matches=list.filter(n=>n.type===type);if(matches.length===1)return matches[0];}}const fuzzy=list.filter(n=>String(n.label||'').trim().toLowerCase().startsWith(low)||topologyNodeDisplay(n).toLowerCase().startsWith(low));return fuzzy.length===1?fuzzy[0]:null;}
 function topologyDatalist(id,list){return `<datalist id="${id}">${list.map(n=>`<option value="${clean(topologyNodeDisplay(n))}"></option>`).join('')}</datalist>`;}
 function topologyAddPanel(){
