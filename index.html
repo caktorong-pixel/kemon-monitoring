@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="KEMON">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>KEMON — Keliling Monitoring System</title>
+<title>KEMON — Monitoring System</title>
 <style>
 :root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#263750;--txt:#e8eef8;--muted:#91a2ba;--cyan:#38bdf8;--green:#34d399;--amber:#fbbf24;--red:#fb7185;--violet:#a78bfa}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#14243a 0,#0b1220 48%);color:var(--txt);font:14px/1.45 Inter,system-ui,Segoe UI,Arial,sans-serif}
@@ -173,6 +173,7 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 }
 
 
+.rack-device-powerpath{display:grid;gap:1px;min-width:0}.rack-device-powerpath small{display:block;white-space:normal;overflow-wrap:anywhere;font-size:9px;line-height:1.25;color:#c3d8e8}.rack-device-powerpath small b{color:#f8fafc}
 /* Jalur A/B pada Rack & Service */
 .sourcebox.a{border-top-color:#ef4444}.sourcebox.b{border-top-color:#3b82f6}.sourcebox.a h3{color:#fca5a5}.sourcebox.b h3{color:#93c5fd}
 .distribution-node.feed-a{border-left:4px solid #ef4444;box-shadow:inset 2px 0 0 #ef444433}.distribution-node.feed-b{border-left:4px solid #3b82f6;box-shadow:inset 2px 0 0 #3b82f633}
@@ -432,6 +433,39 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
  #app .source-grid .metric b,#app .pdu-grid .metric b,#app .mcb-grid .metric b{font-size:12px}
 }
 
+
+
+/* RACK LAYOUT hingga 62U — kapasitas tiap Rack dapat diatur 1–62U */
+.rack-recommendations{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.rack-recommendations button{white-space:normal;text-align:left;line-height:1.35;max-width:100%}
+.rack-u-slot[role="button"]{cursor:pointer;color:#8db9e8;border-style:dashed}
+.rack-u-slot[role="button"]:active{background:#244365}
+.rack-layout-wrap{margin:12px 0 18px;padding:12px;border:1px solid #31445f;border-radius:13px;background:#0b1727}
+.rack-layout-title,.rack-device-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.rack-layout-title span{font-size:11px;color:#9fb2c9}
+.rack-layout{display:grid;grid-template-columns:1fr;min-width:0}
+.rack-layout-grid{display:grid;grid-template-columns:42px minmax(0,1fr);position:relative;gap:0}
+.rack-u-label{grid-column:1;display:flex;align-items:center;justify-content:center;border:1px solid #263b54;background:#14243a;color:#9eb4ce;font-size:10px;font-weight:800}
+.rack-u-slot{grid-column:2;display:flex;align-items:center;padding:0 10px;border:1px solid #263b54;border-left:0;background:#101e30;color:#637991;font-size:10px}
+.rack-u-slot.occupied{background:#172a40}
+.rack-device-block{grid-column:2;z-index:2;min-height:0;margin:2px 3px;padding:5px 8px;border:1px solid #2b8b70;border-left:4px solid #34d399;border-radius:7px;background:linear-gradient(100deg,#123c37,#142b39);overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.rack-device-head{display:flex;justify-content:space-between;gap:8px;align-items:center;min-width:0}
+.rack-device-head b{font-size:11px;overflow-wrap:anywhere}
+.rack-device-head span,.rack-device-block small{font-size:9px;color:#a7e8d0}
+.rack-device-actions{display:flex;gap:5px;margin-top:2px}
+.rack-device-actions button{padding:3px 7px;font-size:9px}
+.rack-device-block{cursor:pointer;min-height:26px}
+.rack-device-actions{display:none;flex-wrap:wrap}
+.rack-device-block.is-selected{z-index:5;min-height:52px;overflow:visible;box-shadow:0 0 0 2px #34d399,0 0 12px #34d39955}
+.rack-device-block.is-selected .rack-device-actions{display:flex}
+.rack-device-block.is-selected .rack-device-head{justify-content:flex-start}
+.rack-device-block.is-selected .rack-device-head span{margin-left:auto}
+
+.rack-device-list{margin-top:14px}
+.rack-device-list-head{padding-bottom:8px;border-bottom:1px solid #2a3d56}
+.rack-device-list-row{padding:10px 0;border-bottom:1px solid #26364d}
+.rack-device-list-row:last-child{border-bottom:0}
+@media(max-width:580px){.rack-layout-wrap{padding:8px}.rack-device-block{padding:3px 5px}.rack-device-head b{font-size:10px}.rack-device-actions button{font-size:9px;padding:2px 5px}}
 
 /* Rack & Service: kartu ringkas, detail dibuka melalui tombol panah */
 .rack-location-group{margin:18px 0 24px}
@@ -2000,7 +2034,7 @@ font-size:11px;}
 <div id="userInfo" class="user-strip" hidden><span>LOGIN SEBAGAI <b id="userEmail"></b></span><button id="logoutButton" class="ghost small" type="button">↪ Logout</button></div>
 <div id="cloudStatus" class="cloud-status" hidden role="status">☁ Menghubungkan ke database...</div>
 <header id="appHeader"><div class="head">
- <div class="brand kemon-header-brand"><div class="logo"><img src="./assets/kemon-mark.svg" alt="KEMON"></div><div><b>KEMON</b><small>Keliling Monitoring System</small></div></div>
+ <div class="brand kemon-header-brand"><div class="logo"><img src="./assets/kemon-mark.svg" alt="KEMON"></div><div><b>KEMON</b><small>Monitoring System</small></div></div>
  <div class="head-actions"><button class="ghost small" onclick="openDownloadDialog()">⇩ Download</button><button class="ghost small" onclick="exportHTML()">⇩ Export HTML</button><button class="ghost small" onclick="exportData()">⇩ Backup</button><button class="ghost small" onclick="document.getElementById('importFile').click()">⇧ Import</button><button class="ghost small" onclick="showHelp()">Panduan</button><input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)"></div>
 </div></header>
 <div id="appShell" hidden>
@@ -3004,6 +3038,79 @@ function rackSearchInput(value){
 }
 function rackPowerLocations(r){return (rackRenderIndex||buildRackRenderIndex()).locationsByRack.get(r.id)||[];}
 function rackGroupLocation(r){return String(r.location||'Lantai belum ditentukan').trim()||'Lantai belum ditentukan';}
+// Grup lantai Rack & Service ditutup secara default dan status tiap lantai berdiri sendiri.
+const rackFloorExpanded=window.__kemonRackFloorExpanded||(window.__kemonRackFloorExpanded=new Set());
+function setRackFloorExpanded(key,isOpen){if(isOpen)rackFloorExpanded.add(key);else rackFloorExpanded.delete(key);}
+function rackMcbIds(devices,slot){const ids=new Set();(devices||[]).forEach(d=>{const arr=slot==='A'?(d.sourceAIds||[]):(d.sourceBIds||[]);arr.forEach(id=>id&&ids.add(id));const one=slot==='A'?d.sourceA:d.sourceB;if(one)ids.add(one);});return [...ids];}
+function rackMcbLoad(m){if(!m)return 0;const vals=[m.loadR,m.loadS,m.loadT].map(Number).filter(Number.isFinite);if(vals.length&&vals.some(v=>v!==0))return Math.max(...vals);return Number(m.load)||0;}
+function rackSourceMetrics(devices,slot,r){const ids=rackMcbIds(devices,slot),mcbs=ids.map(id=>byId(data.mcbs,id)).filter(Boolean),load=mcbs.reduce((sum,m)=>sum+rackMcbLoad(m),0),capacity=Number(slot==='A'?r.mcbCapacityA:r.mcbCapacityB)||0,occupancy=capacity>0?load/capacity*100:null;return {ids,mcbs,load,capacity,occupancy};}
+function amp(v){return Number(v||0).toLocaleString('id-ID',{maximumFractionDigits:1})+' A';}
+function pct(v){return v==null?'—':v.toLocaleString('id-ID',{maximumFractionDigits:1})+'%';}
+function rackSourceMetricBox(r,devices,slot){const m=rackSourceMetrics(devices,slot,r),cls=slot==='A'?'a':'b';return `<div class="sourcebox ${cls}"><h3>Source ${slot}</h3><div class="sub">Load aktual: <b>${amp(m.load)}</b></div><div class="sub">Kapasitas MCB Rack: <b>${m.capacity?amp(m.capacity):'Belum diatur'}</b></div><div class="sub">Occupancy: <b>${pct(m.occupancy)}</b></div><div class="sub">${m.mcbs.length} MCB terhubung</div></div>`;}
+
+let pendingDeviceRackId='',pendingDeviceStartU='';
+function firstFreeRackU(rackId,height=1,excludeId=''){const r=byId(data.racks,rackId);if(!r)return '';const cap=rackCapacityU(r),h=Math.max(1,parseInt(height||1,10)||1),dev=(data.devices||[]).filter(d=>d.rackId===rackId&&d.id!==excludeId);for(let u=1;u<=cap-h+1;u++){let ok=true;for(let k=u;k<u+h;k++)if(dev.some(d=>{const a=deviceStartU(d);return a&&k>=a&&k<a+deviceHeightU(d)})){ok=false;break;}if(ok)return String(u);}return '';}
+function addRackDevice(rackId,startU=''){pendingDeviceRackId=rackId||'';pendingDeviceStartU=startU||firstFreeRackU(rackId,1);if(!pendingDeviceStartU){alert('Rack ini sudah penuh, tidak ada slot U kosong.');return;}openForm('device','');}
+function rackRecommendationList(floor='',height=1,excludeId=''){
+ const h=Math.max(1,parseInt(height||1,10)||1),items=[];
+ for(const r of data.racks||[]){if(floor&&String(r.location||'').trim().toLowerCase()!==String(floor).trim().toLowerCase())continue;const cap=rackCapacityU(r),dev=(data.devices||[]).filter(d=>d.rackId===r.id&&d.id!==excludeId);let free=0,first=0;for(let u=1;u<=cap;u++){const blocked=dev.some(d=>{const a=deviceStartU(d);return a&&u>=a&&u<a+deviceHeightU(d)});if(!blocked)free++;}if(free<h)continue;for(let u=1;u<=cap;u++){let ok=true;for(let k=u;k<u+h;k++)if(k>cap||dev.some(d=>{const a=deviceStartU(d);return a&&k>=a&&k<a+deviceHeightU(d)})){ok=false;break;}if(ok){first=u;break;}}if(first)items.push({r,first,free,cap,dev:dev.length});}
+ return items.sort((a,b)=>(b.free-a.free)||(a.dev-b.dev)||naturalCompare(a.r.name,b.r.name));
+}
+function chooseDeviceRack(id){const r=byId(data.racks,id);if(!r)return;const f=document.querySelector('#editForm [name="rackSearch"]'),h=document.querySelector('#editForm [name="rackId"]');if(f)f.value=r.name;if(h)h.value=id;const start=document.querySelector('#editForm [name="position"]');if(start&&!start.value){const sug=rackRecommendationList(r.location,document.querySelector('#editForm [name="heightU"]')?.value||1).find(x=>x.r.id===id);if(sug)start.value=sug.first;}}
+function updateRackRecommendations(){const q=document.querySelector('#editForm [name="rackSearch"]')?.value||'',floor=document.querySelector('#editForm [name="rackFloor"]')?.value||'',h=document.querySelector('#editForm [name="heightU"]')?.value||1,box=document.getElementById('rackRecommendations');if(!box)return;const exact=(data.racks||[]).find(r=>r.name.toLowerCase()===q.trim().toLowerCase());const list=rackRecommendationList(floor,h,editing?.id).filter(x=>!q||x.r.name.toLowerCase().includes(q.toLowerCase()));box.innerHTML=list.slice(0,5).map((x,i)=>`<button type="button" class="small ${i===0?'primary':'ghost'}" onclick="chooseDeviceRack('${x.r.id}')">${i===0?'★ ':''}${clean(x.r.name)} · ${clean(x.r.location||'Lantai —')} · ${x.free}U kosong · saran mulai U${x.first}</button>`).join('')||'<div class="sub">Tidak ada Rack dengan ruang U yang mencukupi.</div>';if(exact)chooseDeviceRack(exact.id);}
+
+function rackCapacityU(r){return Math.max(1,Math.min(62,parseInt(r?.capacityU||r?.heightU||62,10)||62));}
+function deviceStartU(d){
+ const raw=String(d?.position??'').trim();
+ const m=raw.match(/(?:^|\D)(\d{1,3})(?:\s*U)?$/i);
+ const n=parseInt(m?m[1]:raw,10);
+ return Number.isFinite(n)&&n>0?n:null;
+}
+function deviceHeightU(d){return Math.max(1,Math.min(62,parseInt(d?.heightU||1,10)||1));}
+function rackDeviceOccupancy(devices,rack){
+ const cap=rackCapacityU(rack);
+ return devices.reduce((sum,d)=>sum+Math.min(deviceHeightU(d),cap),0);
+}
+function removeServiceFromRack(deviceId){
+ const d=byId(data.devices,deviceId);
+ if(!d)return alert('Service / perangkat tidak ditemukan.');
+ if(!d.rackId)return alert('Service ini sudah tidak terpasang pada Rack.');
+ const rack=byId(data.racks,d.rackId);
+ const rackName=rack?.name||d.rackName||'Rack';
+ if(!confirm(`Lepaskan service “${d.name}” dari ${rackName}?\n\nService dan relasi jalur daya A/B tetap tersimpan. Hanya penempatan Rack dan posisi U yang dihapus.`))return;
+ d.rackId='';
+ d.rackName='';
+ d.position='';
+ save();
+ render();
+}
+function toggleRackDeviceActions(deviceId){
+ const el=document.querySelector(`.rack-device-block[data-device-id="${deviceId}"]`);
+ if(!el)return;
+ const wasSelected=el.classList.contains('is-selected');
+ document.querySelectorAll('.rack-device-block.is-selected').forEach(x=>x.classList.remove('is-selected'));
+ if(!wasSelected)el.classList.add('is-selected');
+}
+function renderRackLayout(r,devices){
+ const cap=rackCapacityU(r), sorted=devices.map(d=>({...d,_start:deviceStartU(d),_height:deviceHeightU(d)}));
+ const occupied=new Set();
+ sorted.forEach(d=>{if(d._start)for(let u=d._start;u<d._start+d._height;u++)occupied.add(u);});
+ const rows=Array.from({length:cap},(_,i)=>{
+   const u=cap-i,used=occupied.has(u);
+   return `<div class="rack-u-label" style="grid-row:${i+1}">${u}U</div><div class="rack-u-slot ${used?'occupied':''}" style="grid-row:${i+1}" ${used?'':'role="button" tabindex="0" onclick="addRackDevice(\''+r.id+'\',\''+u+'\')"'}>${used?'Terisi':'＋ Pilih posisi ini'}</div>`;
+ }).join('');
+ const blocks=sorted.filter(d=>d._start&&d._start<=cap&&d._start+d._height-1<=cap).map(d=>{
+   const row=cap-(d._start+d._height-1)+1;
+   const h=Math.min(d._height,cap);
+   const idsA=rackMcbIds([d],'A'),idsB=rackMcbIds([d],'B');
+   const pathA=idsA.length?idsA.map(id=>clean(sourceLabel(byId(data.mcbs,id)))).join(' · '):'Belum terhubung';
+   const pathB=idsB.length?idsB.map(id=>clean(sourceLabel(byId(data.mcbs,id)))).join(' · '):'Belum terhubung';
+   return `<div class="rack-device-block" data-device-id="${d.id}" style="grid-row:${row}/span ${h}" title="${clean(d.name)} · ${d._height}U" onclick="toggleRackDeviceActions('${d.id}')"><div class="rack-device-head"><b>${clean(d.name)}</b><span>${d._height}U</span></div><div class="rack-device-actions"><button class="small ghost" type="button" onclick="event.stopPropagation();openForm('device','${d.id}')">Edit</button><button class="small ac" type="button" onclick="event.stopPropagation();removeServiceFromRack('${d.id}')">Remove from Rack</button><button class="small danger" type="button" onclick="event.stopPropagation();removeItem('device','${d.id}')">Hapus</button></div></div>`;
+ }).join('');
+ const invalid=sorted.filter(d=>!d._start||d._start+d._height-1>cap);
+ return `<div class="rack-layout-wrap"><div class="rack-layout-title"><b>Rack Layout · ${cap}U</b><span>${rackDeviceOccupancy(devices,r)}U terpakai dari ${cap}U</span><button class="small primary" type="button" onclick="addRackDevice('${r.id}')">＋ Tambah Perangkat</button></div><div class="rack-layout"><div class="rack-layout-grid" style="grid-template-rows:repeat(${cap},30px)">${rows}${blocks}</div></div>${invalid.length?`<div class="notice warn">Ada ${invalid.length} perangkat yang posisi U-nya belum diatur atau berada di luar kapasitas rack. Edit perangkat untuk menentukan posisi dan tinggi U.</div>`:''}</div>`;
+}
+
 function renderRacks(root){
  // Paksa konteks halaman Rack & Service; jangan warisi tampilan detail AC/DC sebelumnya.
  page='rack';selectedSource='';selectedPdu='';selectedMcb='';
@@ -3016,13 +3123,15 @@ function renderRackGroups(){
  const q=search.toLowerCase(),groups={};
  const racks=data.racks.filter(r=>(r.name+' '+r.location+' '+r.containment+' '+r.coordinate+' '+rackGroupLocation(r)).toLowerCase().includes(q)||(rackRenderIndex.devicesByRack.get(r.id)||[]).some(d=>(d.name||'').toLowerCase().includes(q)));
  racks.forEach(r=>{const key=rackGroupLocation(r);(groups[key]||(groups[key]=[])).push(r);});
- return Object.keys(groups).sort(naturalCompare).map((floor,i)=>`<details class="topology-dropdown rack-floor-group" ${i===0?'open':''}><summary><span>▤ ${clean(floor)}</span><small>${groups[floor].length} Rack</small></summary><div class="topology-content"><div class="grid rack-grid">${groups[floor].sort((a,b)=>naturalCompare(a.name,b.name)).map(r=>rackCard(r)).join('')}</div></div></details>`).join('')||'<div class="empty">Belum ada Rack.</div>';
+ return Object.keys(groups).sort(naturalCompare).map(floor=>{const key='rack-floor:'+floor,open=rackFloorExpanded.has(key);return `<details class="topology-dropdown rack-floor-group" ${open?'open':''} ontoggle="setRackFloorExpanded('${clean(key)}',this.open)"><summary><span>▤ ${clean(floor)}</span><small>${groups[floor].length} Rack</small></summary><div class="topology-content"><div class="grid rack-grid">${groups[floor].sort((a,b)=>naturalCompare(a.name,b.name)).map(r=>rackCard(r)).join('')}</div></div></details>`}).join('')||'<div class="empty">Belum ada Rack.</div>';
 }
 function sourceLabel(m){if(!m)return'Belum diisi';let p=byId(pduArr(m.system),m.parentId),s=p&&byId(srcArr(m.system),p.parentId);return `${s?.name||'Sumber'} → ${p?.name||'PDU'} → MCB ${m.number}`}
 function rackCard(r){
  let dev=naturalSort((rackRenderIndex||buildRackRenderIndex()).devicesByRack.get(r.id)||[],d=>d.name),open=rackExpanded.has(r.id);
- return `<div class="card rack-accordion ${open?'is-open':''}"><div class="cardtop"><div><h3>${clean(r.name)}</h3><div class="sub">${clean(r.location)} · ${clean(r.containment)} · ${clean(r.coordinate)}</div><div class="sub">${dev.length} perangkat · ${clean(rackGroupLocation(r))}</div></div><button class="small ghost rack-open-btn" type="button" aria-expanded="${open}" onclick="toggleRackCard('${r.id}')">${open?'Tutup':'›'}</button></div>
- ${open?`<div class="rack-details">${dev.map(d=>{const idsA=[...new Set([...(d.sourceAIds||[]),d.sourceA].filter(Boolean))],idsB=[...new Set([...(d.sourceBIds||[]),d.sourceB].filter(Boolean))];const sourceCards=[idsA.length?`<div class="sourcebox a"><h3>Source A</h3><div class="sub">${idsA.map(id=>clean(sourceLabel(byId(data.mcbs,id)))).join('<br>')}</div></div>`:'',idsB.length?`<div class="sourcebox b"><h3>Source B</h3><div class="sub">${idsB.map(id=>clean(sourceLabel(byId(data.mcbs,id)))).join('<br>')}</div></div>`:''].filter(Boolean).join('');return `<div style="padding:10px 0;border-top:1px solid #26364d"><div class="cardtop"><b>${clean(d.name)}</b></div>${sourceCards?`<div class="sourcecols" style="margin-top:8px">${sourceCards}</div>`:'<div class="sub" style="margin-top:8px">Belum ada source terhubung</div>'}<div class="sub" style="margin-top:5px">${clean(d.position||'Posisi U belum diisi')} ${d.notes?'· '+clean(d.notes):''}</div></div>`}).join('')||'<div class="sub" style="padding:12px 0">Belum ada perangkat pada Rack ini.</div>'}</div>`:''}
+ const metrics=`<div class="sourcecols" style="margin:10px 0">${rackSourceMetricBox(r,dev,'A')}${rackSourceMetricBox(r,dev,'B')}</div>`;
+ return `<div class="card rack-accordion ${open?'is-open':''}"><div class="cardtop"><div><h3>${clean(r.name)}</h3><div class="sub">${clean(r.location)} · ${clean(r.containment)} · ${clean(r.coordinate)}</div><div class="sub">${dev.length} perangkat · ${clean(rackGroupLocation(r))}</div></div><div class="actions"><button class="small ghost" type="button" onclick="openForm('rack','${r.id}')">Edit Rack</button><button class="small ghost rack-open-btn" type="button" aria-expanded="${open}" onclick="toggleRackCard('${r.id}')">${open?'Tutup':'›'}</button></div></div>
+ <div class="rack-summary-metrics">${metrics}</div>
+ ${open?`<div class="rack-details">${renderRackLayout(r,dev)}</div>`:''}
  <div class="cardfoot"><span class="sub">${dev.length} perangkat</span><div class="actions"></div></div></div>`;
 }
 // Status expand/collapse disimpan terpisah per node agar membuka/menutup induk
@@ -3052,7 +3161,7 @@ function topologySystem(sys,q=''){
   const catalog=topologyNodeCatalog();
   // Panel yang menerima suplai dari panel lain bukan root; tampilkan di bawah
   // masing-masing sumber input (termasuk relasi Input 1 dan Input 2).
-  const roots=catalog.filter(n=>n.type==='ups'||n.type==='panel'||n.type==='pac').filter(n=>
+  const roots=catalog.filter(n=>n.type==='ups'||n.type==='panel').filter(n=>
    !(data.topologyLinks||[]).some(e=>e.to===n.key) &&
    !(data.topologySourceLinks||[]).some(e=>e.to===n.key)
   );
@@ -3270,8 +3379,8 @@ function topologyAcNode(key,depth=0,visited=new Set()){
  sourceEdges.forEach(e=>{const prev=edgeMap.get(e.to)||{to:e.to,input:String(e.input||'1')};prev.input=String(e.input||prev.input||'1');edgeMap.set(e.to,prev);});
  const childEdges=[...edgeMap.values()];
  const kids=childEdges.map(e=>({...topologyNodeInfo(e.to),_input:e.input})).filter(Boolean).sort((a,b)=>a.type==='panel'&&b.type==='panel'?(naturalCompare(a.item?.location||'',b.item?.location||'')||naturalCompare(a.label||'',b.label||'')):naturalCompare(a.label||'',b.label||''));
- const childCount=kids.length;let meta=n.type==='panel'?'Panel tambahan':n.type==='pac'?`Panel PAC · ${clean(n.item?.floor||n.item?.location||'Lokasi belum diisi')}`:n.type==='ups'?`${clean(n.item?.capacity??'—')} ${clean(n.item?.capacityUnit||n.item?.unit||'kVA')}`:n.type==='ipdu'?`${data.mcbs.filter(m=>m.parentId===n.id).length} MCB`:n.type==='mcb'?`${clean(n.item?.capacity??'—')} ${clean(n.item?.capacityUnit||'A')}`:'Perangkat';
- const keyUI=`top:AC:${n.type}:${n.id}`;const icon=n.type==='panel'?'▤':n.type==='pac'?'❄':n.type==='ups'?'⚡':n.type==='ipdu'?'▣':'⚡';
+ const childCount=kids.length;let meta=n.type==='panel'?'Panel tambahan':n.type==='ups'?`${clean(n.item?.capacity??'—')} ${clean(n.item?.capacityUnit||n.item?.unit||'kVA')}`:n.type==='ipdu'?`${data.mcbs.filter(m=>m.parentId===n.id).length} MCB`:n.type==='mcb'?`${clean(n.item?.capacity??'—')} ${clean(n.item?.capacityUnit||'A')}`:'Perangkat';
+ const keyUI=`top:AC:${n.type}:${n.id}`;const icon=n.type==='panel'?'▤':n.type==='ups'?'⚡':n.type==='ipdu'?'▣':'⚡';
  let children='';
  if(treeIsOpen(keyUI)){
   if(n.type==='mcb')children=mcbTopologyDetails(n.item||byId(data.mcbs,n.id));
@@ -3304,14 +3413,14 @@ function buildTopologyRenderIndexes(){
 }
 function topologyNodeCatalog(){
  const out=[];const add=(type,rows,label)=>rows.forEach(x=>out.push({key:type+':'+x.id,label:(label?label(x):x.name)||x.id,type,id:x.id,item:x}));
- add('ups',data.ups||[],x=>x.name);add('rectifier',data.rectifiers||[],x=>x.name);add('panel',[...(data.topologyPanels||[])].sort((a,b)=>naturalCompare(a.location||'',b.location||'')||naturalCompare(a.name||'',b.name||'')),x=>x.name);add('pac',[...(data.coolingPanels||[])].sort((a,b)=>naturalCompare(a.floor||a.location||'',b.floor||b.location||'')||naturalCompare(a.name||'',b.name||'')),x=>x.name);add('ipdu',data.ipdus||[],x=>x.name);add('dcpdu',data.dcpdus||[],x=>x.name);add('mcb',data.mcbs||[],x=>'MCB '+(x.number||x.id));return out;
+ add('ups',data.ups||[],x=>x.name);add('rectifier',data.rectifiers||[],x=>x.name);add('panel',[...(data.topologyPanels||[])].sort((a,b)=>naturalCompare(a.location||'',b.location||'')||naturalCompare(a.name||'',b.name||'')),x=>x.name);add('ipdu',data.ipdus||[],x=>x.name);add('dcpdu',data.dcpdus||[],x=>x.name);add('mcb',data.mcbs||[],x=>'MCB '+(x.number||x.id));return out;
 }
 function topologyNodeInfo(key){
  if(topologyNodeMap.size)return topologyNodeMap.get(key);
  const list=topologyCatalogCache||topologyNodeCatalog();
  return list.find(x=>x.key===key);
 }
-function topologyNodeDisplay(n){const names={ups:'UPS',rectifier:'Rectifier',panel:'Panel',pac:'Panel PAC',ipdu:'IPDU',dcpdu:'DCPDU',mcb:'MCB'};return `${names[n.type]||n.type} — ${n.label}`;}
+function topologyNodeDisplay(n){const names={ups:'UPS',rectifier:'Rectifier',panel:'Panel',ipdu:'IPDU',dcpdu:'DCPDU',mcb:'MCB'};return `${names[n.type]||n.type} — ${n.label}`;}
 function topologyResolveNode(value){const v=String(value||'').trim();if(!v)return null;const list=topologyNodeCatalog(),low=v.toLowerCase();let hit=list.find(n=>topologyNodeDisplay(n).toLowerCase()===low)||list.find(n=>n.key.toLowerCase()===low)||list.find(n=>String(n.label||'').trim().toLowerCase()===low)||list.find(n=>topologyNodeDisplay(n).toLowerCase().endsWith(' — '+low));if(hit)return hit;const typeAliases={ups:['ups'],rectifier:['rectifier','recti'],panel:['panel'],ipdu:['ipdu'],dcpdu:['dcpdu'],mcb:['mcb']};for(const [type,aliases] of Object.entries(typeAliases)){if(aliases.includes(low)){const matches=list.filter(n=>n.type===type);if(matches.length===1)return matches[0];}}const fuzzy=list.filter(n=>String(n.label||'').trim().toLowerCase().startsWith(low)||topologyNodeDisplay(n).toLowerCase().startsWith(low));return fuzzy.length===1?fuzzy[0]:null;}
 function topologyDatalist(id,list){return `<datalist id="${id}">${list.map(n=>`<option value="${clean(topologyNodeDisplay(n))}"></option>`).join('')}</datalist>`;}
 function topologyAddPanel(){
@@ -3581,13 +3690,16 @@ function topologyLazySection(el,kind){
  el.dataset.ready='1';
  host.innerHTML=kind==='BUILDING'?topologySystem('AC',search.toLowerCase().trim()):kind==='DEVICES'?renderTopologyDevices(search.toLowerCase().trim()):renderBuildingInventoryTopology(kind,search.toLowerCase().trim());
 }
+const devicePowerFloorExpanded=window.__kemonDevicePowerFloorExpanded||(window.__kemonDevicePowerFloorExpanded=new Set());
+function setDevicePowerFloorExpanded(key,isOpen){if(isOpen)devicePowerFloorExpanded.add(key);else devicePowerFloorExpanded.delete(key);}
 function renderTopologyDevices(q=''){
- const query=String(q||'').toLowerCase().trim();
- return `<div class="dist-tree">${naturalSort((data.devices||[]).filter(d=>!query||(d.name+' '+(byId(data.racks,d.rackId)?.name||'')).toLowerCase().includes(query)),d=>d.name).map(d=>{
-  const key=`top:device:${d.id}`;
-  return `<div class="dist-node">${treeButton(key,clean(d.name),clean(byId(data.racks,d.rackId)?.name||'Rack belum ditentukan'),'▣')}${treeIsOpen(key)?`<div class="tree-children"><div class="sourcecols"><div class="sourcebox a"><h3>Source A</h3><div class="sub">${clean(sourceLabel(byId(data.mcbs,d.sourceA)))}</div></div><div class="sourcebox b"><h3>Source B</h3><div class="sub">${clean(sourceLabel(byId(data.mcbs,d.sourceB)))}</div></div></div><div class="tree-leaf sub">Posisi U: ${clean(d.position||'Belum diisi')}${d.notes?' · '+clean(d.notes):''}</div></div>`:''}</div>`;
- }).join('')||'<div class="empty">Belum ada perangkat.</div>'}</div>`;
+ const query=String(q||'').toLowerCase().trim(),groups={};
+ const devices=(data.devices||[]).filter(d=>!query||(d.name+' '+(byId(data.racks,d.rackId)?.name||'')+' '+(byId(data.racks,d.rackId)?.location||'')).toLowerCase().includes(query));
+ devices.forEach(d=>{const rack=byId(data.racks,d.rackId),floor=String(rack?.location||'Lantai belum ditentukan').trim()||'Lantai belum ditentukan';(groups[floor]||(groups[floor]=[])).push(d);});
+ const html=Object.keys(groups).sort(naturalCompare).map(floor=>{const key='device-power-floor:'+floor,open=devicePowerFloorExpanded.has(key);const rows=naturalSort(groups[floor],d=>d.name).map(d=>{const nodeKey=`top:device:${d.id}`,idsA=rackMcbIds([d],'A'),idsB=rackMcbIds([d],'B');return `<div class="dist-node">${treeButton(nodeKey,clean(d.name),clean(byId(data.racks,d.rackId)?.name||'Rack belum ditentukan'),'▣')}${treeIsOpen(nodeKey)?`<div class="tree-children"><div class="sourcecols"><div class="sourcebox a"><h3>Source A</h3><div class="sub">${idsA.length?idsA.map(id=>clean(sourceLabel(byId(data.mcbs,id)))).join('<br>'):'Belum dihubungkan'}</div></div><div class="sourcebox b"><h3>Source B</h3><div class="sub">${idsB.length?idsB.map(id=>clean(sourceLabel(byId(data.mcbs,id)))).join('<br>'):'Belum dihubungkan'}</div></div></div><div class="tree-leaf sub">Rack: ${clean(byId(data.racks,d.rackId)?.name||'Belum ditentukan')} · Posisi U: ${clean(d.position||'Belum diisi')}${d.notes?' · '+clean(d.notes):''}</div><div style="margin-top:8px"><button class="small ghost" type="button" onclick="openForm('device','${d.id}')">Edit Server / Posisi U</button></div></div>`:''}</div>`;}).join('');return `<details class="topology-dropdown device-power-floor" ${open?'open':''} ontoggle="setDevicePowerFloorExpanded('${clean(key)}',this.open)"><summary><span>▣ ${clean(floor)}</span><small>${groups[floor].length} perangkat</small></summary><div class="topology-content"><div class="dist-tree">${rows}</div></div></details>`;}).join('');
+ return `<div class="toolbar" style="justify-content:flex-end;margin:0 0 10px"><button class="primary" type="button" onclick="openForm('device','')">＋ Tambah Server / Perangkat</button></div>${html||'<div class="empty">Belum ada perangkat.</div>'}`;
 }
+
 function renderTopology(root){
  const q=search.toLowerCase().trim();
  data.topologyPanels=data.topologyPanels||[];ensureTopologyLinks();buildTopologyRenderIndexes();if(q!==topologyLastExpandedSearch){topologySearchExpand(q);topologyLastExpandedSearch=q;}
@@ -3598,10 +3710,10 @@ function renderTopology(root){
  root.innerHTML=`<div class="sectionbar"><div><div class="eyebrow">ELECTRICAL MAP</div><h2>Topology</h2><p>Jalur distribusi ditata bertingkat agar mudah dibaca. Buka setiap perangkat untuk menelusuri cabang hingga MCB, Rack, dan Service.</p></div><div class="toolbar"><input data-focus-key="main-search" autocomplete="off" placeholder="Cari UPS / PDU / MCB / perangkat..." value="${clean(search)}" oninput="topologySearchInput(this.value)" onkeydown="if(event.key==='Enter')topologySearchSubmit()"><button class="ghost" onclick="topologyDownloadExcel()">Download Excel</button><button class="ghost" onclick="topologyDownloadDrawing()">Download Drawing</button><button class="ghost" onclick="window.print()">Cetak / PDF</button></div></div>
  <div class="notice">Diagram ditampilkan bertingkat: sumber di bagian atas, cabang perangkat di bawahnya. Buka hanya jalur yang ingin diperiksa agar tampilan tetap ringkas.</div>
  <details class="topology-dropdown" ${topologySectionOpen.ac?'open':''} ontoggle="setTopologySection('ac',this.open);topologyLazySection(this,'BUILDING')"><summary><span>⚡ Building Electrical Power Distribution </span></summary><div class="topology-content">${topologySectionOpen.ac?topologySystem('AC',q):'<div class="bt-empty">Buka untuk memuat diagram Building Electrical.</div>'}</div></details>
- <details class="topology-dropdown"><summary><span>⚡ AC Topology</span><small>TOB Panel → Panel Turunan → IPDU / ACpdu</small></summary><div class="topology-content">${renderBuildingInventoryTopology('AC',q)}</div></details>
- <details class="topology-dropdown" ontoggle="topologyLazySection(this,'DC')"><summary><span>⎓ DC Topology</span><small>TOB → COS / Panel → PP PU → Rectifier / DCPDU</small></summary><div class="topology-content"><div class="bt-empty">Buka untuk memuat DC Topology.</div></div></details>
- <details class="topology-dropdown" ontoggle="topologyLazySection(this,'COOLING')"><summary><span>❄ Cooling Topology</span><small>TOB → Panel / Feeder → PP VAC → PAC</small></summary><div class="topology-content"><div class="bt-empty">Buka untuk memuat Cooling Topology.</div></div></details>
- <details class="topology-dropdown" ${topologySectionOpen.devices?'open':''} ontoggle="setTopologySection('devices',this.open);topologyLazySection(this,'DEVICES')"><summary><span>▣ Device power paths</span><small>Source A / Source B setiap perangkat</small></summary><div class="topology-content">${topologySectionOpen.devices?renderTopologyDevices(q):'<div class="bt-empty">Buka untuk memuat jalur perangkat.</div>'}</div></details>
+ <details class="topology-dropdown"><summary><span>⚡ AC Topology</span></summary><div class="topology-content">${renderBuildingInventoryTopology('AC',q)}</div></details>
+ <details class="topology-dropdown" ontoggle="topologyLazySection(this,'DC')"><summary><span>⎓ DC Topology</span></summary><div class="topology-content"><div class="bt-empty">Buka untuk memuat DC Topology.</div></div></details>
+ <details class="topology-dropdown" ontoggle="topologyLazySection(this,'COOLING')"><summary><span>❄ Cooling Topology</span></summary><div class="topology-content"><div class="bt-empty">Buka untuk memuat Cooling Topology.</div></div></details>
+ <details class="topology-dropdown" ${topologySectionOpen.devices?'open':''} ontoggle="setTopologySection('devices',this.open);topologyLazySection(this,'DEVICES')"><summary><span>▣ Device power paths</span></summary><div class="topology-content">${topologySectionOpen.devices?renderTopologyDevices(q):'<div class="bt-empty">Buka untuk memuat jalur perangkat.</div>'}</div></details>
  <details class="topology-dropdown"><summary><span>＋ Tambah Panel & Atur Hubungan Topology</span><small>Perubahan hanya untuk susunan Topology</small></summary><div class="topology-content">
  <div class="notice">Lepaskan hubungan lama dari jalur Topology, lalu sambungkan perangkat existing melalui panel baru. Hubungan asli pada menu AC/DC dan inventori tetap aman.</div>
  <div class="topology-editor-panel"><h3>Tambah Panel</h3><div class="toolbar" style="flex-wrap:wrap"><input id="topPanelName" placeholder="Nama panel baru (nomor/nama)"><input id="topPanelLocation" placeholder="Lokasi panel (lantai / ruang / area)"><input id="topPanelParent" list="topology-parent-options" placeholder="Perangkat tujuan (opsional — boleh dikosongkan)">${parentListHtml}<select id="topPanelPosition"><option value="before">Panel berada SEBELUM perangkat</option><option value="after">Panel berada SESUDAH perangkat</option></select><button class="primary" onclick="topologyAddPanel()">Tambah Panel</button></div></div>
@@ -4010,7 +4122,12 @@ function removeDistributionLink(id){if(!confirm('Lepaskan hubungan inventori ini
 function removeDistributionPanel(id){if(data.distributionPanels.some(x=>x.parentId===id))return alert('Panel ini masih memiliki cabang. Lepaskan atau pindahkan cabangnya terlebih dahulu.');if(!confirm('Hapus panel ini? Inventori existing tidak akan dihapus.'))return;const old=byId(data.distributionPanels,id);data.distributionPanels=data.distributionPanels.filter(x=>x.id!==id);data.distributionLinks=data.distributionLinks.filter(x=>x.panelId!==id);logActivity('DELETE','PANEL',old?.name||id,old,null);save();render()}
 
 function formDatalistField(label,name,value='',suggestions=[],full=false){const listId='suggest-'+name+'-'+uid();return `<div class="field ${full?'full':''}"><label>${label}</label><input name="${name}" list="${listId}" value="${clean(value)}" autocomplete="off" placeholder="Ketik nama PDU atau pilih rekomendasi"><datalist id="${listId}">${naturalSort(suggestions).map(x=>`<option value="${clean(x)}"></option>`).join('')}</datalist></div>`}
- function formField(label,name,value='',type='text',opts=null,full=false,required=false){let el=opts?`<select name="${name}" ${required?'required':''}><option value="">— Pilih —</option>${opts.map(o=>`<option value="${clean(o.value)}" ${String(value)===String(o.value)?'selected':''}>${clean(o.label)}</option>`).join('')}</select>`:`<input name="${name}" type="${type}" value="${clean(value??'')}" ${required?'required':''} ${type==='number'?'step="any"':''}>`;return `<div class="field ${full?'full':''}"><label>${label}${required?' *':''}</label>${el}</div>`}
+ function formField(label,name,value='',type='text',opts=null,full=false,required=false){
+  const manualU=['position','heightU','capacityU'].includes(name);
+  let el=opts?`<select name="${name}" ${required?'required':''}><option value="">— Pilih —</option>${opts.map(o=>`<option value="${clean(o.value)}" ${String(value)===String(o.value)?'selected':''}>${clean(o.label)}</option>`).join('')}</select>`:
+   `<input name="${name}" type="${manualU?'text':type}" ${manualU?'inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Ketik angka U secara langsung"':''} value="${clean(value??'')}" ${required?'required':''} ${type==='number'&&!manualU?'step="any"':''}>`;
+  return `<div class="field ${full?'full':''}"><label>${label}${required?' *':''}</label>${el}</div>`;
+ }
 function deviceForMcb(m){return byId(data.devices,m?.deviceId)||data.devices.find(d=>d.sourceA===m?.id||d.sourceB===m?.id||(d.sourceAIds||[]).includes(m?.id)||(d.sourceBIds||[]).includes(m?.id))||null}
 function rackIdForMcb(m){const d=deviceForMcb(m);return m?.rackId||d?.rackId||data.racks.find(r=>r.name===m?.rackName)?.id||''}
 function openForm(type,id=''){
@@ -4053,17 +4170,18 @@ function openForm(type,id=''){
    +formField('Perangkat / Service (opsional)','deviceName',item.deviceName||linked?.name,'text',null,false,false)
    +formField('Containment (opsional)','containment',item.containment||rack?.containment,'text',null,false,false);
  }
- if(type==='rack'){fields+=(id?formField('Nama Rack','name',item.name,'text',null,false,true):'')+formField('Koordinat Rack','coordinate',item.coordinate,'text',null,false,true)+formField('Containment','containment',item.containment,'text',null,false,true)+formField('Lantai','location',item.location,'text',null,false,true);}
- if(type==='device'){fields+=formField('Nama perangkat / service','name',item.name,'text',null,true,true)+formField('Rack','rackId',item.rackId,'text',data.racks.map(x=>({value:x.id,label:x.name})),true,true)+formField('Posisi U','position',item.position)+formField('Source A (opsional)','sourceA',item.sourceA,'text',mcbOptions,true)+formField('Source B (opsional)','sourceB',item.sourceB,'text',mcbOptions,true)+formField('Catatan','notes',item.notes,'text',null,true);}
- document.getElementById('modalBody').innerHTML=`<h2>${title}</h2><form id="editForm"><div class="formgrid">${fields}</div><div class="hint">Kolom bertanda * wajib diisi. Source A dan Source B sama-sama opsional.</div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Batal</button><button class="primary" type="submit">Simpan</button></div></form>`;
- document.getElementById('editForm').onsubmit=e=>{e.preventDefault();saveForm(type,id,new FormData(e.target));};
+ if(type==='rack'){fields+=(id?formField('Nama Rack','name',item.name,'text',null,false,true):'')+formField('Koordinat Rack','coordinate',item.coordinate,'text',null,false,true)+formField('Containment','containment',item.containment,'text',null,false,true)+formField('Lantai','location',item.location,'text',null,false,true)+formField('Kapasitas Rack (U)','capacityU',item.capacityU||item.heightU||62,'text',null,false,true)+formField('Kapasitas MCB Rack Source A (A)','mcbCapacityA',item.mcbCapacityA,'number',null,true)+formField('Kapasitas MCB Rack Source B (A)','mcbCapacityB',item.mcbCapacityB,'number',null,true);}
+ if(type==='device'){const selectedRack=byId(data.racks,item.rackId||pendingDeviceRackId),isRackQuickAdd=!id&&!!pendingDeviceRackId;fields+=formField('Nama perangkat / service','name',item.name,'text',null,true,true);if(isRackQuickAdd){fields+=`<div class="field full"><label>Rack tujuan</label><input value="${clean(selectedRack?.name||'')}" disabled><input type="hidden" name="rackId" value="${clean(selectedRack?.id||'')}"></div>`+`<div class="field"><label>Posisi U terpilih</label><input name="position" value="${clean(pendingDeviceStartU)}" readonly></div><input type="hidden" name="heightU" value="1">`;}else{fields+=formField('Rack','rackId',item.rackId,'text',data.racks.map(r=>({value:r.id,label:r.name+' · '+(r.location||'Lantai —')})),false,true)+formField('Posisi mulai (U)','position',item.position||'','text',null,false,true)+`<div class="field"><label>Tinggi perangkat (U)</label><input name="heightU" type="text" inputmode="numeric" list="heightUOptions" pattern="[0-9]+" value="${clean(item.heightU||1)}" required><datalist id="heightUOptions"><option value="1"><option value="2"><option value="4"><option value="8"></datalist></div>`+formField('Catatan','notes',item.notes,'text',null,true);}}
+ document.getElementById('modalBody').innerHTML=`<h2>${title}</h2><form id="editForm"><div class="formgrid">${fields}</div><div class="hint">${type==='device'?'Perangkat mengikuti konfigurasi jalur daya Rack. Source A/B tidak perlu dipilih ulang.':'Kolom bertanda * wajib diisi.'}</div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Batal</button><button class="primary" type="submit">Simpan</button></div></form>`;
+ if(type==='device'){const hu=document.querySelector('#editForm [name="heightU"]');if(hu)hu.addEventListener('input',updateRackRecommendations);}
+ document.getElementById('editForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);if(type==='device'&&!fd.get('rackId')){alert('Rack tujuan belum ditentukan.');return;}saveForm(type,id,fd);};
  document.getElementById('modal').classList.add('show');
 }
 function findItem(type,id){let arr=({ups:data.ups,rectifier:data.rectifiers,ipdu:data.ipdus,dcpdu:data.dcpdus,mcb:data.mcbs,rack:data.racks,device:data.devices})[type];return byId(arr,id)||{}}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
 function saveForm(type,id,fd){
  let v=Object.fromEntries(fd.entries()),old=id?JSON.parse(JSON.stringify(findItem(type,id))):{},obj={...old,...v,id:id||uid()};
- ['capacity','load','loadR','loadS','loadT'].forEach(k=>{if(k in obj)obj[k]=obj[k]===''?null:num(obj[k])});
+ ['capacity','load','loadR','loadS','loadT','mcbCapacityA','mcbCapacityB'].forEach(k=>{if(k in obj)obj[k]=obj[k]===''?null:num(obj[k])});
  if(type==='ups'){obj.loadUnit=obj.loadUnit||obj.capacityUnit||'kVA';obj.sourceSlot=v.sourceSlot==='B'?'B':'A';obj.unit=obj.capacityUnit||'kVA';obj.capacityUnit=obj.unit;data.ups=upsert(data.ups,obj)}
  if(type==='rectifier'){obj.loadUnit=obj.loadUnit||obj.capacityUnit||'A';delete obj.sourceSlot;obj.unit=obj.capacityUnit||'A';obj.capacityUnit=obj.unit;data.rectifiers=upsert(data.rectifiers,obj)}
  if(type==='ipdu'){obj.loadUnit=obj.loadUnit||obj.capacityUnit||'kVA';obj.system='AC';obj.sourceSlot=v.sourceSlot==='B'?'B':'A';obj.capacityUnit=obj.capacityUnit||'kVA';data.ipdus=upsert(data.ipdus,obj)}
@@ -4152,8 +4270,23 @@ function saveForm(type,id,fd){
   }
   data.mcbs=upsert(data.mcbs,obj);
  }
- if(type==='rack'){obj.coordinate=String(v.coordinate||obj.coordinate||'').trim();obj.name=id?(v.name||obj.name):('RACK '+obj.coordinate);obj.containment=String(v.containment||'').trim();obj.location=String(v.location||'').trim();if(!obj.coordinate||!obj.containment||!obj.location)return alert('Koordinat, Containment, dan Lantai wajib diisi.');data.racks=upsert(data.racks,obj);}
- if(type==='device'){obj.sourceA=obj.sourceA||'';obj.sourceB=obj.sourceB||'';data.devices=upsert(data.devices,obj)}
+ if(type==='rack'){obj.coordinate=String(v.coordinate||obj.coordinate||'').trim();obj.name=id?(v.name||obj.name):('RACK '+obj.coordinate);obj.containment=String(v.containment||'').trim();obj.location=String(v.location||'').trim();obj.capacityU=Math.max(1,Math.min(62,parseInt(v.capacityU||62,10)||62));obj.mcbCapacityA=v.mcbCapacityA===''?null:num(v.mcbCapacityA);obj.mcbCapacityB=v.mcbCapacityB===''?null:num(v.mcbCapacityB);if(!obj.coordinate||!obj.containment||!obj.location)return alert('Koordinat, Containment, dan Lantai wajib diisi.');data.racks=upsert(data.racks,obj);}
+ if(type==='device'){
+  obj.sourceA=obj.sourceA||'';obj.sourceB=obj.sourceB||'';
+  obj.position=String(v.position||'').trim();
+  obj.heightU=Math.max(1,Math.min(100,parseInt(v.heightU||1,10)||1));
+  const rack=byId(data.racks,obj.rackId),cap=rackCapacityU(rack),start=deviceStartU(obj);
+  if(!rack)return alert('Pilih Rack terlebih dahulu.');
+  if(!start||start<1||start+obj.heightU-1>cap)return alert(`Posisi U tidak valid. Rack ini memiliki kapasitas ${cap}U.`);
+  const clash=data.devices.filter(d=>d.id!==obj.id&&d.rackId===obj.rackId).find(d=>{
+   const otherStart=deviceStartU(d);if(!otherStart)return false;
+   const otherEnd=otherStart+deviceHeightU(d)-1,end=start+obj.heightU-1;
+   return start<=otherEnd&&otherStart<=end;
+  });
+  if(clash)return alert(`Posisi bertabrakan dengan ${clash.name} (U${deviceStartU(clash)}–U${deviceStartU(clash)+deviceHeightU(clash)-1}).`);
+  data.devices=upsert(data.devices,obj);
+  pendingDeviceRackId='';pendingDeviceStartU='';
+ }
  const category=({ups:'UPS',rectifier:'RECTIFIER',ipdu:'IPDU',dcpdu:'DCPDU',mcb:'MCB',rack:'RACK',device:'DEVICE'})[type]||type.toUpperCase();
  const label=type==='mcb'?(obj.number||obj.name):obj.name||obj.number||obj.id;
  logActivity(id?'EDIT':'ADD',category,label, id?old:null,obj);
@@ -5005,6 +5138,34 @@ if ('serviceWorker' in navigator) {
 
 .activity-pager{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:9px 0 12px}
 .activity-pager .toolbar{align-items:center}
+
+
+/* KEMON Rack & Service — responsive card grid:
+   phone 1 card/row, tablet 2, desktop 3, wide desktop 4. */
+#app .rack-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  align-items:start;
+  gap:12px!important;
+}
+#app .rack-grid>.rack-accordion{width:100%;min-width:0;margin:0}
+#app .rack-accordion .cardtop{min-width:0}
+#app .rack-accordion .cardtop>div:first-child{min-width:0;overflow-wrap:anywhere}
+#app .rack-accordion .actions{flex:0 0 auto}
+@media (min-width:600px){
+  #app .rack-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (min-width:901px){
+  #app .rack-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+}
+@media (min-width:1400px){
+  #app .rack-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media (max-width:599px){
+  #app .rack-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  #app .rack-grid>.rack-accordion{padding:12px}
+}
+
 </style>
 <script>
 (function(){
