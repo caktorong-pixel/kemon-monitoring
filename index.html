@@ -2767,30 +2767,46 @@ function filterCoolingInventory(){
 }
 function openCoolingPanelForm(id=''){
  const old=id?(data.coolingPanels||[]).find(x=>x.id===id):null;
- const legacy=Array.isArray(old?.inputs)?old.inputs:[];
+ let inputs=Array.isArray(old?.inputConfigs)?old.inputConfigs:[];
+ let outputs=Array.isArray(old?.outputConfigs)?old.outputConfigs:[];
+ // Upgrade legacy PAC entries (old sourceA/sourceB fields) into editable input rows.
+ if(!inputs.length){
+  inputs=(Array.isArray(old?.inputs)?old.inputs:[]).map((v,i)=>typeof v==='object'?v:{source:String(v||''),mcbNumber:'',capacity:null});
+  if(!inputs.length)inputs=[{source:old?.sourceA||'',mcbNumber:'',capacity:null},{source:old?.sourceB||'',mcbNumber:'',capacity:null}].filter(x=>x.source);
+ }
+ if(!outputs.length)outputs=[{number:'',capacity:null}];
  document.getElementById('modalBody').innerHTML=`<h2>${old?'Edit':'Tambah'} Panel PAC</h2>
  <form id="coolingPanelForm"><div class="formgrid">
   <div class="field"><label>Panel ID / Nama *</label><input name="name" required autocomplete="off" value="${clean(old?.name||'')}" placeholder="Contoh: PAC-L6-01"></div>
   <div class="field"><label>Lantai</label><input name="floor" autocomplete="off" value="${clean(old?.floor||'')}" placeholder="Contoh: Lantai 6"></div>
   <div class="field"><label>Lokasi</label><input name="location" autocomplete="off" value="${clean(old?.location||'')}" placeholder="Contoh: Ruang Server A"></div>
   <div class="field"><label>Tegangan (V)</label><input name="voltage" type="number" step="any" value="${old?.voltage??''}" placeholder="400"></div>
-  <div class="field"><label>Arus Panel (A)</label><input name="current" type="number" step="any" value="${old?.current??''}" placeholder="32"></div>
-  <div class="field"><label>Kapasitas</label><input name="capacity" type="number" step="any" value="${old?.capacity??''}" placeholder="Kapasitas panel"></div>
+  <div class="field"><label>Kapasitas Panel</label><input name="capacity" type="number" step="any" value="${old?.capacity??''}" placeholder="Kapasitas total"></div>
   <div class="field"><label>Satuan Kapasitas</label><select name="capacityUnit"><option value="A" ${(old?.capacityUnit||'A')==='A'?'selected':''}>Ampere (A)</option><option value="kVA" ${old?.capacityUnit==='kVA'?'selected':''}>kVA</option></select></div>
-  <div class="field"><label>Nama Source A</label><input name="sourceA" autocomplete="off" value="${clean(old?.sourceA||legacy[0]||'')}" placeholder="Nama sumber A"></div>
-  <div class="field"><label>Nama Source B</label><input name="sourceB" autocomplete="off" value="${clean(old?.sourceB||legacy[1]||'')}" placeholder="Nama sumber B"></div>
- </div><div class="hint">Lantai dan Lokasi adalah data terpisah. Source A/B adalah jalur suplai untuk MCB PAC.</div>
+ </div>
+ <div class="panel" style="padding:12px;margin-top:12px"><div class="sectionbar" style="margin:0 0 8px"><div><h3>Input Power</h3><p>Setiap input punya sumber panel dan MCB sendiri.</p></div><button type="button" class="small green" onclick="addCoolingPanelInputRow()">＋ Input</button></div><div id="pacPanelInputRows">${inputs.map(coolingPanelInputRow).join('')}</div></div>
+ <div class="panel" style="padding:12px;margin-top:12px"><div class="sectionbar" style="margin:0 0 8px"><div><h3>Output Power</h3><p>Setiap output punya MCB dan rating sendiri.</p></div><button type="button" class="small green" onclick="addCoolingPanelOutputRow()">＋ Output</button></div><div id="pacPanelOutputRows">${outputs.map(coolingPanelOutputRow).join('')}</div></div>
+ <div class="hint">Contoh konfigurasi: 1 input dan 6 output. Sumber input dicatat sebagai nama panel asal; MCB input dan output masing-masing memiliki rating Ampere.</div>
  <div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Batal</button><button type="submit" class="primary">Simpan Panel PAC</button></div></form>`;
  document.getElementById('coolingPanelForm').onsubmit=e=>{e.preventDefault();saveCoolingPanel(id,new FormData(e.target));};
  document.getElementById('modal').classList.add('show');
 }
-function coolingInputRow(value,index){return `<div class="cooling-input-row" style="display:flex;gap:8px;align-items:center;margin:8px 0"><label style="flex:1;margin:0"><span class="sub">SOURCE ${index+1}</span><input name="coolingInput" autocomplete="off" value="${clean(value)}" placeholder="Masukkan sumber PAC"></label><button type="button" class="small danger" title="Hapus source" onclick="removeCoolingInputRow(this)">−</button></div>`;}
-function addCoolingInputRow(){const box=document.getElementById('coolingInputRows');if(!box)return;const i=box.querySelectorAll('.cooling-input-row').length;box.insertAdjacentHTML('beforeend',coolingInputRow('',i));box.querySelectorAll('input[name="coolingInput"]')[i]?.focus();}
-function removeCoolingInputRow(btn){const box=document.getElementById('coolingInputRows');btn.closest('.cooling-input-row')?.remove();[...box.querySelectorAll('.cooling-input-row')].forEach((r,i)=>{const label=r.querySelector('.sub');if(label)label.textContent='SOURCE '+(i+1);});if(!box.children.length)addCoolingInputRow();}
+function coolingPanelInputRow(x={},i=0){return `<div class="cooling-panel-input-row panel" style="padding:10px;margin:8px 0"><b>Input ${i+1}</b><div class="formgrid" style="margin-top:8px"><div class="field"><label>Sumber Panel *</label><input name="pacInputSource" required value="${clean(x.source||x.panelSource||'')}" placeholder="Contoh: UPS A / Panel AC-01"></div><div class="field"><label>Nomor MCB Input</label><input name="pacInputMcb" value="${clean(x.mcbNumber||x.number||'')}" placeholder="Contoh: QF1"></div><div class="field"><label>Rating MCB Input (A)</label><input name="pacInputCapacity" type="number" min="0" step="any" value="${x.capacity??x.mcbCapacity??''}" placeholder="Contoh: 32"></div></div><button type="button" class="small danger" onclick="this.closest('.cooling-panel-input-row').remove();renumberCoolingPanelRows('pacPanelInputRows','Input')">Hapus Input</button></div>`;}
+function coolingPanelOutputRow(x={},i=0){return `<div class="cooling-panel-output-row panel" style="padding:10px;margin:8px 0"><b>Output ${i+1}</b><div class="formgrid" style="margin-top:8px"><div class="field"><label>Nomor MCB Output</label><input name="pacOutputMcb" value="${clean(x.number||x.mcbNumber||'')}" placeholder="Contoh: QF6"></div><div class="field"><label>Rating MCB Output (A)</label><input name="pacOutputCapacity" type="number" min="0" step="any" value="${x.capacity??x.mcbCapacity??''}" placeholder="Contoh: 16"></div></div><button type="button" class="small danger" onclick="this.closest('.cooling-panel-output-row').remove();renumberCoolingPanelRows('pacPanelOutputRows','Output')">Hapus Output</button></div>`;}
+function addCoolingPanelInputRow(){const b=document.getElementById('pacPanelInputRows');if(b){b.insertAdjacentHTML('beforeend',coolingPanelInputRow({},b.children.length));renumberCoolingPanelRows('pacPanelInputRows','Input');}}
+function addCoolingPanelOutputRow(){const b=document.getElementById('pacPanelOutputRows');if(b){b.insertAdjacentHTML('beforeend',coolingPanelOutputRow({},b.children.length));renumberCoolingPanelRows('pacPanelOutputRows','Output');}}
+function renumberCoolingPanelRows(id,label){document.getElementById(id)?.querySelectorAll(':scope > div').forEach((r,i)=>{const b=r.querySelector('b');if(b)b.textContent=label+' '+(i+1);});}
 function saveCoolingPanel(id,fd){
  const old=id?(data.coolingPanels||[]).find(x=>x.id===id):null;
  const val=k=>String(fd.get(k)||'').trim();const numOrNull=v=>v===''?null:Number(v);
- const obj={...(old||{}),id:id||uid(),name:val('name'),floor:val('floor'),location:val('location'),sourceA:val('sourceA'),sourceB:val('sourceB'),voltage:numOrNull(val('voltage')),current:numOrNull(val('current')),capacity:numOrNull(val('capacity')),capacityUnit:val('capacityUnit')||'A',inputs:[val('sourceA'),val('sourceB')].filter(Boolean),mcbs:old?.mcbs||[],updatedAt:new Date().toISOString()};
+ const inputSources=fd.getAll('pacInputSource').map(v=>String(v).trim());
+ const inputMcbs=fd.getAll('pacInputMcb').map(v=>String(v).trim());
+ const inputCaps=fd.getAll('pacInputCapacity').map(v=>String(v).trim());
+ const outputMcbs=fd.getAll('pacOutputMcb').map(v=>String(v).trim());
+ const outputCaps=fd.getAll('pacOutputCapacity').map(v=>String(v).trim());
+ const inputConfigs=inputSources.map((source,i)=>({id:old?.inputConfigs?.[i]?.id||uid(),source,mcbNumber:inputMcbs[i]||'',capacity:numOrNull(inputCaps[i])})).filter(x=>x.source);
+ const outputConfigs=outputMcbs.map((number,i)=>({id:old?.outputConfigs?.[i]?.id||uid(),number:number||('Output '+(i+1)),capacity:numOrNull(outputCaps[i])}));
+ const obj={...(old||{}),id:id||uid(),name:val('name'),floor:val('floor'),location:val('location'),voltage:numOrNull(val('voltage')),capacity:numOrNull(val('capacity')),capacityUnit:val('capacityUnit')||'A',inputConfigs,outputConfigs,inputs:inputConfigs.map(x=>x.source),sourceA:inputConfigs[0]?.source||'',sourceB:inputConfigs[1]?.source||'',current:inputConfigs.reduce((a,x)=>a+(Number(x.capacity)||0),0),mcbs:old?.mcbs||[],updatedAt:new Date().toISOString()};
  if(!obj.name)return alert('Nama Panel PAC wajib diisi.');data.coolingPanels=data.coolingPanels||[];const at=data.coolingPanels.findIndex(x=>x.id===obj.id);if(at<0)data.coolingPanels.push(obj);else data.coolingPanels[at]=obj;logActivity(id?'EDIT':'ADD','COOLING PANEL',obj.name,old||null,obj);save();closeModal();render();
 }
 function openCoolingMcbForm(panelId,mcbId=''){
@@ -3658,9 +3674,32 @@ function renderBuildingInventoryTopology(kind,q=''){
   if(n.type==='panel'&&pacForPanel(n.item||{}).some(x=>String(x.name||'').toLowerCase().includes(query)))return true;
   return nodeChildren(n.key).some(x=>pathAllowed(x.node)&&nodeMatches(x.node,next));
  };
- // A topology branch must start at TOB. Other upstream panels (including LVMDP)
- // are intentionally not roots and are never rendered as intermediate nodes.
+ // Jalur AC dimulai dari TOB bila UPS berada di bawah TOB.
+ // Untuk UPS tanpa jalur TOB, gunakan panel feeder terdekat yang berada
+ // setelah LVMDP/Trafo (panel dengan upstream excluded/tidak terpetakan).
+ // Root fallback ini tetap memakai lantai panel/UPS agar lantai 5 dan 6
+ // tidak tercampur hanya karena sama-sama tidak memiliki TOB.
  let roots=panels.filter(p=>/^TOB\b/i.test(String(p.name||'').trim()));
+ if(kind==='AC'){
+  const tobKeys=new Set(roots.map(panelKey));
+  const reachesTob=(key,seen=new Set())=>{
+   if(tobKeys.has(key))return true;
+   if(seen.has(key))return false;
+   const next=new Set(seen);next.add(key);
+   return nodeChildren(key).some(x=>reachesTob(x.node.key,next));
+  };
+  const incomingByKey=new Map();
+  edges.forEach(e=>{if(!incomingByKey.has(e.to))incomingByKey.set(e.to,[]);incomingByKey.get(e.to).push(e);});
+  const feederRoots=panels.filter(p=>{
+   const key=panelKey(p),n=nodeInfo(key);
+   if(!n||/^TOB\b/i.test(String(p.name||'').trim())||!branchHasTarget(key)||reachesTob(key))return false;
+   const incoming=incomingByKey.get(key)||[];
+   // Ambil panel tepat sesudah feeder yang disembunyikan (mis. LVMDP/Trafo),
+   // bukan setiap panel antara yang akan membuat cabang tampil berulang.
+   return incoming.length>0&&incoming.some(e=>{const parent=nodeInfo(e.from);return !parent||isExcluded(parent);});
+  });
+  roots=[...roots,...feederRoots];
+ }
  roots=roots.filter(p=>nodeMatches(nodeInfo(panelKey(p)))).sort((a,b)=>naturalCompare(topologyPanelFloor(a)||a.location||'',topologyPanelFloor(b)||b.location||'')||naturalCompare(a.name||'',b.name||''));
  const renderPac=pac=>`<div class="bt-inventory-node"><span class="bt-inventory-icon">❄</span><span class="bt-node-main"><b>${clean(pac.name||'PAC')}</b><small>PAC · ${clean(pac.floor||pac.location||'Lokasi belum diisi')} · ${clean([pac.sourceA?'A: '+pac.sourceA:'',pac.sourceB?'B: '+pac.sourceB:''].filter(Boolean).join(' / '))}</small></span><span class="bt-inventory-meta">${(pac.mcbs||[]).length} MCB</span></div>`;
  const renderNode=(n,depth=0,seen=new Set(),viaEdge=null)=>{
@@ -3681,8 +3720,8 @@ function renderBuildingInventoryTopology(kind,q=''){
  if(!roots.length)return `<div class="bt-empty">Belum ditemukan jalur ${kind==='AC'?'AC / IPDU':kind==='DC'?'DC / Rectifier / DCPDU':'Cooling / PAC'} dari TOB. Pastikan nama panel sumber diawali TOB dan relasi turunannya sudah terhubung.</div>`;
  const groups=new Map();
  roots.forEach(p=>{const floor=topologyPanelFloor(p)||'Lantai belum ditentukan';if(!groups.has(floor))groups.set(floor,[]);groups.get(floor).push(p);});
- const html=[...groups.entries()].sort((a,b)=>naturalCompare(a[0],b[0])).map(([floor,rows])=>{const floorLabel=/^lantai\b/i.test(floor)?floor:`Lantai ${floor}`;return `<details class="topology-dropdown bt-floor"><summary><span>${clean(floorLabel)}</span><small>${rows.length} jalur TOB</small></summary><div class="topology-content"><div class="bt-topology-list">${rows.map(p=>renderNode(nodeInfo(panelKey(p)))).join('')}</div></div></details>`;}).join('');
- return `${html}<div class="bt-footnote">Jalur dimulai dari TOB. Trafo dan LVMDP tidak ditampilkan. Setiap TOB ditampilkan sebagai jalur independen; cabang dapat bertemu pada COS, EMSB, UPS, IPDU, Rectifier, DCPDU, atau panel tujuan yang sama. Sumber hubungan: Building Electrical Power Distribution.</div>`;
+ const html=[...groups.entries()].sort((a,b)=>naturalCompare(a[0],b[0])).map(([floor,rows])=>{const floorLabel=/^lantai\b/i.test(floor)?floor:`Lantai ${floor}`;return `<details class="topology-dropdown bt-floor"><summary><span>${clean(floorLabel)}</span><small>${rows.length} jalur feeder</small></summary><div class="topology-content"><div class="bt-topology-list">${rows.map(p=>renderNode(nodeInfo(panelKey(p)))).join('')}</div></div></details>`;}).join('');
+ return `${html}<div class="bt-footnote">Jalur UPS memakai TOB jika tersedia; feeder non-TOB dimulai dari panel setelah LVMDP/Trafo. Trafo dan LVMDP tidak ditampilkan. Setiap TOB ditampilkan sebagai jalur independen; cabang dapat bertemu pada COS, EMSB, UPS, IPDU, Rectifier, DCPDU, atau panel tujuan yang sama. Sumber hubungan: Building Electrical Power Distribution.</div>`;
 }
 function topologyLazySection(el,kind){
  if(!el||!el.open||el.dataset.ready==='1')return;
@@ -4170,7 +4209,7 @@ function openForm(type,id=''){
    +formField('Perangkat / Service (opsional)','deviceName',item.deviceName||linked?.name,'text',null,false,false)
    +formField('Containment (opsional)','containment',item.containment||rack?.containment,'text',null,false,false);
  }
- if(type==='rack'){fields+=(id?formField('Nama Rack','name',item.name,'text',null,false,true):'')+formField('Koordinat Rack','coordinate',item.coordinate,'text',null,false,true)+formField('Containment','containment',item.containment,'text',null,false,true)+formField('Lantai','location',item.location,'text',null,false,true)+formField('Kapasitas Rack (U)','capacityU',item.capacityU||item.heightU||62,'text',null,false,true)+formField('Kapasitas MCB Rack Source A (A)','mcbCapacityA',item.mcbCapacityA,'number',null,true)+formField('Kapasitas MCB Rack Source B (A)','mcbCapacityB',item.mcbCapacityB,'number',null,true);}
+ if(type==='rack'){fields+=(id?formField('Nama Rack','name',item.name,'text',null,false,true):'')+formField('Koordinat Rack','coordinate',item.coordinate,'text',null,false,true)+formField('Containment','containment',item.containment,'text',null,false,true)+formField('Lantai','location',item.location,'text',null,false,true)+formField('Kapasitas Rack (U)','capacityU',item.capacityU||item.heightU||62,'number',null,false,true)+formField('Kapasitas MCB Rack Source A (A)','mcbCapacityA',item.mcbCapacityA,'number',null,true)+formField('Kapasitas MCB Rack Source B (A)','mcbCapacityB',item.mcbCapacityB,'number',null,true);}
  if(type==='device'){const selectedRack=byId(data.racks,item.rackId||pendingDeviceRackId),isRackQuickAdd=!id&&!!pendingDeviceRackId;fields+=formField('Nama perangkat / service','name',item.name,'text',null,true,true);if(isRackQuickAdd){fields+=`<div class="field full"><label>Rack tujuan</label><input value="${clean(selectedRack?.name||'')}" disabled><input type="hidden" name="rackId" value="${clean(selectedRack?.id||'')}"></div>`+`<div class="field"><label>Posisi U terpilih</label><input name="position" value="${clean(pendingDeviceStartU)}" readonly></div><input type="hidden" name="heightU" value="1">`;}else{fields+=formField('Rack','rackId',item.rackId,'text',data.racks.map(r=>({value:r.id,label:r.name+' · '+(r.location||'Lantai —')})),false,true)+formField('Posisi mulai (U)','position',item.position||'','text',null,false,true)+`<div class="field"><label>Tinggi perangkat (U)</label><input name="heightU" type="text" inputmode="numeric" list="heightUOptions" pattern="[0-9]+" value="${clean(item.heightU||1)}" required><datalist id="heightUOptions"><option value="1"><option value="2"><option value="4"><option value="8"></datalist></div>`+formField('Catatan','notes',item.notes,'text',null,true);}}
  document.getElementById('modalBody').innerHTML=`<h2>${title}</h2><form id="editForm"><div class="formgrid">${fields}</div><div class="hint">${type==='device'?'Perangkat mengikuti konfigurasi jalur daya Rack. Source A/B tidak perlu dipilih ulang.':'Kolom bertanda * wajib diisi.'}</div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Batal</button><button class="primary" type="submit">Simpan</button></div></form>`;
  if(type==='device'){const hu=document.querySelector('#editForm [name="heightU"]');if(hu)hu.addEventListener('input',updateRackRecommendations);}
@@ -4270,7 +4309,7 @@ function saveForm(type,id,fd){
   }
   data.mcbs=upsert(data.mcbs,obj);
  }
- if(type==='rack'){obj.coordinate=String(v.coordinate||obj.coordinate||'').trim();obj.name=id?(v.name||obj.name):('RACK '+obj.coordinate);obj.containment=String(v.containment||'').trim();obj.location=String(v.location||'').trim();obj.capacityU=Math.max(1,Math.min(62,parseInt(v.capacityU||62,10)||62));obj.mcbCapacityA=v.mcbCapacityA===''?null:num(v.mcbCapacityA);obj.mcbCapacityB=v.mcbCapacityB===''?null:num(v.mcbCapacityB);if(!obj.coordinate||!obj.containment||!obj.location)return alert('Koordinat, Containment, dan Lantai wajib diisi.');data.racks=upsert(data.racks,obj);}
+ if(type==='rack'){obj.coordinate=String(v.coordinate||obj.coordinate||'').trim();obj.name=id?(v.name||obj.name):('RACK '+obj.coordinate);obj.containment=String(v.containment||'').trim();obj.location=String(v.location||'').trim();obj.capacityU=Math.max(1,Math.min(62,parseInt(v.capacityU||62,10)||62));obj.mcbCapacityA=v.mcbCapacityA===''?null:num(v.mcbCapacityA);obj.mcbCapacityB=v.mcbCapacityB===''?null:num(v.mcbCapacityB);if(!obj.coordinate||!obj.containment||!obj.location)return alert('Koordinat, Containment, dan Lantai wajib diisi.');if(id){const installed=(data.devices||[]).filter(d=>d.rackId===id&&deviceStartU(d));const highest=installed.reduce((max,d)=>Math.max(max,deviceStartU(d)+deviceHeightU(d)-1),0);if(obj.capacityU<highest)return alert('Kapasitas tidak bisa dikurangi menjadi '+obj.capacityU+'U karena masih ada perangkat terpasang sampai U'+highest+'. Pindahkan/edit posisi perangkat terlebih dahulu.');}data.racks=upsert(data.racks,obj);}
  if(type==='device'){
   obj.sourceA=obj.sourceA||'';obj.sourceB=obj.sourceB||'';
   obj.position=String(v.position||'').trim();
