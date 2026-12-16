@@ -2548,7 +2548,7 @@ ${tab('DC','⎓ DC · Rectifier')}
   window.ttcBalanceSelectedUPS=selectedId;
   const ups=byId(data.ups,selectedId),phase=sumSource(ups,'AC');
   const avg=(phase.R+phase.S+phase.T)/3,currentImbalance=imbalance(phase);
-  const fmtA=v=>`${fmt(v,2)} A`;
+  const fmtA=v=>`${fmt(v,1)} A`;
   const mcbPlace=m=>{const rack=byId(data.racks,rackIdForMcb(m));const device=deviceForMcb(m)||byId(data.devices,m.deviceId);return {rack:rack?.name||m.rackName||'Rack belum ditautkan',service:device?.name||m.deviceName||'Service belum ditautkan'};};
   const pduIds=new Set(data.ipdus.filter(p=>p.parentId===ups.id).map(p=>p.id));
   const mcbs=data.mcbs.filter(m=>pduIds.has(m.parentId)&&m.system!=='DC');
@@ -2556,7 +2556,8 @@ ${tab('DC','⎓ DC · Rectifier')}
   if(!Array.isArray(window.ttcBalanceSelectedMcbs))window.ttcBalanceSelectedMcbs=[];
   const chosenIds=new Set(window.ttcBalanceSelectedMcbs);
   const eligible=chosenIds.size?baseEligible.filter(m=>chosenIds.has(m.id)):baseEligible;
-  const mcbSelection=`<div class="panel rebalance-select-panel"><details><summary>Atur MCB yang dianalisis · ${eligible.length} dari ${baseEligible.length} MCB</summary><div class="sectionbar" style="margin-top:10px"><div><p>Pilih beberapa MCB atau gunakan semua MCB aktif.</p></div><div class="toolbar"><button class="ghost small" onclick="window.ttcBalanceSelectedMcbs=${JSON.stringify(baseEligible.map(x=>x.id))};window.ttcBalanceSimulation=null;render()">Pilih semua</button><button class="ghost small" onclick="window.ttcBalanceSelectedMcbs=[];window.ttcBalanceSimulation=null;render()">Reset</button></div></div><div class="rebalance-mcb-list">${baseEligible.map(m=>`<label class="rebalance-mcb-option"><input type="checkbox" ${!chosenIds.size||chosenIds.has(m.id)?'checked':''} onchange="toggleBalanceMcb('${clean(m.id)}',this.checked)"><span><b>${clean(m.number||m.name||'-')}</b><small>${clean(byId(data.ipdus,m.parentId)?.name||'-')} · ${m.phase} · ${fmt(m.load,2)} A</small></span></label>`).join('')}</div></details></div>`;
+  const mcbSelection=`<div class="panel rebalance-select-panel"><details><summary>Atur MCB yang dianalisis · ${eligible.length} dari ${baseEligible.length} MCB</summary><div class="sectionbar" style="margin-top:10px"><div><p>Pilih beberapa MCB atau gunakan semua MCB aktif.</p></div><div class="toolbar"><button class="ghost small" onclick="window.ttcBalanceSelectedMcbs=${JSON.stringify(baseEligible.map(x=>x.id))};window.ttcBalanceSimulation=null;render()">Pilih semua</button><button class="ghost small" onclick="window.ttcBalanceSelectedMcbs=[];window.ttcBalanceSimulation=null;render()">Reset</button></div></div><div class="rebalance-mcb-list">${baseEligible.map(m=>`<label class="rebalance-mcb-option"><input type="checkbox" ${!chosenIds.size||chosenIds.has(m.id)?'checked':''} onchange="toggleBalanceMcb('${clean(m.id)}',this.checked)"><span><b>${clean(m.number||m.name||'-')}</b><small>${clean(byId(data.ipdus,m.parentId)?.name||'-')} · ${m.phase} · ${fmt(m.load,1
+  )} A</small></span></label>`).join('')}</div></details></div>`;
   const isAssigned=m=>!!(m.deviceId||data.devices.some(d=>d.sourceA===m.id||d.sourceB===m.id||(d.sourceAIds||[]).includes(m.id)||(d.sourceBIds||[]).includes(m.id)));
   const emptySlots=mcbs.filter(m=>m.type!=='3P'&&['R','S','T'].includes(m.phase)&&num(m.load)===0&&!isAssigned(m));
   const candidates=[];
@@ -2605,7 +2606,7 @@ ${tab('DC','⎓ DC · Rectifier')}
    if(pick.kind==='MOVE'){usedMcbs.add(pick.c.m.id);usedSlots.add(pick.c.slot.id)}else{usedMcbs.add(pick.c.a.id);usedMcbs.add(pick.c.b.id)}
   }
   const selected=upsList.map(x=>`<option value="${clean(x.id)}" ${x.id===selectedId?'selected':''}>${clean(x.name)}</option>`).join('');
-  const phases=s=>['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],2)}</strong><small>A</small></div>`).join('');
+  const phases=s=>['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],1)}</strong><small>A</small></div>`).join('');
   const select=`<div class="panel" style="padding:14px;margin-bottom:12px"><label for="balanceUpsSelect">Pilih UPS</label><select id="balanceUpsSelect" style="width:100%;max-width:520px;padding:10px;border-radius:8px;background:#101d30;color:#e8f1fb;border:1px solid var(--line)" onchange="window.ttcBalanceSelectedUPS=this.value;window.ttcBalanceSimulation=null;render()">${selected}</select></div>`;
   const sim=window.ttcBalanceSimulation;
   const chosen=sim?.mode==='AC'&&sim.upsId===selectedId&&sim.kind!=='SWAP'?best.find(c=>c.m.id===sim.mcbId&&c.slot.id===sim.slotId):null;
@@ -2667,7 +2668,7 @@ ${tab('DC','⎓ DC · Rectifier')}
  const currentSim=window.ttcBalanceSimulation;
  const cards=pdus.map(p=>{
   const load=pduLoad(p),cap=num(p.capacity),occ=cap>0?load/cap*100:null;
-  return `<div class="card"><div class="cardtop"><div><h3>${clean(p.name)}</h3><div class="sub">Source ${p.sourceBId===rect.id?'B':'A'} · ${data.mcbs.filter(m=>m.parentId===p.id).length} MCB</div></div><span class="tag dc">${cap?fmt(cap,1)+' A':'Kapasitas —'}</span></div><div class="metrics"><div class="metric"><small>LOAD</small><b>${fmt(load,2)} A</b></div><div class="metric"><small>SPARE</small><b>${cap?fmt(Math.max(0,cap-load),2)+' A':'—'}</b></div><div class="metric"><small>OCCUPANCY</small><b>${occ===null?'—':fmt(occ,1)+'%'}</b></div></div>${occ===null?'<div class="sub">Isi kapasitas DCPDU untuk menghitung spare capacity.</div>':occMarkup(occ)}</div>`;
+  return `<div class="card"><div class="cardtop"><div><h3>${clean(p.name)}</h3><div class="sub">Source ${p.sourceBId===rect.id?'B':'A'} · ${data.mcbs.filter(m=>m.parentId===p.id).length} MCB</div></div><span class="tag dc">${cap?fmt(cap,1)+' A':'Kapasitas —'}</span></div><div class="metrics"><div class="metric"><small>LOAD</small><b>${fmt(load,1)} A</b></div><div class="metric"><small>SPARE</small><b>${cap?fmt(Math.max(0,cap-load),1)+' A':'—'}</b></div><div class="metric"><small>OCCUPANCY</small><b>${occ===null?'—':fmt(occ,1)+'%'}</b></div></div>${occ===null?'<div class="sub">Isi kapasitas DCPDU untuk menghitung spare capacity.</div>':occMarkup(occ)}</div>`;
  }).join('')||'<div class="empty">Belum ada DCPDU yang terhubung ke Rectifier ini.</div>';
  // DC: hanya usulan pemindahan hipotetis ke DCPDU lain yang terhubung ke Rectifier yang sama,
  // berada pada feed A/B yang sama, dan kapasitas target diketahui serta cukup.
@@ -2698,13 +2699,14 @@ ${tab('DC','⎓ DC · Rectifier')}
  const rows=candidates.slice(0,50).map((c,i)=>{
   const rack=byId(data.racks,c.m.rackId),dev=byId(data.devices,c.m.deviceId);
   const chosenRow=chosen&&chosen.m.id===c.m.id&&chosen.slot.id===c.slot.id;
-  return `<div class="rebalance-action ${i===0?'best':''}"><div class="rebalance-action-head"><b>MOVE DC · ${i===0?'Rekomendasi utama':'Alternatif '+i}</b><span class="tag">Feed ${c.feed}</span></div><div class="rebalance-route"><div class="rebalance-location"><small>PINDAHKAN DARI</small><b>${clean(c.m.number||'-')}</b><small>${clean(c.p.name)} · DCPDU asal</small><small>${clean(rack?.name||c.m.rackName||'Rack —')} · ${clean(dev?.name||c.m.deviceName||'Service —')}</small></div><div style="text-align:center;font-size:20px">→</div><div class="rebalance-location"><small>PINDAHKAN KE SLOT KOSONG</small><b>${clean(c.slot.number||'-')}</b><small>${clean(c.t.name)} · DCPDU tujuan</small><small>Feed ${c.feed} · Rectifier sama</small></div></div><div class="rebalance-kpis"><span>Beban ${fmt(c.m.load,2)} A · Rating ${fmt(c.slot.capacity,0)} A</span><span>Occupancy tujuan ${fmt(c.targetOcc,1)}%</span></div><button class="${chosenRow?'green':'small primary'}" onclick="window.ttcBalanceSimulation={mode:'DC',rectifierId:'${selectedId}',mcbId:'${c.m.id}',slotId:'${c.slot.id}'};render()">${chosenRow?'Sedang disimulasikan':'Simulasikan MOVE'}</button></div>`;
+  return `<div class="rebalance-action ${i===0?'best':''}"><div class="rebalance-action-head"><b>MOVE DC · ${i===0?'Rekomendasi utama':'Alternatif '+i}</b><span class="tag">Feed ${c.feed}</span></div><div class="rebalance-route"><div class="rebalance-location"><small>PINDAHKAN DARI</small><b>${clean(c.m.number||'-')}</b><small>${clean(c.p.name)} · DCPDU asal</small><small>${clean(rack?.name||c.m.rackName||'Rack —')} · ${clean(dev?.name||c.m.deviceName||'Service —')}</small></div><div style="text-align:center;font-size:20px">→</div><div class="rebalance-location"><small>PINDAHKAN KE SLOT KOSONG</small><b>${clean(c.slot.number||'-')}</b><small>${clean(c.t.name)} · DCPDU tujuan</small><small>Feed ${c.feed} · Rectifier sama</small></div></div><div class="rebalance-kpis"><span>Beban ${fmt(c.m.load,1)} A · Rating ${fmt(c.slot.capacity,0)} A</span><span>Occupancy tujuan ${fmt(c.targetOcc,1)}%</span></div><button class="${chosenRow?'green':'small primary'}" onclick="window.ttcBalanceSimulation={mode:'DC',rectifierId:'${selectedId}',mcbId:'${c.m.id}',slotId:'${c.slot.id}'};render()">${chosenRow?'Sedang disimulasikan':'Simulasikan MOVE'}</button></div>`;
  }).join('');
  const table=rows?`<div class="rebalance-detail-list">${rows}</div>`:'<div class="notice warn">Belum ada slot MCB DC kosong yang sesuai. Pastikan rating, kapasitas DCPDU, Rectifier, dan feed A/B sama.</div>';
- const simPanel=chosen?`<div class="panel" style="padding:14px;margin-top:14px"><div class="sectionbar"><div><h2>Simulasi sebelum & sesudah</h2><p>MCB ${clean(chosen.m.number)} → slot ${clean(chosen.slot.number)} · ${fmt(chosen.m.load,2)} A · Feed ${chosen.feed}</p></div><button class="ghost small" onclick="window.ttcBalanceSimulation=null;render()">Reset simulasi</button></div><div class="balance-compare"><section class="balance-side"><h3>SEBELUM REBALANCING</h3><p>${clean(chosen.p.name)} · ${fmt(pduLoad(chosen.p),2)} A · Occupancy ${chosen.p.capacity?fmt(pduLoad(chosen.p)/num(chosen.p.capacity)*100,2)+'%':'—'}</p>${chosen.t.id!==chosen.p.id?`<p>${clean(chosen.t.name)} · ${fmt(pduLoad(chosen.t),2)} A · Occupancy ${chosen.t.capacity?fmt(pduLoad(chosen.t)/num(chosen.t.capacity)*100,2)+'%':'—'}</p>`:''}</section><section class="balance-side"><h3>SESUDAH REBALANCING</h3><p>${clean(chosen.p.name)} · ${fmt(chosen.sourceAfter,2)} A · Occupancy ${chosen.p.capacity?fmt(chosen.sourceAfter/num(chosen.p.capacity)*100,2)+'%':'—'}</p>${chosen.t.id!==chosen.p.id?`<p>${clean(chosen.t.name)} · ${fmt(chosen.targetAfter,2)} A · Occupancy ${chosen.t.capacity?fmt(chosen.targetAfter/num(chosen.t.capacity)*100,2)+'%':'—'}</p>`:''}</section></div><div class="notice">DCPDU tujuan memakai Rectifier dan feed ${chosen.feed} yang sama. DC tidak memiliki fase R/S/T; pemilihan slot mengikuti feed dan kompatibilitas rating. Database tidak diubah.</div></div>`:'<div class="panel" style="padding:14px;margin-top:14px"><h3>Simulasi sebelum & sesudah</h3><div class="sub">Pilih rekomendasi untuk membandingkan load DCPDU asal dan tujuan.</div></div>';
+ const simPanel=chosen?`<div class="panel" style="padding:14px;margin-top:14px"><div class="sectionbar"><div><h2>Simulasi sebelum & sesudah</h2><p>MCB ${clean(chosen.m.number)} → slot ${clean(chosen.slot.number)} · ${fmt(chosen.m.load,1
+ )} A · Feed ${chosen.feed}</p></div><button class="ghost small" onclick="window.ttcBalanceSimulation=null;render()">Reset simulasi</button></div><div class="balance-compare"><section class="balance-side"><h3>SEBELUM REBALANCING</h3><p>${clean(chosen.p.name)} · ${fmt(pduLoad(chosen.p),1)} A · Occupancy ${chosen.p.capacity?fmt(pduLoad(chosen.p)/num(chosen.p.capacity)*100,2)+'%':'—'}</p>${chosen.t.id!==chosen.p.id?`<p>${clean(chosen.t.name)} · ${fmt(pduLoad(chosen.t),1)} A · Occupancy ${chosen.t.capacity?fmt(pduLoad(chosen.t)/num(chosen.t.capacity)*100,2)+'%':'—'}</p>`:''}</section><section class="balance-side"><h3>SESUDAH REBALANCING</h3><p>${clean(chosen.p.name)} · ${fmt(chosen.sourceAfter,1)} A · Occupancy ${chosen.p.capacity?fmt(chosen.sourceAfter/num(chosen.p.capacity)*100,2)+'%':'—'}</p>${chosen.t.id!==chosen.p.id?`<p>${clean(chosen.t.name)} · ${fmt(chosen.targetAfter,1)} A · Occupancy ${chosen.t.capacity?fmt(chosen.targetAfter/num(chosen.t.capacity)*100,2)+'%':'—'}</p>`:''}</section></div><div class="notice">DCPDU tujuan memakai Rectifier dan feed ${chosen.feed} yang sama. DC tidak memiliki fase R/S/T; pemilihan slot mengikuti feed dan kompatibilitas rating. Database tidak diubah.</div></div>`:'<div class="panel" style="padding:14px;margin-top:14px"><h3>Simulasi sebelum & sesudah</h3><div class="sub">Pilih rekomendasi untuk membandingkan load DCPDU asal dan tujuan.</div></div>';
  root.innerHTML=top+select+
   `<div class="rebalance-compact">
-   <div class="panel" style="padding:13px"><div class="sectionbar"><div><h3>${clean(rect.name)}</h3><p>Ringkasan beban DC · ${pdus.length} DCPDU</p></div><span class="tag">${rectCap?fmt(rectLoad/rectCap*100,1)+'% terpakai':'Kapasitas belum diisi'}</span></div><div class="rebalance-summary"><div class="metric"><small>TOTAL LOAD</small><b>${fmt(rectLoad,2)} A</b></div><div class="metric"><small>KAPASITAS</small><b>${rectCap?fmt(rectCap,2)+' A':'—'}</b></div><div class="metric"><small>REKOMENDASI</small><b>${candidates.length}</b></div></div></div>
+   <div class="panel" style="padding:13px"><div class="sectionbar"><div><h3>${clean(rect.name)}</h3><p>Ringkasan beban DC · ${pdus.length} DCPDU</p></div><span class="tag">${rectCap?fmt(rectLoad/rectCap*100,1)+'% terpakai':'Kapasitas belum diisi'}</span></div><div class="rebalance-summary"><div class="metric"><small>TOTAL LOAD</small><b>${fmt(rectLoad,1)} A</b></div><div class="metric"><small>KAPASITAS</small><b>${rectCap?fmt(rectCap,2)+' A':'—'}</b></div><div class="metric"><small>REKOMENDASI</small><b>${candidates.length}</b></div></div></div>
    <details class="rebalance-details"><summary>Lihat beban setiap DCPDU · ${pdus.length}</summary><div class="rebalance-detail-list">${cards}</div></details>
    ${simPanel}
    <details class="rebalance-details" open><summary>Rekomendasi pemindahan · ${candidates.length}</summary>${table}</details>
@@ -2877,7 +2879,7 @@ function surveyCalculate(system,sourceId,entries){
  const totalNew=entries.reduce((sum,e)=>sum+(ac?(e.type==='3P'?e.loadR+e.loadS+e.loadT:e.load):e.load),0);
  const afterTotal=after.R+after.S+after.T;
  const afterOcc=ac?acOccupancy(after,src.capacity,src.voltage,src.capacityUnit||src.unit||'kVA'):dcOccupancy(afterTotal,src.capacity,src.voltage,src.capacityUnit||'A');
- const phaseHtml=s=>`<div class="phase-readings">${['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],2)}</strong><small>A</small></div>`).join('')}</div>`;
+ const phaseHtml=s=>`<div class="phase-readings">${['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],1)}</strong><small>A</small></div>`).join('')}</div>`;
  const active=eligible.filter(m=>!m.type||m.type==='1P').filter(m=>num(m.load)>0&&['R','S','T'].includes(m.phase));
  let actionHtml='';
  if(ac&&imbalance(after)>3){
@@ -2910,17 +2912,17 @@ function surveyCalculate(system,sourceId,entries){
  const rows=recommendations.map((r,i)=>{
   const rack=byId(data.racks,r.entry.rackId);
   const destination=r.m?`Rack <b>${clean(getRack(r.m)?.name||rack?.name||'—')}</b> · MCB <b>${clean(r.m.number||'—')}</b> · ${clean(getPdu(r.m)?.name||'PDU')}`:`<span class="imbalance-danger">MCB yang memiliki sisa kapasitas/rating sesuai belum ditemukan pada Rack ${clean(rack?.name||'pilihan')}.</span>`;
-  const loadLabel=ac?(r.mode==='3P'?`R ${fmt(r.loads.R,2)} A · S ${fmt(r.loads.S,2)} A · T ${fmt(r.loads.T,2)} A`:`${fmt(r.entry.load,2)} A · Phase simulasi ${r.phase}`):`${fmt(r.entry.load,2)} A · Feed ${r.feed}`;
+  const loadLabel=ac?(r.mode==='3P'?`R ${fmt(r.loads.R,1)} A · S ${fmt(r.loads.S,1)} A · T ${fmt(r.loads.T,1)} A`:`${fmt(r.entry.load,1)} A · Phase simulasi ${r.phase}`):`${fmt(r.entry.load,1)} A · Feed ${r.feed}`;
   return `<div class="survey-recommendation ${i===0?'best':''}"><b>${clean(r.entry.name)}</b> · ${r.mode==='3P'?'3 Phase':r.mode==='1P'?'1 Phase':'DC'}<br>Beban penambahan: ${loadLabel}<br>Tujuan rekomendasi: ${destination}${r.m&&r.mode==='1P'&&!['R','S','T'].includes(r.m.phase)?'<br><span class="imbalance-danger">Phase MCB belum terisi di inventori; phase fisik wajib diverifikasi sebelum pemasangan.</span>':''}<br><span class="sub">Rack tujuan pilihan: ${clean(rack?.name||'—')} · ${clean(rack?.location||'Lokasi belum diisi')}</span></div>`;
  }).join('');
- return `<div class="survey-panel"><div class="sectionbar"><div><h2>BEFORE / AFTER · ${ac?'UPS':'RECTIFIER'} ${clean(src.name)}</h2><p>${entries.length} perangkat baru · total beban penambahan ${fmt(totalNew,2)} A · Rack dipilih: ${rackNames.map(clean).join(', ')}</p></div></div>
+ return `<div class="survey-panel"><div class="sectionbar"><div><h2>BEFORE / AFTER · ${ac?'UPS':'RECTIFIER'} ${clean(src.name)}</h2><p>${entries.length} perangkat baru · total beban penambahan ${fmt(totalNew,1)} A · Rack dipilih: ${rackNames.map(clean).join(', ')}</p></div></div>
   <div class="survey-power-compare"><div class="survey-power-head"><h3>${ac?'UPS':'RECTIFIER'} · ${clean(src.name)}</h3><span>HASIL SIMULASI</span></div>
    <div class="survey-power-columns">
-    <div class="survey-power-side before"><b>BEFORE</b><div class="survey-power-kpis"><div><small>Total Load</small><strong>${fmt(beforeTotal,2)} A</strong></div><div><small>Occupancy</small><strong>${beforeOcc===null?'—':fmt(beforeOcc,2)+'%'}</strong></div>${ac?`<div><small>Phase Imbalance</small><strong>${fmt(imbalance(phaseBefore),2)}%</strong></div>`:''}</div>${ac?phaseHtml(phaseBefore):`<div class="survey-kpi"><small>DC Load</small><b>${fmt(beforeTotal,2)} A</b></div>`}</div>
-    <div class="survey-power-side after"><b>AFTER</b><div class="survey-power-kpis"><div><small>Total Load</small><strong>${fmt(afterTotal,2)} A</strong></div><div><small>Occupancy</small><strong>${afterOcc===null?'—':fmt(afterOcc,2)+'%'}</strong></div>${ac?`<div><small>Phase Imbalance</small><strong>${fmt(imbalance(after),2)}%</strong></div>`:''}</div>${ac?phaseHtml(after):`<div class="survey-kpi"><small>DC Load</small><b>${fmt(afterTotal,2)} A</b></div>`}</div>
+    <div class="survey-power-side before"><b>BEFORE</b><div class="survey-power-kpis"><div><small>Total Load</small><strong>${fmt(beforeTotal,1)} A</strong></div><div><small>Occupancy</small><strong>${beforeOcc===null?'—':fmt(beforeOcc,2)+'%'}</strong></div>${ac?`<div><small>Phase Imbalance</small><strong>${fmt(imbalance(phaseBefore),2)}%</strong></div>`:''}</div>${ac?phaseHtml(phaseBefore):`<div class="survey-kpi"><small>DC Load</small><b>${fmt(beforeTotal,1)} A</b></div>`}</div>
+    <div class="survey-power-side after"><b>AFTER</b><div class="survey-power-kpis"><div><small>Total Load</small><strong>${fmt(afterTotal,1)} A</strong></div><div><small>Occupancy</small><strong>${afterOcc===null?'—':fmt(afterOcc,2)+'%'}</strong></div>${ac?`<div><small>Phase Imbalance</small><strong>${fmt(imbalance(after),2)}%</strong></div>`:''}</div>${ac?phaseHtml(after):`<div class="survey-kpi"><small>DC Load</small><b>${fmt(afterTotal,1)} A</b></div>`}</div>
    </div>
   </div>
-  <div class="notice ${afterOcc!==null&&afterOcc>=40?'warn':''}">Occupancy BEFORE ${beforeOcc===null?'—':fmt(beforeOcc,2)+'%'} → AFTER ${afterOcc===null?'—':fmt(afterOcc,2)+'%'} · Load BEFORE ${fmt(beforeTotal,2)} A → AFTER ${fmt(afterTotal,2)} A.</div>
+  <div class="notice ${afterOcc!==null&&afterOcc>=40?'warn':''}">Occupancy BEFORE ${beforeOcc===null?'—':fmt(beforeOcc,2)+'%'} → AFTER ${afterOcc===null?'—':fmt(afterOcc,2)+'%'} · Load BEFORE ${fmt(beforeTotal,1)} A → AFTER ${fmt(afterTotal,1)} A.</div>
   ${actionHtml}<h3 style="margin:16px 0 8px">Rekomendasi Rack & MCB</h3>${rows}
   <div class="notice warn">Semua hasil hanya simulasi. Rekomendasi MCB dapat menggunakan MCB yang masih kosong maupun yang sudah terhubung ke perangkat, selama sisa kapasitasnya mencukupi beban tambahan. Verifikasi rating, sumber, dan kondisi instalasi di lapangan sebelum pemasangan atau pemindahan. Database tidak diubah.</div>
  </div>`;
@@ -2941,7 +2943,7 @@ function coolingPanelCard(x){
  const mcbs=Array.isArray(x.mcbs)?x.mcbs:[];
  const phase={R:0,S:0,T:0};
  mcbs.forEach(m=>{if(m.type==='3P'){phase.R+=Number(m.loadR)||0;phase.S+=Number(m.loadS)||0;phase.T+=Number(m.loadT)||0;}else if(['R','S','T'].includes(m.phase)){phase[m.phase]+=Number(m.load)||0;}});
- const phaseHtml=['R','S','T'].map(k=>`<div class="phase-reading phase-${k.toLowerCase()}"><b>${k}</b><strong>${fmt(phase[k],2)}</strong><small>A</small></div>`).join('');
+ const phaseHtml=['R','S','T'].map(k=>`<div class="phase-reading phase-${k.toLowerCase()}"><b>${k}</b><strong>${fmt(phase[k],1)}</strong><small>A</small></div>`).join('');
  const badge=(slot)=>`<span class="tag ${slot==='B'?'source-slot-b':'source-slot-a'}">SOURCE ${slot}</span>`;
  return `<div class="card clickable cooling-panel-card" onclick="openCoolingPanel('${x.id}')">
   <div class="cardtop"><div style="min-width:0"><h3>${clean(x.name||'Panel PAC')}</h3></div><span class="tag">${mcbs.length} MCB</span></div>
@@ -5983,6 +5985,13 @@ if ('serviceWorker' in navigator) {
     line-height: 1.25;
   }
 }
+
+
+/* KEMON: angka beban/arus lebih ringkas dan tidak terlalu tebal. */
+#app .metric b{font-size:13px;font-weight:600;}
+#app .phase-reading>strong{font-size:clamp(14px,1.8vw,17px);font-weight:650;}
+#app .survey-power-kpis strong{font-size:12px;font-weight:600;}
+#app .survey-kpi b{font-size:15px;font-weight:600;}
 </style>
 
 </body>
