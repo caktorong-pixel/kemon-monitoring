@@ -2506,7 +2506,7 @@ ${tab('DC','⎓ DC · Rectifier')}
    if(pick.kind==='MOVE'){usedMcbs.add(pick.c.m.id);usedSlots.add(pick.c.slot.id)}else{usedMcbs.add(pick.c.a.id);usedMcbs.add(pick.c.b.id)}
   }
   const selected=upsList.map(x=>`<option value="${clean(x.id)}" ${x.id===selectedId?'selected':''}>${clean(x.name)}</option>`).join('');
-  const phases=s=>['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],1)}</strong><small>A</small></div>`).join('');
+  const phases=s=>['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],2)}</strong><small>A</small></div>`).join('');
   const select=`<div class="panel" style="padding:14px;margin-bottom:12px"><label for="balanceUpsSelect">Pilih UPS</label><select id="balanceUpsSelect" style="width:100%;max-width:520px;padding:10px;border-radius:8px;background:#101d30;color:#e8f1fb;border:1px solid var(--line)" onchange="window.ttcBalanceSelectedUPS=this.value;window.ttcBalanceSimulation=null;render()">${selected}</select></div>`;
   const sim=window.ttcBalanceSimulation;
   const chosen=sim?.mode==='AC'&&sim.upsId===selectedId&&sim.kind!=='SWAP'?best.find(c=>c.m.id===sim.mcbId&&c.slot.id===sim.slotId):null;
@@ -2778,7 +2778,7 @@ function surveyCalculate(system,sourceId,entries){
  const totalNew=entries.reduce((sum,e)=>sum+(ac?(e.type==='3P'?e.loadR+e.loadS+e.loadT:e.load):e.load),0);
  const afterTotal=after.R+after.S+after.T;
  const afterOcc=ac?acOccupancy(after,src.capacity,src.voltage,src.capacityUnit||src.unit||'kVA'):dcOccupancy(afterTotal,src.capacity,src.voltage,src.capacityUnit||'A');
- const phaseHtml=s=>`<div class="phase-readings">${['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],1)}</strong><small>A</small></div>`).join('')}</div>`;
+ const phaseHtml=s=>`<div class="phase-readings">${['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],2)}</strong><small>A</small></div>`).join('')}</div>`;
  const active=eligible.filter(m=>!m.type||m.type==='1P').filter(m=>num(m.load)>0&&['R','S','T'].includes(m.phase));
  let actionHtml='';
  if(ac&&imbalance(after)>3){
@@ -3153,9 +3153,22 @@ function mcbCard(m,sys){
    <div class="cardfoot"><span class="sub">${clean(m.location||rack?.location||'Lokasi Rack belum diisi')}</span><div class="actions"><button class="small ghost" onclick="openForm('mcb','${m.id}')">Edit</button><button class="small danger" onclick="removeItem('mcb','${m.id}')">Hapus</button></div></div>
   </div>`;
  }
- let loadText=m.type==='3P'?`R ${fmt(m.loadR)} · S ${fmt(m.loadS)} · T ${fmt(m.loadT)} A`:`${fmt(m.load)} A`;
- return `<div class="card"><div class="cardtop"><div><h3>MCB ${clean(m.number)}</h3><div class="sub">${m.type==='1P'?'1 Phase · '+(m.phase||'belum dipilih'):'3 Phase'}</div></div><span class="tag ac">AC</span></div>
- <div class="metrics"><div class="metric"><small>KAP</small><b>${fmt(m.capacity,0)} ${clean(m.capacityUnit||'A')}</b></div><div class="metric"><small>LOAD</small><b>${loadText}</b></div><div class="metric"><small>PHASE</small><b>${m.type==='1P'?(m.phase||'—'):'R/S/T'}</b></div></div>${occMarkup(occ)}
+ if(m.type==='3P'){
+  const source=(m.sourceSlot||'A')==='B'?'B':'A';
+  const phaseHtml=['R','S','T'].map(k=>`<div class="pac-phase-box phase-${k.toLowerCase()}"><div class="pac-phase-label"><i></i>${k}</div><strong>${fmt(m['load'+k],1)} A</strong></div>`).join('');
+  return `<div class="card cooling-mcb-card pac-ipdu-style">
+   <div class="cardtop"><div><h3>MCB ${clean(m.number||'—')}</h3></div><span class="tag ${source==='B'?'source-slot-b':'source-slot-a'}">SOURCE ${source}</span></div>
+   <div class="sub pac-mcb-voltage">Volt: <b>${pdu?.voltage??'—'} V</b></div>
+   <div class="pac-mcb-spec"><div><span>KAP</span><b>${m.capacity??'—'} ${clean(m.capacityUnit||'A')}</b></div></div>
+   <div class="pac-phase-readings">${phaseHtml}</div>
+   <div class="pac-mcb-service"><b>Ne.Id</b><div>▸ ${clean(m.deviceName||dev?.name||'Belum diisi')}</div></div>
+   <div class="pac-mcb-containment">Lokasi: <b>${clean(m.containment||rack?.containment||'—')}</b></div>
+   <div class="cardfoot"><span class="sub">${clean(m.location||rack?.location||pdu?.location||'Lokasi belum diisi')}</span><div class="actions"><button class="small ghost" onclick="openForm('mcb','${m.id}')">Edit</button><button class="small danger" onclick="removeItem('mcb','${m.id}')">Hapus</button></div></div>
+  </div>`;
+ }
+ let loadText=`${fmt(m.load)} A`;
+ return `<div class="card"><div class="cardtop"><div><h3>MCB ${clean(m.number)}</h3><div class="sub">1 Phase · ${m.phase||'belum dipilih'}</div></div><span class="tag ac">AC</span></div>
+ <div class="metrics"><div class="metric"><small>KAP</small><b>${fmt(m.capacity,0)} ${clean(m.capacityUnit||'A')}</b></div><div class="metric"><small>LOAD</small><b>${loadText}</b></div><div class="metric"><small>PHASE</small><b>${m.phase||'—'}</b></div></div>${occMarkup(occ)}
  <div class="sub" style="margin-top:8px">Rack: <b style="color:var(--txt)">${clean(displayedRackName)}</b> · Containment: <b style="color:var(--txt)">${clean(m.containment||rack?.containment||'—')}</b></div><div style="margin-top:8px"><b style="font-size:12px">Perangkat / Service</b><div class="sub" style="margin-top:4px">▸ ${clean(m.deviceName||dev?.name||'Belum diisi')}</div></div>
  <div class="cardfoot"><span class="sub">${clean(m.location||rack?.location||'Lokasi Rack belum diisi')}</span><div class="actions"><button class="small ghost" onclick="openForm('mcb','${m.id}')">Edit</button><button class="small danger" onclick="removeItem('mcb','${m.id}')">Hapus</button></div></div></div>`;
 }
@@ -5759,21 +5772,6 @@ body.kemon-handheld .login-screen.kemon-login{padding:17px 15px 13px!important}
 @media (min-width:901px){
   #appShell>main.wrap{padding-top:10px!important;padding-bottom:10px!important}
   #app .stats .stat span{font-size:10px!important}
-}
-
-/* KEMON: perkecil angka arus pada kartu agar tidak bertumpuk di HP */
-.card .phase-reading>strong{
-  font-size:14px;
-  line-height:1.2;
-  letter-spacing:-.02em;
-  white-space:nowrap;
-}
-@media(max-width:580px){
-  .card .phase-readings{gap:4px}
-  .card .phase-reading{padding:6px 2px}
-  .card .phase-reading>strong{font-size:12px;line-height:1.2}
-  .card .phase-reading>b{font-size:11px}
-  .balance-compare .phase-reading>strong{font-size:12px}
 }
 </style>
 
