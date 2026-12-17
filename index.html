@@ -2068,105 +2068,6 @@ font-size:11px;}
 }
 </style>
 
-
-<style id="kemon-mcb-3phase-dual-ipdu-visual-fix">
-/* MCB 3 phase: nilai R/S/T dipisah menjadi tiga indikator agar tidak terbungkus dalam satu kolom LOAD. */
-#app .mcb-three-phase{min-width:0}
-#app .mcb-three-phase .mcb-three-phase-metrics{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
-}
-#app .mcb-three-phase .mcb-three-phase-metrics .metric{min-width:0}
-#app .mcb-three-phase .mcb-three-phase-metrics .metric b{
-  display:block;white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums
-}
-#app .mcb-phase-block{margin:9px 0 11px;padding:9px;border:1px solid #2b4058;border-radius:11px;background:#0d1929}
-#app .mcb-phase-heading{font-size:10px;font-weight:800;letter-spacing:.08em;margin-bottom:5px;color:#a9bfd8}
-#app .mcb-three-phase .phase-readings{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0}
-#app .mcb-three-phase .phase-reading{padding:9px 5px;min-width:0}
-#app .mcb-three-phase .phase-reading>b{font-size:12px}
-#app .mcb-three-phase .phase-reading>strong{font-size:clamp(15px,1.6vw,19px);white-space:nowrap}
-#app .mcb-three-phase .phase-reading>small{font-size:10px}
-@media(min-width:901px){
-  #app .mcb-grid:has(.mcb-three-phase){grid-template-columns:repeat(auto-fit,minmax(270px,1fr))!important}
-  #app .dual-mcb-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-}
-@media(max-width:600px){
-  #app .mcb-three-phase .mcb-phase-block{padding:7px}
-  #app .mcb-three-phase .phase-readings{gap:5px}
-  #app .mcb-three-phase .phase-reading{padding:8px 3px}
-  #app .mcb-three-phase .phase-reading>strong{font-size:15px}
-  /* Penggabungan IPDU: Source A dan B tetap terpisah, tetapi masing-masing mendapat lebar baca penuh di HP. */
-  #app .dual-mcb-columns{grid-template-columns:minmax(0,1fr)!important;gap:10px}
-  #app .dual-mcb-column{padding:9px}
-  #app .dual-mcb-column>h3{text-align:left;font-size:12px;margin-bottom:8px}
-  #app .dual-mcb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-  #app .dual-mcb-item .card{padding:9px}
-  #app .dual-mcb-item .card h3{font-size:12px}
-  #app .dual-mcb-item .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:380px){
-  #app .dual-mcb-grid{grid-template-columns:minmax(0,1fr)}
-}
-</style>
-
-
-<style id="kemon-ipdu-same-source-label-fix">
-/* Warna dan label sumber mengikuti slot IPDU asal, bukan urutan pasangan. */
-.dual-mcb-column.dual-a{border-top-color:#ef4444}
-.dual-mcb-column.dual-b{border-top-color:#3b82f6}
-.dual-mcb-column.dual-a>h3{color:#f87171}
-.dual-mcb-column.dual-b>h3{color:#60a5fa}
-.dual-source-panel.dual-a{border-left-color:#ef4444}
-.dual-source-panel.dual-b{border-left-color:#3b82f6}
-.dual-source-panel.dual-a .dual-source-title{color:#f87171}
-.dual-source-panel.dual-b .dual-source-title{color:#60a5fa}
-</style>
-
-
-<style id="kemon-ipdu-mcb-desktop-six-cards">
-/* Desktop lebar: enam kartu MCB dalam satu baris untuk setiap sumber IPDU. */
-@media (min-width: 1200px){
-  #app .dual-mcb-columns{
-    display:grid !important;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
-    align-items:start;
-    gap:14px !important;
-  }
-  #app .dual-mcb-column{min-width:0}
-  #app .dual-mcb-grid{
-    display:grid !important;
-    grid-template-columns:repeat(6,minmax(0,1fr)) !important;
-    gap:8px !important;
-  }
-  #app .dual-mcb-item{min-width:0}
-  #app .dual-mcb-item .card{
-    min-width:0;
-    padding:9px !important;
-    border-radius:11px;
-  }
-  #app .dual-mcb-item .cardtop{gap:5px}
-  #app .dual-mcb-item .card h3{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
-  #app .dual-mcb-item .card .sub{font-size:10px;line-height:1.3}
-  #app .dual-mcb-item .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-  #app .dual-mcb-item .metric{padding:6px;min-width:0}
-  #app .dual-mcb-item .metric small{font-size:9px}
-  #app .dual-mcb-item .metric b{font-size:11px;overflow-wrap:anywhere}
-  #app .dual-mcb-item .mcb-phase-block{padding:6px;margin:6px 0}
-  #app .dual-mcb-item .phase-readings{gap:4px}
-  #app .dual-mcb-item .phase-reading{padding:5px 2px}
-  #app .dual-mcb-item .phase-reading>strong{font-size:12px}
-  #app .dual-mcb-item .cardfoot{gap:5px;flex-wrap:wrap}
-  #app .dual-mcb-item .cardfoot .actions{gap:4px}
-  #app .dual-mcb-item .cardfoot button{padding:5px 7px;font-size:10px}
-}
-@media (min-width: 900px) and (max-width:1199px){
-  #app .dual-mcb-columns{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  #app .dual-mcb-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-}
-</style>
-
 </head>
 <body>
 
@@ -2548,7 +2449,7 @@ ${tab('DC','⎓ DC · Rectifier')}
   window.ttcBalanceSelectedUPS=selectedId;
   const ups=byId(data.ups,selectedId),phase=sumSource(ups,'AC');
   const avg=(phase.R+phase.S+phase.T)/3,currentImbalance=imbalance(phase);
-  const fmtA=v=>`${fmt(v,1)} A`;
+  const fmtA=v=>`${fmt(v,2)} A`;
   const mcbPlace=m=>{const rack=byId(data.racks,rackIdForMcb(m));const device=deviceForMcb(m)||byId(data.devices,m.deviceId);return {rack:rack?.name||m.rackName||'Rack belum ditautkan',service:device?.name||m.deviceName||'Service belum ditautkan'};};
   const pduIds=new Set(data.ipdus.filter(p=>p.parentId===ups.id).map(p=>p.id));
   const mcbs=data.mcbs.filter(m=>pduIds.has(m.parentId)&&m.system!=='DC');
@@ -2556,8 +2457,7 @@ ${tab('DC','⎓ DC · Rectifier')}
   if(!Array.isArray(window.ttcBalanceSelectedMcbs))window.ttcBalanceSelectedMcbs=[];
   const chosenIds=new Set(window.ttcBalanceSelectedMcbs);
   const eligible=chosenIds.size?baseEligible.filter(m=>chosenIds.has(m.id)):baseEligible;
-  const mcbSelection=`<div class="panel rebalance-select-panel"><details><summary>Atur MCB yang dianalisis · ${eligible.length} dari ${baseEligible.length} MCB</summary><div class="sectionbar" style="margin-top:10px"><div><p>Pilih beberapa MCB atau gunakan semua MCB aktif.</p></div><div class="toolbar"><button class="ghost small" onclick="window.ttcBalanceSelectedMcbs=${JSON.stringify(baseEligible.map(x=>x.id))};window.ttcBalanceSimulation=null;render()">Pilih semua</button><button class="ghost small" onclick="window.ttcBalanceSelectedMcbs=[];window.ttcBalanceSimulation=null;render()">Reset</button></div></div><div class="rebalance-mcb-list">${baseEligible.map(m=>`<label class="rebalance-mcb-option"><input type="checkbox" ${!chosenIds.size||chosenIds.has(m.id)?'checked':''} onchange="toggleBalanceMcb('${clean(m.id)}',this.checked)"><span><b>${clean(m.number||m.name||'-')}</b><small>${clean(byId(data.ipdus,m.parentId)?.name||'-')} · ${m.phase} · ${fmt(m.load,1
-  )} A</small></span></label>`).join('')}</div></details></div>`;
+  const mcbSelection=`<div class="panel rebalance-select-panel"><details><summary>Atur MCB yang dianalisis · ${eligible.length} dari ${baseEligible.length} MCB</summary><div class="sectionbar" style="margin-top:10px"><div><p>Pilih beberapa MCB atau gunakan semua MCB aktif.</p></div><div class="toolbar"><button class="ghost small" onclick="window.ttcBalanceSelectedMcbs=${JSON.stringify(baseEligible.map(x=>x.id))};window.ttcBalanceSimulation=null;render()">Pilih semua</button><button class="ghost small" onclick="window.ttcBalanceSelectedMcbs=[];window.ttcBalanceSimulation=null;render()">Reset</button></div></div><div class="rebalance-mcb-list">${baseEligible.map(m=>`<label class="rebalance-mcb-option"><input type="checkbox" ${!chosenIds.size||chosenIds.has(m.id)?'checked':''} onchange="toggleBalanceMcb('${clean(m.id)}',this.checked)"><span><b>${clean(m.number||m.name||'-')}</b><small>${clean(byId(data.ipdus,m.parentId)?.name||'-')} · ${m.phase} · ${fmt(m.load,2)} A</small></span></label>`).join('')}</div></details></div>`;
   const isAssigned=m=>!!(m.deviceId||data.devices.some(d=>d.sourceA===m.id||d.sourceB===m.id||(d.sourceAIds||[]).includes(m.id)||(d.sourceBIds||[]).includes(m.id)));
   const emptySlots=mcbs.filter(m=>m.type!=='3P'&&['R','S','T'].includes(m.phase)&&num(m.load)===0&&!isAssigned(m));
   const candidates=[];
@@ -2606,7 +2506,7 @@ ${tab('DC','⎓ DC · Rectifier')}
    if(pick.kind==='MOVE'){usedMcbs.add(pick.c.m.id);usedSlots.add(pick.c.slot.id)}else{usedMcbs.add(pick.c.a.id);usedMcbs.add(pick.c.b.id)}
   }
   const selected=upsList.map(x=>`<option value="${clean(x.id)}" ${x.id===selectedId?'selected':''}>${clean(x.name)}</option>`).join('');
-  const phases=s=>['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],1)}</strong><small>A</small></div>`).join('');
+  const phases=s=>['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],2)}</strong><small>A</small></div>`).join('');
   const select=`<div class="panel" style="padding:14px;margin-bottom:12px"><label for="balanceUpsSelect">Pilih UPS</label><select id="balanceUpsSelect" style="width:100%;max-width:520px;padding:10px;border-radius:8px;background:#101d30;color:#e8f1fb;border:1px solid var(--line)" onchange="window.ttcBalanceSelectedUPS=this.value;window.ttcBalanceSimulation=null;render()">${selected}</select></div>`;
   const sim=window.ttcBalanceSimulation;
   const chosen=sim?.mode==='AC'&&sim.upsId===selectedId&&sim.kind!=='SWAP'?best.find(c=>c.m.id===sim.mcbId&&c.slot.id===sim.slotId):null;
@@ -2668,7 +2568,7 @@ ${tab('DC','⎓ DC · Rectifier')}
  const currentSim=window.ttcBalanceSimulation;
  const cards=pdus.map(p=>{
   const load=pduLoad(p),cap=num(p.capacity),occ=cap>0?load/cap*100:null;
-  return `<div class="card"><div class="cardtop"><div><h3>${clean(p.name)}</h3><div class="sub">Source ${p.sourceBId===rect.id?'B':'A'} · ${data.mcbs.filter(m=>m.parentId===p.id).length} MCB</div></div><span class="tag dc">${cap?fmt(cap,1)+' A':'Kapasitas —'}</span></div><div class="metrics"><div class="metric"><small>LOAD</small><b>${fmt(load,1)} A</b></div><div class="metric"><small>SPARE</small><b>${cap?fmt(Math.max(0,cap-load),1)+' A':'—'}</b></div><div class="metric"><small>OCCUPANCY</small><b>${occ===null?'—':fmt(occ,1)+'%'}</b></div></div>${occ===null?'<div class="sub">Isi kapasitas DCPDU untuk menghitung spare capacity.</div>':occMarkup(occ)}</div>`;
+  return `<div class="card"><div class="cardtop"><div><h3>${clean(p.name)}</h3><div class="sub">Source ${p.sourceBId===rect.id?'B':'A'} · ${data.mcbs.filter(m=>m.parentId===p.id).length} MCB</div></div><span class="tag dc">${cap?fmt(cap,1)+' A':'Kapasitas —'}</span></div><div class="metrics"><div class="metric"><small>LOAD</small><b>${fmt(load,2)} A</b></div><div class="metric"><small>SPARE</small><b>${cap?fmt(Math.max(0,cap-load),2)+' A':'—'}</b></div><div class="metric"><small>OCCUPANCY</small><b>${occ===null?'—':fmt(occ,1)+'%'}</b></div></div>${occ===null?'<div class="sub">Isi kapasitas DCPDU untuk menghitung spare capacity.</div>':occMarkup(occ)}</div>`;
  }).join('')||'<div class="empty">Belum ada DCPDU yang terhubung ke Rectifier ini.</div>';
  // DC: hanya usulan pemindahan hipotetis ke DCPDU lain yang terhubung ke Rectifier yang sama,
  // berada pada feed A/B yang sama, dan kapasitas target diketahui serta cukup.
@@ -2699,14 +2599,13 @@ ${tab('DC','⎓ DC · Rectifier')}
  const rows=candidates.slice(0,50).map((c,i)=>{
   const rack=byId(data.racks,c.m.rackId),dev=byId(data.devices,c.m.deviceId);
   const chosenRow=chosen&&chosen.m.id===c.m.id&&chosen.slot.id===c.slot.id;
-  return `<div class="rebalance-action ${i===0?'best':''}"><div class="rebalance-action-head"><b>MOVE DC · ${i===0?'Rekomendasi utama':'Alternatif '+i}</b><span class="tag">Feed ${c.feed}</span></div><div class="rebalance-route"><div class="rebalance-location"><small>PINDAHKAN DARI</small><b>${clean(c.m.number||'-')}</b><small>${clean(c.p.name)} · DCPDU asal</small><small>${clean(rack?.name||c.m.rackName||'Rack —')} · ${clean(dev?.name||c.m.deviceName||'Service —')}</small></div><div style="text-align:center;font-size:20px">→</div><div class="rebalance-location"><small>PINDAHKAN KE SLOT KOSONG</small><b>${clean(c.slot.number||'-')}</b><small>${clean(c.t.name)} · DCPDU tujuan</small><small>Feed ${c.feed} · Rectifier sama</small></div></div><div class="rebalance-kpis"><span>Beban ${fmt(c.m.load,1)} A · Rating ${fmt(c.slot.capacity,0)} A</span><span>Occupancy tujuan ${fmt(c.targetOcc,1)}%</span></div><button class="${chosenRow?'green':'small primary'}" onclick="window.ttcBalanceSimulation={mode:'DC',rectifierId:'${selectedId}',mcbId:'${c.m.id}',slotId:'${c.slot.id}'};render()">${chosenRow?'Sedang disimulasikan':'Simulasikan MOVE'}</button></div>`;
+  return `<div class="rebalance-action ${i===0?'best':''}"><div class="rebalance-action-head"><b>MOVE DC · ${i===0?'Rekomendasi utama':'Alternatif '+i}</b><span class="tag">Feed ${c.feed}</span></div><div class="rebalance-route"><div class="rebalance-location"><small>PINDAHKAN DARI</small><b>${clean(c.m.number||'-')}</b><small>${clean(c.p.name)} · DCPDU asal</small><small>${clean(rack?.name||c.m.rackName||'Rack —')} · ${clean(dev?.name||c.m.deviceName||'Service —')}</small></div><div style="text-align:center;font-size:20px">→</div><div class="rebalance-location"><small>PINDAHKAN KE SLOT KOSONG</small><b>${clean(c.slot.number||'-')}</b><small>${clean(c.t.name)} · DCPDU tujuan</small><small>Feed ${c.feed} · Rectifier sama</small></div></div><div class="rebalance-kpis"><span>Beban ${fmt(c.m.load,2)} A · Rating ${fmt(c.slot.capacity,0)} A</span><span>Occupancy tujuan ${fmt(c.targetOcc,1)}%</span></div><button class="${chosenRow?'green':'small primary'}" onclick="window.ttcBalanceSimulation={mode:'DC',rectifierId:'${selectedId}',mcbId:'${c.m.id}',slotId:'${c.slot.id}'};render()">${chosenRow?'Sedang disimulasikan':'Simulasikan MOVE'}</button></div>`;
  }).join('');
  const table=rows?`<div class="rebalance-detail-list">${rows}</div>`:'<div class="notice warn">Belum ada slot MCB DC kosong yang sesuai. Pastikan rating, kapasitas DCPDU, Rectifier, dan feed A/B sama.</div>';
- const simPanel=chosen?`<div class="panel" style="padding:14px;margin-top:14px"><div class="sectionbar"><div><h2>Simulasi sebelum & sesudah</h2><p>MCB ${clean(chosen.m.number)} → slot ${clean(chosen.slot.number)} · ${fmt(chosen.m.load,1
- )} A · Feed ${chosen.feed}</p></div><button class="ghost small" onclick="window.ttcBalanceSimulation=null;render()">Reset simulasi</button></div><div class="balance-compare"><section class="balance-side"><h3>SEBELUM REBALANCING</h3><p>${clean(chosen.p.name)} · ${fmt(pduLoad(chosen.p),1)} A · Occupancy ${chosen.p.capacity?fmt(pduLoad(chosen.p)/num(chosen.p.capacity)*100,2)+'%':'—'}</p>${chosen.t.id!==chosen.p.id?`<p>${clean(chosen.t.name)} · ${fmt(pduLoad(chosen.t),1)} A · Occupancy ${chosen.t.capacity?fmt(pduLoad(chosen.t)/num(chosen.t.capacity)*100,2)+'%':'—'}</p>`:''}</section><section class="balance-side"><h3>SESUDAH REBALANCING</h3><p>${clean(chosen.p.name)} · ${fmt(chosen.sourceAfter,1)} A · Occupancy ${chosen.p.capacity?fmt(chosen.sourceAfter/num(chosen.p.capacity)*100,2)+'%':'—'}</p>${chosen.t.id!==chosen.p.id?`<p>${clean(chosen.t.name)} · ${fmt(chosen.targetAfter,1)} A · Occupancy ${chosen.t.capacity?fmt(chosen.targetAfter/num(chosen.t.capacity)*100,2)+'%':'—'}</p>`:''}</section></div><div class="notice">DCPDU tujuan memakai Rectifier dan feed ${chosen.feed} yang sama. DC tidak memiliki fase R/S/T; pemilihan slot mengikuti feed dan kompatibilitas rating. Database tidak diubah.</div></div>`:'<div class="panel" style="padding:14px;margin-top:14px"><h3>Simulasi sebelum & sesudah</h3><div class="sub">Pilih rekomendasi untuk membandingkan load DCPDU asal dan tujuan.</div></div>';
+ const simPanel=chosen?`<div class="panel" style="padding:14px;margin-top:14px"><div class="sectionbar"><div><h2>Simulasi sebelum & sesudah</h2><p>MCB ${clean(chosen.m.number)} → slot ${clean(chosen.slot.number)} · ${fmt(chosen.m.load,2)} A · Feed ${chosen.feed}</p></div><button class="ghost small" onclick="window.ttcBalanceSimulation=null;render()">Reset simulasi</button></div><div class="balance-compare"><section class="balance-side"><h3>SEBELUM REBALANCING</h3><p>${clean(chosen.p.name)} · ${fmt(pduLoad(chosen.p),2)} A · Occupancy ${chosen.p.capacity?fmt(pduLoad(chosen.p)/num(chosen.p.capacity)*100,2)+'%':'—'}</p>${chosen.t.id!==chosen.p.id?`<p>${clean(chosen.t.name)} · ${fmt(pduLoad(chosen.t),2)} A · Occupancy ${chosen.t.capacity?fmt(pduLoad(chosen.t)/num(chosen.t.capacity)*100,2)+'%':'—'}</p>`:''}</section><section class="balance-side"><h3>SESUDAH REBALANCING</h3><p>${clean(chosen.p.name)} · ${fmt(chosen.sourceAfter,2)} A · Occupancy ${chosen.p.capacity?fmt(chosen.sourceAfter/num(chosen.p.capacity)*100,2)+'%':'—'}</p>${chosen.t.id!==chosen.p.id?`<p>${clean(chosen.t.name)} · ${fmt(chosen.targetAfter,2)} A · Occupancy ${chosen.t.capacity?fmt(chosen.targetAfter/num(chosen.t.capacity)*100,2)+'%':'—'}</p>`:''}</section></div><div class="notice">DCPDU tujuan memakai Rectifier dan feed ${chosen.feed} yang sama. DC tidak memiliki fase R/S/T; pemilihan slot mengikuti feed dan kompatibilitas rating. Database tidak diubah.</div></div>`:'<div class="panel" style="padding:14px;margin-top:14px"><h3>Simulasi sebelum & sesudah</h3><div class="sub">Pilih rekomendasi untuk membandingkan load DCPDU asal dan tujuan.</div></div>';
  root.innerHTML=top+select+
   `<div class="rebalance-compact">
-   <div class="panel" style="padding:13px"><div class="sectionbar"><div><h3>${clean(rect.name)}</h3><p>Ringkasan beban DC · ${pdus.length} DCPDU</p></div><span class="tag">${rectCap?fmt(rectLoad/rectCap*100,1)+'% terpakai':'Kapasitas belum diisi'}</span></div><div class="rebalance-summary"><div class="metric"><small>TOTAL LOAD</small><b>${fmt(rectLoad,1)} A</b></div><div class="metric"><small>KAPASITAS</small><b>${rectCap?fmt(rectCap,2)+' A':'—'}</b></div><div class="metric"><small>REKOMENDASI</small><b>${candidates.length}</b></div></div></div>
+   <div class="panel" style="padding:13px"><div class="sectionbar"><div><h3>${clean(rect.name)}</h3><p>Ringkasan beban DC · ${pdus.length} DCPDU</p></div><span class="tag">${rectCap?fmt(rectLoad/rectCap*100,1)+'% terpakai':'Kapasitas belum diisi'}</span></div><div class="rebalance-summary"><div class="metric"><small>TOTAL LOAD</small><b>${fmt(rectLoad,2)} A</b></div><div class="metric"><small>KAPASITAS</small><b>${rectCap?fmt(rectCap,2)+' A':'—'}</b></div><div class="metric"><small>REKOMENDASI</small><b>${candidates.length}</b></div></div></div>
    <details class="rebalance-details"><summary>Lihat beban setiap DCPDU · ${pdus.length}</summary><div class="rebalance-detail-list">${cards}</div></details>
    ${simPanel}
    <details class="rebalance-details" open><summary>Rekomendasi pemindahan · ${candidates.length}</summary>${table}</details>
@@ -2879,7 +2778,7 @@ function surveyCalculate(system,sourceId,entries){
  const totalNew=entries.reduce((sum,e)=>sum+(ac?(e.type==='3P'?e.loadR+e.loadS+e.loadT:e.load):e.load),0);
  const afterTotal=after.R+after.S+after.T;
  const afterOcc=ac?acOccupancy(after,src.capacity,src.voltage,src.capacityUnit||src.unit||'kVA'):dcOccupancy(afterTotal,src.capacity,src.voltage,src.capacityUnit||'A');
- const phaseHtml=s=>`<div class="phase-readings">${['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],1)}</strong><small>A</small></div>`).join('')}</div>`;
+ const phaseHtml=s=>`<div class="phase-readings">${['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],2)}</strong><small>A</small></div>`).join('')}</div>`;
  const active=eligible.filter(m=>!m.type||m.type==='1P').filter(m=>num(m.load)>0&&['R','S','T'].includes(m.phase));
  let actionHtml='';
  if(ac&&imbalance(after)>3){
@@ -2912,17 +2811,17 @@ function surveyCalculate(system,sourceId,entries){
  const rows=recommendations.map((r,i)=>{
   const rack=byId(data.racks,r.entry.rackId);
   const destination=r.m?`Rack <b>${clean(getRack(r.m)?.name||rack?.name||'—')}</b> · MCB <b>${clean(r.m.number||'—')}</b> · ${clean(getPdu(r.m)?.name||'PDU')}`:`<span class="imbalance-danger">MCB yang memiliki sisa kapasitas/rating sesuai belum ditemukan pada Rack ${clean(rack?.name||'pilihan')}.</span>`;
-  const loadLabel=ac?(r.mode==='3P'?`R ${fmt(r.loads.R,1)} A · S ${fmt(r.loads.S,1)} A · T ${fmt(r.loads.T,1)} A`:`${fmt(r.entry.load,1)} A · Phase simulasi ${r.phase}`):`${fmt(r.entry.load,1)} A · Feed ${r.feed}`;
+  const loadLabel=ac?(r.mode==='3P'?`R ${fmt(r.loads.R,2)} A · S ${fmt(r.loads.S,2)} A · T ${fmt(r.loads.T,2)} A`:`${fmt(r.entry.load,2)} A · Phase simulasi ${r.phase}`):`${fmt(r.entry.load,2)} A · Feed ${r.feed}`;
   return `<div class="survey-recommendation ${i===0?'best':''}"><b>${clean(r.entry.name)}</b> · ${r.mode==='3P'?'3 Phase':r.mode==='1P'?'1 Phase':'DC'}<br>Beban penambahan: ${loadLabel}<br>Tujuan rekomendasi: ${destination}${r.m&&r.mode==='1P'&&!['R','S','T'].includes(r.m.phase)?'<br><span class="imbalance-danger">Phase MCB belum terisi di inventori; phase fisik wajib diverifikasi sebelum pemasangan.</span>':''}<br><span class="sub">Rack tujuan pilihan: ${clean(rack?.name||'—')} · ${clean(rack?.location||'Lokasi belum diisi')}</span></div>`;
  }).join('');
- return `<div class="survey-panel"><div class="sectionbar"><div><h2>BEFORE / AFTER · ${ac?'UPS':'RECTIFIER'} ${clean(src.name)}</h2><p>${entries.length} perangkat baru · total beban penambahan ${fmt(totalNew,1)} A · Rack dipilih: ${rackNames.map(clean).join(', ')}</p></div></div>
+ return `<div class="survey-panel"><div class="sectionbar"><div><h2>BEFORE / AFTER · ${ac?'UPS':'RECTIFIER'} ${clean(src.name)}</h2><p>${entries.length} perangkat baru · total beban penambahan ${fmt(totalNew,2)} A · Rack dipilih: ${rackNames.map(clean).join(', ')}</p></div></div>
   <div class="survey-power-compare"><div class="survey-power-head"><h3>${ac?'UPS':'RECTIFIER'} · ${clean(src.name)}</h3><span>HASIL SIMULASI</span></div>
    <div class="survey-power-columns">
-    <div class="survey-power-side before"><b>BEFORE</b><div class="survey-power-kpis"><div><small>Total Load</small><strong>${fmt(beforeTotal,1)} A</strong></div><div><small>Occupancy</small><strong>${beforeOcc===null?'—':fmt(beforeOcc,2)+'%'}</strong></div>${ac?`<div><small>Phase Imbalance</small><strong>${fmt(imbalance(phaseBefore),2)}%</strong></div>`:''}</div>${ac?phaseHtml(phaseBefore):`<div class="survey-kpi"><small>DC Load</small><b>${fmt(beforeTotal,1)} A</b></div>`}</div>
-    <div class="survey-power-side after"><b>AFTER</b><div class="survey-power-kpis"><div><small>Total Load</small><strong>${fmt(afterTotal,1)} A</strong></div><div><small>Occupancy</small><strong>${afterOcc===null?'—':fmt(afterOcc,2)+'%'}</strong></div>${ac?`<div><small>Phase Imbalance</small><strong>${fmt(imbalance(after),2)}%</strong></div>`:''}</div>${ac?phaseHtml(after):`<div class="survey-kpi"><small>DC Load</small><b>${fmt(afterTotal,1)} A</b></div>`}</div>
+    <div class="survey-power-side before"><b>BEFORE</b><div class="survey-power-kpis"><div><small>Total Load</small><strong>${fmt(beforeTotal,2)} A</strong></div><div><small>Occupancy</small><strong>${beforeOcc===null?'—':fmt(beforeOcc,2)+'%'}</strong></div>${ac?`<div><small>Phase Imbalance</small><strong>${fmt(imbalance(phaseBefore),2)}%</strong></div>`:''}</div>${ac?phaseHtml(phaseBefore):`<div class="survey-kpi"><small>DC Load</small><b>${fmt(beforeTotal,2)} A</b></div>`}</div>
+    <div class="survey-power-side after"><b>AFTER</b><div class="survey-power-kpis"><div><small>Total Load</small><strong>${fmt(afterTotal,2)} A</strong></div><div><small>Occupancy</small><strong>${afterOcc===null?'—':fmt(afterOcc,2)+'%'}</strong></div>${ac?`<div><small>Phase Imbalance</small><strong>${fmt(imbalance(after),2)}%</strong></div>`:''}</div>${ac?phaseHtml(after):`<div class="survey-kpi"><small>DC Load</small><b>${fmt(afterTotal,2)} A</b></div>`}</div>
    </div>
   </div>
-  <div class="notice ${afterOcc!==null&&afterOcc>=40?'warn':''}">Occupancy BEFORE ${beforeOcc===null?'—':fmt(beforeOcc,2)+'%'} → AFTER ${afterOcc===null?'—':fmt(afterOcc,2)+'%'} · Load BEFORE ${fmt(beforeTotal,1)} A → AFTER ${fmt(afterTotal,1)} A.</div>
+  <div class="notice ${afterOcc!==null&&afterOcc>=40?'warn':''}">Occupancy BEFORE ${beforeOcc===null?'—':fmt(beforeOcc,2)+'%'} → AFTER ${afterOcc===null?'—':fmt(afterOcc,2)+'%'} · Load BEFORE ${fmt(beforeTotal,2)} A → AFTER ${fmt(afterTotal,2)} A.</div>
   ${actionHtml}<h3 style="margin:16px 0 8px">Rekomendasi Rack & MCB</h3>${rows}
   <div class="notice warn">Semua hasil hanya simulasi. Rekomendasi MCB dapat menggunakan MCB yang masih kosong maupun yang sudah terhubung ke perangkat, selama sisa kapasitasnya mencukupi beban tambahan. Verifikasi rating, sumber, dan kondisi instalasi di lapangan sebelum pemasangan atau pemindahan. Database tidak diubah.</div>
  </div>`;
@@ -2943,7 +2842,7 @@ function coolingPanelCard(x){
  const mcbs=Array.isArray(x.mcbs)?x.mcbs:[];
  const phase={R:0,S:0,T:0};
  mcbs.forEach(m=>{if(m.type==='3P'){phase.R+=Number(m.loadR)||0;phase.S+=Number(m.loadS)||0;phase.T+=Number(m.loadT)||0;}else if(['R','S','T'].includes(m.phase)){phase[m.phase]+=Number(m.load)||0;}});
- const phaseHtml=['R','S','T'].map(k=>`<div class="phase-reading phase-${k.toLowerCase()}"><b>${k}</b><strong>${fmt(phase[k],1)}</strong><small>A</small></div>`).join('');
+ const phaseHtml=['R','S','T'].map(k=>`<div class="phase-reading phase-${k.toLowerCase()}"><b>${k}</b><strong>${fmt(phase[k],2)}</strong><small>A</small></div>`).join('');
  const badge=(slot)=>`<span class="tag ${slot==='B'?'source-slot-b':'source-slot-a'}">SOURCE ${slot}</span>`;
  return `<div class="card clickable cooling-panel-card" onclick="openCoolingPanel('${x.id}')">
   <div class="cardtop"><div style="min-width:0"><h3>${clean(x.name||'Panel PAC')}</h3></div><span class="tag">${mcbs.length} MCB</span></div>
@@ -3129,22 +3028,17 @@ function ipduPairMembers(p){
  if(!p?.dualSourceGroupId)return [p].filter(Boolean);
  return data.ipdus.filter(x=>x.dualSourceGroupId===p.dualSourceGroupId).sort((a,b)=>(a.dualSourceRole==='A'?-1:1)-(b.dualSourceRole==='A'?-1:1));
 }
-function ipduPairSourceLabel(member,index,pair){
- const slots=pair.map(x=>String(x.dualSourceOriginalSlot||x.sourceSlot||'A').toUpperCase()==='B'?'B':'A');
- const slot=String(member.dualSourceOriginalSlot||member.sourceSlot||'A').toUpperCase()==='B'?'B':'A';
- return slots.every(x=>x===slot)?`SOURCE ${slot}${index+1}`:`SOURCE ${slot}`;
-}
 function ipduDualCard(p){
  const pair=ipduPairMembers(p),a=pair.find(x=>x.dualSourceRole==='A')||pair[0],b=pair.find(x=>x.id!==a?.id);
  if(!a||!b)return pduCard(p,'AC');
  const displayName=a.dualSourceName||b.dualSourceName||a.name;
- const sourcePanel=(x,index)=>{const load=sumPdu(x),count=data.mcbs.filter(m=>m.parentId===x.id).length,slot=String(x.dualSourceOriginalSlot||x.sourceSlot||'A').toUpperCase()==='B'?'B':'A';return `
- <div class="dual-source-panel ${slot==='A'?'dual-a':'dual-b'}">
-<div class="dual-source-title">${ipduPairSourceLabel(x,index,pair)}</div>
+ const sourcePanel=(x,role)=>{const load=sumPdu(x),count=data.mcbs.filter(m=>m.parentId===x.id).length;return `
+ <div class="dual-source-panel ${role==='A'?'dual-a':'dual-b'}">
+<div class="dual-source-title">SOURCE ${x.dualSourceOriginalSlot||x.sourceSlot||role}</div>
 <div class="dual-source-origin"><b>${clean(x.name)}</b></div><div class="dual-source-origin">${clean(byId(data.ups,x.parentId)?.name||'UPS tidak ditemukan')}</div>
  <div class="dual-source-spec"><span>KAP</span><b>${x.capacity?clean(x.capacity)+' '+clean(x.capacityUnit||'kVA'):'—'}</b></div><div class="dual-source-spec"><span>TEG</span><b>${clean(x.voltage||'400')} V</b></div>${phaseReadings(load)}${occMarkup(acOccupancy(load,x.capacity,x.voltage,x.capacityUnit||'kVA'))}<div class="dual-source-imbalance">${imbalanceMarkup(load)}</div><div class="sub">${count} MCB</div></div>`};
  const mc=data.mcbs.filter(m=>m.parentId===a.id||m.parentId===b.id).length;
- return `<div class="card clickable dual-ipdu-card" onclick="openDualPdu('${a.id}')"><div class="cardtop"><div><h3>${clean(displayName)} <span class="tag">DUAL SOURCE</span></h3></div></div><div class="dual-source-stack">${sourcePanel(a,0)}${sourcePanel(b,1)}</div><div class="cardfoot"><span class="sub">${mc} MCB gabungan</span><div class="actions"><button class="small ghost" onclick="event.stopPropagation();openForm('ipdu','${a.id}')">Edit ${ipduPairSourceLabel(a,0,pair).replace('SOURCE ','')}</button><button class="small ghost" onclick="event.stopPropagation();openForm('ipdu','${b.id}')">Edit ${ipduPairSourceLabel(b,1,pair).replace('SOURCE ','')}</button><button class="small danger" onclick="event.stopPropagation();unpairIpdu('${a.id}')">Pisahkan</button></div></div></div>`;
+ return `<div class="card clickable dual-ipdu-card" onclick="openDualPdu('${a.id}')"><div class="cardtop"><div><h3>${clean(displayName)} <span class="tag">DUAL SOURCE</span></h3></div></div><div class="dual-source-stack">${sourcePanel(a,'A')}${sourcePanel(b,'B')}</div><div class="cardfoot"><span class="sub">${mc} MCB gabungan</span><div class="actions"><button class="small ghost" onclick="event.stopPropagation();openForm('ipdu','${a.id}')">Edit A</button><button class="small ghost" onclick="event.stopPropagation();openForm('ipdu','${b.id}')">Edit B</button><button class="small danger" onclick="event.stopPropagation();unpairIpdu('${a.id}')">Pisahkan</button></div></div></div>`;
 }
 function renderPdus(sys){
  const src=byId(srcArr(sys),selectedSource);if(!src){render();return}
@@ -3188,10 +3082,10 @@ function renderMcbs(sys){
  setCrumb([{label:'Overview',fn:"setPage('home')"},{label:sys+' Inventory',fn:`setPage('${sys.toLowerCase()}')`},{label:src?.name||'Sumber' ,fn:`ttcBackToPdus('${sys}')`},{label:p.name}]);
  const members=sys==='AC'?ipduPairMembers(p):[p],memberIds=new Set(members.map(x=>x.id));
  let arr=mcbSort(data.mcbs.filter(m=>memberIds.has(m.parentId)));
- const a=members.find(x=>x.dualSourceRole==='A')||members[0],b=members.find(x=>x.id!==a?.id);
+ const a=members.find(x=>x.dualSourceRole==='A')||members[0],b=members.find(x=>x.dualSourceRole==='B');
  const heading=sys==='AC'&&members.length>1?`MCB · ${clean(a.dualSourceName||a.name)}`:`MCB · ${clean(p.name)}`;
- const mcbColumn=(member,index)=>{const list=arr.filter(m=>m.parentId===member.id),slot=String(member.dualSourceOriginalSlot||member.sourceSlot||'A').toUpperCase()==='B'?'B':'A',label=ipduPairSourceLabel(member,index,members);return `<section class="dual-mcb-column ${slot==='A'?'dual-a':'dual-b'}"><h3>${label}</h3><div class="dual-mcb-grid">${list.map(m=>`<div class="dual-mcb-item">${mcbCard(m,sys)}</div>`).join('')||'<div class="empty">Belum ada MCB</div>'}</div></section>`};
- const dualLayout=sys==='AC'&&b?`<div class="dual-mcb-columns">${mcbColumn(a,0)}${mcbColumn(b,1)}</div>`:`<div class="grid mcb-grid">${arr.map(m=>mcbCard(m,sys)).join('')||'<div class="empty">Belum ada MCB pada '+clean(p.name)+'.</div>'}</div>`;
+ const mcbColumn=(member,role)=>{const list=arr.filter(m=>m.parentId===member.id);return `<section class="dual-mcb-column ${role==='A'?'dual-a':'dual-b'}"><h3>SOURCE ${role}</h3><div class="dual-mcb-grid">${list.map(m=>`<div class="dual-mcb-item">${mcbCard(m,sys)}</div>`).join('')||'<div class="empty">Belum ada MCB</div>'}</div></section>`};
+ const dualLayout=sys==='AC'&&b?`<div class="dual-mcb-columns">${mcbColumn(a,'A')}${mcbColumn(b,'B')}</div>`:`<div class="grid mcb-grid">${arr.map(m=>mcbCard(m,sys)).join('')||'<div class="empty">Belum ada MCB pada '+clean(p.name)+'.</div>'}</div>`;
  document.getElementById('app').innerHTML=`<div class="sectionbar"><div><div class="eyebrow">${sys} · CIRCUIT BREAKER</div><h2>${heading}</h2><p>MCB Source A dan Source B tetap terpisah dan dihitung dari IPDU asal masing-masing.</p></div><div class="toolbar"><button class="ghost" onclick="openBulkMcbForm()">＋ MCB Masal</button><button class="primary" onclick="openForm('mcb')">＋ Tambah MCB</button></div></div><div class="inventory-list-scroll">${dualLayout}</div>`;
 }
 function openBulkMcbForm(){
@@ -3237,7 +3131,15 @@ function createBulkMcbs(sys,parentId,fd){
  save();closeModal();renderMcbs(sys);
 }
 function mcbCard(m,sys){
- let dev=byId(data.devices,m.deviceId)||data.devices.find(d=>d.sourceA===m.id||d.sourceB===m.id||(d.sourceAIds||[]).includes(m.id)||(d.sourceBIds||[]).includes(m.id)),rack=byId(data.racks,m.rackId||dev?.rackId),pdu=byId(pduArr(sys),m.parentId),occ=mcbOccupancy(m,sys,pdu);
+ let dev=byId(data.devices,m.deviceId)||data.devices.find(d=>d.sourceA===m.id||d.sourceB===m.id||(d.sourceAIds||[]).includes(m.id)||(d.sourceBIds||[]).includes(m.id));
+ const manualRackName=String(m.rackName||'').trim();
+ // Nama Rack yang tersimpan langsung pada MCB adalah nilai terbaru.
+ // Jangan menimpa nama manual baru dengan Rack lama dari relasi Service.
+ const rack=byId(data.racks,m.rackId)
+   ||data.racks.find(r=>String(r.name||'').trim().toLowerCase()===manualRackName.toLowerCase())
+   ||(!manualRackName?byId(data.racks,dev?.rackId):null);
+ const displayedRackName=manualRackName||rack?.name||'Belum diisi';
+ const pdu=byId(pduArr(sys),m.parentId),occ=mcbOccupancy(m,sys,pdu);
  if(sys==='DC'){
   return `<div class="card">
    <div class="cardtop"><div><h3>MCB ${clean(m.number)}</h3></div></div>
@@ -3246,20 +3148,16 @@ function mcbCard(m,sys){
     <div class="metric"><small>LOAD</small><b>${fmt(m.load)} A</b></div>
    </div>
    ${occMarkup(occ)}
-   <div class="sub" style="margin-top:8px">Rack: <b style="color:var(--txt)">${clean(rack?.name||'Belum diisi')}</b> · Containment: <b style="color:var(--txt)">${clean(m.containment||rack?.containment||'—')}</b></div>
+   <div class="sub" style="margin-top:8px">Rack: <b style="color:var(--txt)">${clean(displayedRackName)}</b> · Containment: <b style="color:var(--txt)">${clean(m.containment||rack?.containment||'—')}</b></div>
    <div style="margin-top:8px"><b style="font-size:12px">Perangkat / Service</b><div class="sub" style="margin-top:4px">▸ ${clean(m.deviceName||dev?.name||'Belum diisi')}</div></div>
-   <div class="cardfoot"><span class="sub">${clean(rack?.location||'Lokasi Rack belum diisi')}</span><div class="actions"><button class="small ghost" onclick="openForm('mcb','${m.id}')">Edit</button><button class="small danger" onclick="removeItem('mcb','${m.id}')">Hapus</button></div></div>
+   <div class="cardfoot"><span class="sub">${clean(m.location||rack?.location||'Lokasi Rack belum diisi')}</span><div class="actions"><button class="small ghost" onclick="openForm('mcb','${m.id}')">Edit</button><button class="small danger" onclick="removeItem('mcb','${m.id}')">Hapus</button></div></div>
   </div>`;
  }
- const isThreePhase=m.type==='3P';
- const phaseLoad=isThreePhase?{R:num(m.loadR),S:num(m.loadS),T:num(m.loadT)}:null;
- const totalThreePhase=isThreePhase?phaseLoad.R+phaseLoad.S+phaseLoad.T:0;
- const loadText=`${fmt(m.load)} A`;
- return `<div class="card ${isThreePhase?'mcb-three-phase':''}"><div class="cardtop"><div><h3>MCB ${clean(m.number)}</h3><div class="sub">${isThreePhase?'3 Phase':'1 Phase · '+(m.phase||'belum dipilih')}</div></div><span class="tag ac">AC</span></div>
- <div class="metrics ${isThreePhase?'mcb-three-phase-metrics':''}"><div class="metric"><small>KAP</small><b>${fmt(m.capacity,0)} ${clean(m.capacityUnit||'A')}</b></div><div class="metric"><small>${isThreePhase?'TOTAL LOAD':'LOAD'}</small><b>${isThreePhase?fmt(totalThreePhase)+' A':loadText}</b></div>${isThreePhase?'':'<div class="metric"><small>PHASE</small><b>'+(m.phase||'—')+'</b></div>'}</div>
- ${isThreePhase?`<div class="mcb-phase-block"><div class="sub mcb-phase-heading">BEBAN PER PHASE</div>${phaseReadings(phaseLoad)}</div>`:''}${occMarkup(occ)}
- <div class="sub" style="margin-top:8px">Rack: <b style="color:var(--txt)">${clean(rack?.name||'Belum diisi')}</b> · Containment: <b style="color:var(--txt)">${clean(m.containment||rack?.containment||'—')}</b></div><div style="margin-top:8px"><b style="font-size:12px">Perangkat / Service</b><div class="sub" style="margin-top:4px">▸ ${clean(m.deviceName||dev?.name||'Belum diisi')}</div></div>
- <div class="cardfoot"><span class="sub">${clean(rack?.location||'Lokasi Rack belum diisi')}</span><div class="actions"><button class="small ghost" onclick="openForm('mcb','${m.id}')">Edit</button><button class="small danger" onclick="removeItem('mcb','${m.id}')">Hapus</button></div></div></div>`;
+ let loadText=m.type==='3P'?`R ${fmt(m.loadR)} · S ${fmt(m.loadS)} · T ${fmt(m.loadT)} A`:`${fmt(m.load)} A`;
+ return `<div class="card"><div class="cardtop"><div><h3>MCB ${clean(m.number)}</h3><div class="sub">${m.type==='1P'?'1 Phase · '+(m.phase||'belum dipilih'):'3 Phase'}</div></div><span class="tag ac">AC</span></div>
+ <div class="metrics"><div class="metric"><small>KAP</small><b>${fmt(m.capacity,0)} ${clean(m.capacityUnit||'A')}</b></div><div class="metric"><small>LOAD</small><b>${loadText}</b></div><div class="metric"><small>PHASE</small><b>${m.type==='1P'?(m.phase||'—'):'R/S/T'}</b></div></div>${occMarkup(occ)}
+ <div class="sub" style="margin-top:8px">Rack: <b style="color:var(--txt)">${clean(displayedRackName)}</b> · Containment: <b style="color:var(--txt)">${clean(m.containment||rack?.containment||'—')}</b></div><div style="margin-top:8px"><b style="font-size:12px">Perangkat / Service</b><div class="sub" style="margin-top:4px">▸ ${clean(m.deviceName||dev?.name||'Belum diisi')}</div></div>
+ <div class="cardfoot"><span class="sub">${clean(m.location||rack?.location||'Lokasi Rack belum diisi')}</span><div class="actions"><button class="small ghost" onclick="openForm('mcb','${m.id}')">Edit</button><button class="small danger" onclick="removeItem('mcb','${m.id}')">Hapus</button></div></div></div>`;
 }
 
 const rackExpanded = window.__ttcRackExpanded || (window.__ttcRackExpanded = new Set());
@@ -3794,145 +3692,6 @@ function topologyDownloadExcel(){
   #app .source-inventory-header{align-items:flex-start;flex-direction:column}
   #app .source-inventory-toolbar{width:100%;justify-content:flex-start}
   #app .source-inventory-toolbar input{width:min(48%,300px);max-width:none}
-}
-</style>
-
-
-<style id="kemon-android-search-unified">
-/* Penyeragaman kolom pencarian khusus layar Android/ponsel; desktop tidak diubah. */
-@media (max-width: 600px) {
-  #app .sectionbar:has(.toolbar input[data-focus-key="main-search"]),
-  #app .sectionbar:has(.toolbar #coolingSearch),
-  #app .sectionbar:has(+ .toolbar #logSearch) {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    width: 100%;
-    min-width: 0;
-  }
-
-  #app .sectionbar:has(.toolbar input[data-focus-key="main-search"]) > div:first-child,
-  #app .sectionbar:has(.toolbar #coolingSearch) > div:first-child {
-    width: 100%;
-    min-width: 0;
-  }
-
-  #app .sectionbar:has(.toolbar input[data-focus-key="main-search"]) .toolbar,
-  #app .sectionbar:has(.toolbar #coolingSearch) .toolbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(108px, auto);
-    align-items: stretch;
-    gap: 8px;
-    width: 100%;
-    min-width: 0;
-  }
-
-  #app .toolbar input[data-focus-key="main-search"],
-  #app .toolbar #coolingSearch,
-  #app > .toolbar #logSearch {
-    flex: initial;
-    grid-column: 1;
-    width: 100%;
-    max-width: none;
-    min-width: 0;
-    min-height: 46px;
-    padding: 11px 13px 11px 42px;
-    border: 1px solid #385574;
-    border-radius: 12px;
-    outline: none;
-    color: #e8eef8;
-    background-color: #0c1727;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%238da8c5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: 14px center;
-    background-size: 18px 18px;
-    font-size: 14px;
-    line-height: 1.35;
-    box-shadow: inset 0 1px 2px #0003;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-
-  #app .toolbar input[data-focus-key="main-search"]:focus,
-  #app .toolbar #coolingSearch:focus,
-  #app > .toolbar #logSearch:focus {
-    border-color: #38bdf8;
-    box-shadow: 0 0 0 3px #38bdf826;
-  }
-
-  #app .toolbar input[data-focus-key="main-search"]::placeholder,
-  #app .toolbar #coolingSearch::placeholder,
-  #app > .toolbar #logSearch::placeholder {
-    color: #8296b0;
-    opacity: 1;
-  }
-
-  #app .sectionbar:has(.toolbar input[data-focus-key="main-search"]) .toolbar button,
-  #app .sectionbar:has(.toolbar #coolingSearch) .toolbar button {
-    grid-column: 2;
-    min-width: 0;
-    min-height: 46px;
-    padding: 7px 9px;
-    white-space: normal;
-    line-height: 1.2;
-  }
-
-  /* Pilihan AC/DC tampil sebagai dua kartu pilihan yang sejajar. */
-  #app .rebalance-tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
-    width: 100%;
-    margin: 0;
-  }
-  #app .rebalance-tabs button {
-    min-width: 0;
-    min-height: 68px;
-    padding: 12px 8px;
-    border: 1px solid #385574;
-    border-radius: 13px;
-    background: linear-gradient(145deg, #142941, #0d1b2d);
-    color: #dcecff;
-    font-size: 13px;
-    font-weight: 750;
-    line-height: 1.35;
-    white-space: normal;
-    box-shadow: 0 3px 10px #0003;
-  }
-  #app .rebalance-tabs button.primary {
-    border-color: #38a9df;
-    background: linear-gradient(145deg, #164b6a, #12344e);
-    color: #fff;
-    box-shadow: inset 0 0 0 1px #38a9df55, 0 4px 12px #0004;
-  }
-
-  /* Activity Log: pencarian satu baris, filter tanggal/kategori tetap mudah disentuh. */
-  #app > .toolbar:has(#logSearch) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    width: 100%;
-    min-width: 0;
-  }
-  #app > .toolbar:has(#logSearch) #logSearch {
-    grid-column: 1 / -1;
-  }
-  #app > .toolbar:has(#logSearch) select,
-  #app > .toolbar:has(#logSearch) input[type="date"] {
-    width: 100%;
-    min-width: 0;
-    min-height: 43px;
-    font-size: 12px;
-  }
-
-  /* Topology: kolom cari di atas, tombol ekspor/cetak berada di bawahnya. */
-  #app .sectionbar:has(.toolbar input[placeholder^="Cari UPS"]) .toolbar button {
-    flex: 1 1 calc(33.333% - 8px);
-    padding: 8px 6px;
-    font-size: 10px;
-    line-height: 1.25;
-  }
 }
 </style>
 
@@ -5323,7 +5082,12 @@ render();
    for(const [id,r] of remoteMap){
      const b=baseMap.get(id),l=localMap.get(id);
      const localChanged=(JSON.stringify(b)!==JSON.stringify(l));
-     if(localChanged && l!==undefined)merged.push(l);
+     const remoteChanged=(JSON.stringify(b)!==JSON.stringify(r));
+     // Jika Firebase berubah sejak baseline, perubahan cloud (termasuk dari
+     // Inventory Manager) harus menang atas salinan lokal Monitoring yang lama.
+     // Perubahan lokal yang belum terkirim tetap dipertahankan hanya jika cloud
+     // belum mengubah record tersebut.
+     if(localChanged && l!==undefined && !remoteChanged)merged.push(l);
      else merged.push(r);
    }
    cloudBaseline[key]=clone(remoteRows);
@@ -5550,14 +5314,18 @@ if ('serviceWorker' in navigator) {
 <script>
 /* Terapkan layout compact hanya pada Android + orientasi portrait. */
 (function(){
-  function updateAndroidPortraitClass(){
-    const android=/Android/i.test(navigator.userAgent);
+  function updateDeviceClasses(){
+    const ua=navigator.userAgent||'';
+    /* screen.width tetap mengacu pada layar fisik saat Chrome Android
+       mengaktifkan "Situs desktop", berbeda dari window.innerWidth. */
+    const handheld=/Android|iPhone|iPad|iPod/i.test(ua) || Math.min(screen.width||9999,screen.height||9999)<=600;
     const portrait=window.matchMedia('(orientation: portrait)').matches;
-    document.body.classList.toggle('android-portrait',android && portrait);
+    document.body.classList.toggle('kemon-handheld',handheld);
+    document.body.classList.toggle('android-portrait',/Android/i.test(ua) && portrait);
   }
-  updateAndroidPortraitClass();
-  window.addEventListener('resize',updateAndroidPortraitClass,{passive:true});
-  window.addEventListener('orientationchange',updateAndroidPortraitClass,{passive:true});
+  updateDeviceClasses();
+  window.addEventListener('resize',updateDeviceClasses,{passive:true});
+  window.addEventListener('orientationchange',updateDeviceClasses,{passive:true});
 })();
 </script>
 
@@ -5850,148 +5618,59 @@ if ('serviceWorker' in navigator) {
 </style>
 
 
-<style id="kemon-android-search-unified">
-/* Penyeragaman kolom pencarian khusus layar Android/ponsel; desktop tidak diubah. */
-@media (max-width: 600px) {
-  #app .sectionbar:has(.toolbar input[data-focus-key="main-search"]),
-  #app .sectionbar:has(.toolbar #coolingSearch),
-  #app .sectionbar:has(+ .toolbar #logSearch) {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    width: 100%;
-    min-width: 0;
-  }
 
-  #app .sectionbar:has(.toolbar input[data-focus-key="main-search"]) > div:first-child,
-  #app .sectionbar:has(.toolbar #coolingSearch) > div:first-child {
-    width: 100%;
-    min-width: 0;
-  }
-
-  #app .sectionbar:has(.toolbar input[data-focus-key="main-search"]) .toolbar,
-  #app .sectionbar:has(.toolbar #coolingSearch) .toolbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(108px, auto);
-    align-items: stretch;
-    gap: 8px;
-    width: 100%;
-    min-width: 0;
-  }
-
-  #app .toolbar input[data-focus-key="main-search"],
-  #app .toolbar #coolingSearch,
-  #app > .toolbar #logSearch {
-    flex: 1 1 100%;
-    width: 100%;
-    max-width: none;
-    min-width: 0;
-    min-height: 46px;
-    padding: 11px 13px 11px 42px;
-    border: 1px solid #385574;
-    border-radius: 12px;
-    outline: none;
-    color: #e8eef8;
-    background-color: #0c1727;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%238da8c5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: 14px center;
-    background-size: 18px 18px;
-    font-size: 14px;
-    line-height: 1.35;
-    box-shadow: inset 0 1px 2px #0003;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-
-  #app .toolbar input[data-focus-key="main-search"]:focus,
-  #app .toolbar #coolingSearch:focus,
-  #app > .toolbar #logSearch:focus {
-    border-color: #38bdf8;
-    box-shadow: 0 0 0 3px #38bdf826;
-  }
-
-  #app .toolbar input[data-focus-key="main-search"]::placeholder,
-  #app .toolbar #coolingSearch::placeholder,
-  #app > .toolbar #logSearch::placeholder {
-    color: #8296b0;
-    opacity: 1;
-  }
-
-  #app .sectionbar:has(.toolbar input[data-focus-key="main-search"]) .toolbar button,
-  #app .sectionbar:has(.toolbar #coolingSearch) .toolbar button {
-    grid-column: 2;
-    min-width: 0;
-    min-height: 46px;
-    padding: 7px 9px;
-    white-space: normal;
-    line-height: 1.2;
-  }
-
-  /* Pilihan AC/DC tampil sebagai dua kartu pilihan yang sejajar. */
-  #app .rebalance-tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
-    width: 100%;
-    margin: 0;
-  }
-  #app .rebalance-tabs button {
-    min-width: 0;
-    min-height: 68px;
-    padding: 12px 8px;
-    border: 1px solid #385574;
-    border-radius: 13px;
-    background: linear-gradient(145deg, #142941, #0d1b2d);
-    color: #dcecff;
-    font-size: 13px;
-    font-weight: 750;
-    line-height: 1.35;
-    white-space: normal;
-    box-shadow: 0 3px 10px #0003;
-  }
-  #app .rebalance-tabs button.primary {
-    border-color: #38a9df;
-    background: linear-gradient(145deg, #164b6a, #12344e);
-    color: #fff;
-    box-shadow: inset 0 0 0 1px #38a9df55, 0 4px 12px #0004;
-  }
-
-  /* Activity Log: pencarian satu baris, filter tanggal/kategori tetap mudah disentuh. */
-  #app > .toolbar:has(#logSearch) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    width: 100%;
-    min-width: 0;
-  }
-  #app > .toolbar:has(#logSearch) #logSearch {
-    grid-column: 1 / -1;
-  }
-  #app > .toolbar:has(#logSearch) select,
-  #app > .toolbar:has(#logSearch) input[type="date"] {
-    width: 100%;
-    min-width: 0;
-    min-height: 43px;
-    font-size: 12px;
-  }
-
-  /* Topology: kolom cari di atas, tombol ekspor/cetak berada di bawahnya. */
-  #app .sectionbar:has(.toolbar input[placeholder^="Cari UPS"]) .toolbar button {
-    flex: 1 1 calc(33.333% - 8px);
-    padding: 8px 6px;
-    font-size: 10px;
-    line-height: 1.25;
-  }
+<style id="kemon-device-layout-isolation">
+/* KEMON: perangkat HP tetap memakai layout HP walaupun browser Android
+   sedang meminta "Situs desktop" dan viewport CSS menjadi sangat lebar. */
+body.kemon-handheld #appShell,
+body.kemon-handheld #appShell>main.wrap,
+body.kemon-handheld #appShell>main.wrap>.hero,
+body.kemon-handheld #appShell>main.wrap>.hero>div,
+body.kemon-handheld #nav,
+body.kemon-handheld #crumb,
+body.kemon-handheld #app{
+  width:100%!important;max-width:100%!important;min-width:0!important;
 }
-
-
-/* KEMON: angka beban/arus lebih ringkas dan tidak terlalu tebal. */
-#app .metric b{font-size:13px;font-weight:600;}
-#app .phase-reading>strong{font-size:clamp(14px,1.8vw,17px);font-weight:650;}
-#app .survey-power-kpis strong{font-size:12px;font-weight:600;}
-#app .survey-kpi b{font-size:15px;font-weight:600;}
+body.kemon-handheld #appShell>.head,
+body.kemon-handheld #appHeader>.head{
+  width:100%!important;max-width:100%!important;
+}
+body.kemon-handheld #appHeader{padding:7px 10px!important}
+body.kemon-handheld #appHeader>.head{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;
+}
+body.kemon-handheld #appHeader .head-actions{
+  display:flex!important;width:100%!important;max-width:100%!important;margin:0!important;
+  padding:0 0 2px!important;justify-content:flex-start!important;overflow-x:auto!important;
+}
+body.kemon-handheld #appShell>main.wrap{padding:7px 13px 12px!important}
+body.kemon-handheld #appShell .hero{display:block!important;margin:0!important}
+body.kemon-handheld #app{display:block!important;max-height:calc(100dvh - 300px)!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important}
+body.kemon-handheld #app .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.kemon-handheld #app .source-grid,
+body.kemon-handheld #app .pdu-grid,
+body.kemon-handheld #app .mcb-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+body.kemon-handheld #app .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.kemon-handheld #app .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.kemon-handheld #app .rack-grid{grid-template-columns:minmax(0,1fr)!important}
+body.kemon-handheld #app .rack-card-scroll{height:calc(100dvh - 375px)!important;min-height:160px!important;max-height:none!important}
+body.kemon-handheld #app.rack-page{height:calc(100dvh - 300px)!important;max-height:calc(100dvh - 300px)!important}
+body.kemon-handheld #app.rack-page .rack-card-scroll{height:auto!important;min-height:0!important;max-height:none!important}
+body.kemon-handheld #app .source-inventory-header{flex-direction:column!important;align-items:stretch!important}
+body.kemon-handheld #app .source-inventory-toolbar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important}
+body.kemon-handheld #app .source-inventory-toolbar input{width:100%!important;max-width:none!important}
+body.kemon-handheld .topology-content .dist-tree{grid-template-columns:minmax(0,1fr)!important}
+body.kemon-handheld .topology-content .tree-children{grid-template-columns:minmax(0,1fr)!important}
+body.kemon-handheld .topology-content{padding:9px 8px 13px!important}
+body.kemon-handheld .topology-content .tree-toggle{min-height:54px!important;padding:10px!important}
+body.kemon-handheld .topology-content .topology-card-row{flex-wrap:wrap!important}
+body.kemon-handheld .login-screen.kemon-login{padding:17px 15px 13px!important}
+@media (min-width:601px){
+  body.kemon-handheld #app .rack-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:600px){
+  body.kemon-handheld #app .rack-grid{grid-template-columns:minmax(0,1fr)!important}
+}
 </style>
 
 </body>
