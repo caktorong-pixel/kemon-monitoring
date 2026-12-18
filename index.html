@@ -40,7 +40,7 @@ header{position:sticky;top:0;z-index:20;background:#0b1423ed;backdrop-filter:blu
 .brand .logo{background:transparent!important;border-radius:0!important;box-shadow:none!important;}
 .logo{width:39px;height:39px;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#4f46e5);display:grid;place-items:center;font-size:20px}
 .brand b{
-  font-family:'Exo 2',sans-serif;
+  font-family:"Exo 2",sans-serif;
   font-size:17px;
   font-weight:900;
   letter-spacing:.08em;
@@ -48,22 +48,9 @@ header{position:sticky;top:0;z-index:20;background:#0b1423ed;backdrop-filter:blu
   text-shadow:0 2px 8px rgba(229,9,20,.25);
 }
 .brand small{display:block;color:var(--muted);font-size:11px}
-.head-actions{
-  display:flex;
-  gap:7px;
-  flex-wrap:nowrap;
-  overflow-x:auto;
-  overflow-y:hidden;
-  white-space:nowrap;
-  max-width:100%;
-  padding:5px 0 10px;
-  -webkit-overflow-scrolling:touch;
-}
 
-.head-actions button{
-  flex:0 0 auto;
-  white-space:nowrap;
-}
+
+
 .wrap{max-width:1500px;margin:auto;padding:18px}.hero{display:flex;justify-content:space-between;gap:14px;align-items:flex-end;margin-bottom:16px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.hero h1{font-size:clamp(23px,4vw,34px);margin:4px 0}.hero p{color:var(--muted);margin:0}.nav{display:flex;gap:8px;overflow:auto;padding:4px 0 13px;margin-bottom:12px}.nav button{white-space:nowrap;border:1px solid var(--line);background:#101d30}.nav button.active{background:#123b58;border-color:#168ac0;color:#c9efff}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 18px}.stat,.panel,.card{background:linear-gradient(155deg,#15243a,#101a2b);border:1px solid var(--line);border-radius:15px}.stat{padding:13px}.stat span{color:var(--muted);font-size:11px}.stat strong{display:block;font-size:23px;margin-top:3px}.sectionbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 12px}.sectionbar h2{margin:0;font-size:18px}.sectionbar p{margin:3px 0 0;color:var(--muted);font-size:12px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar input,.toolbar select,.field input,.field select{background:#0c1727;border:1px solid #30435e;color:var(--txt);border-radius:9px;padding:10px;min-width:0}.toolbar input{width:min(260px,55vw)}
@@ -74,15 +61,15 @@ header{position:sticky;top:0;z-index:20;background:#0b1423ed;backdrop-filter:blu
 .notice{padding:11px 13px;border-radius:10px;background:#132e42;border:1px solid #1e526f;color:#bcecff;font-size:12px;margin:12px 0}.warn{background:#382b18;border-color:#6c5124;color:#ffdfa2}
 footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:580px){header{padding:10px}.wrap{padding:13px}.head{align-items:flex-start}.brand b{font-size:12px}.head-actions button{padding:8px;font-size:11px}.hero{display:block}.hero .toolbar{margin-top:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:10px;border-radius:12px}.card h3{font-size:13px}.metrics{gap:5px}.metric{padding:6px}.metric b{font-size:12px}.metric small{font-size:9px}.actions button{font-size:10px;padding:6px}.cardfoot{align-items:flex-start;flex-direction:column}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.sourcecols{grid-template-columns:1fr}.stats .stat strong{font-size:19px}}
+@media(max-width:580px){header{padding:10px}.wrap{padding:13px}.head{align-items:flex-start}.brand b{font-size:12px}.hero{display:block}.hero .toolbar{margin-top:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:10px;border-radius:12px}.card h3{font-size:13px}.metrics{gap:5px}.metric{padding:6px}.metric b{font-size:12px}.metric small{font-size:9px}.actions button{font-size:10px;padding:6px}.cardfoot{align-items:flex-start;flex-direction:column}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.sourcecols{grid-template-columns:1fr}.stats .stat strong{font-size:19px}}
 
 .login-screen{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 20% 0%,#173b5d 0,#0b1220 55%)}
 /* Pastikan elemen yang disembunyikan oleh status login benar-benar tidak dirender. */
 [hidden]{display:none!important}
 .login-card{width:min(440px,100%);padding:30px;background:linear-gradient(155deg,#172a43,#101a2b);border:1px solid #31516f;border-radius:22px;box-shadow:0 24px 80px #0008}
 .login-mark{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,#0ea5e9,#4f46e5);margin-bottom:20px}
-.login-card h1{font-size:clamp(22px,5vw,29px);margin:7px 0}.login-card p{color:var(--muted);margin:0 0 22px}.login-card label{display:block;font-size:12px;font-weight:700;color:#b7c9df;margin:13px 0 6px}.login-card input{width:100%;padding:13px;background:#0c1727;border:1px solid #30435e;color:var(--txt);border-radius:10px}.login-submit{width:100%;margin-top:20px;padding:14px}.login-card small{display:block;text-align:center;color:#8194ad;margin-top:18px}.login-card #loginMessage{font-size:12px;color:#fda4af;margin-top:12px;overflow-wrap:anywhere}.user-strip{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 18px;background:#10243a;border-bottom:1px solid var(--line);color:#b8cce3;font-size:11px}.user-strip b{color:#e8f4ff}.occ-value{font-weight:900}.occ-green{color:#4ade80!important}.occ-yellow{color:#facc15!important}.occ-red{color:#fb7185!important}.occ-track{height:6px;background:#26364b;border-radius:10px;overflow:hidden;margin-top:7px}.occ-track i{display:block;height:100%;border-radius:10px}.occ-track .occ-green{background:#22c55e}.occ-track .occ-yellow{background:#eab308}.occ-track .occ-red{background:#ef4444}
-@media(max-width:580px){.login-card{padding:23px}.user-strip{padding:9px 12px}}
+.login-card h1{font-size:clamp(22px,5vw,29px);margin:7px 0}.login-card p{color:var(--muted);margin:0 0 22px}.login-card label{display:block;font-size:12px;font-weight:700;color:#b7c9df;margin:13px 0 6px}.login-card input{width:100%;padding:13px;background:#0c1727;border:1px solid #30435e;color:var(--txt);border-radius:10px}.login-submit{width:100%;margin-top:20px;padding:14px}.login-card small{display:block;text-align:center;color:#8194ad;margin-top:18px}.login-card #loginMessage{font-size:12px;color:#fda4af;margin-top:12px;overflow-wrap:anywhere}.occ-value{font-weight:900}.occ-green{color:#4ade80!important}.occ-yellow{color:#facc15!important}.occ-red{color:#fb7185!important}.occ-track{height:6px;background:#26364b;border-radius:10px;overflow:hidden;margin-top:7px}.occ-track i{display:block;height:100%;border-radius:10px}.occ-track .occ-green{background:#22c55e}.occ-track .occ-yellow{background:#eab308}.occ-track .occ-red{background:#ef4444}
+@media(max-width:580px){.login-card{padding:23px}}
 
 
 .dist-tree{display:grid;gap:10px}.dist-node{border:1px solid #31445f;border-left:3px solid #168ac0;background:#101d30;border-radius:12px;padding:12px;margin-bottom:9px;min-width:0}.dist-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.dist-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.dist-link{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0 12px;padding:8px;border:1px dashed #38516d;border-radius:8px}.dist-link small{color:var(--muted);margin-right:auto}
@@ -120,7 +107,7 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 .power-node{display:flex;align-items:center;gap:9px;width:100%;min-width:0;text-align:left;padding:9px 10px;border:1px solid #344a66;border-radius:9px;background:#17283e;color:#e8f3ff;cursor:pointer;transition:opacity .18s,border-color .18s,box-shadow .18s,background .18s}
 .power-node-icon{flex:0 0 25px;width:25px;height:25px;display:grid;place-items:center;border-radius:7px;background:#263c56;font-size:13px}.power-node-copy{display:grid;gap:2px;min-width:0}.power-node-copy b{font-size:12px;overflow-wrap:anywhere}.power-node-copy small{font-size:10px;color:#9fb2c9;overflow-wrap:anywhere}.power-node-extra{margin-left:auto;font-size:9px;color:#b8cce3;letter-spacing:.06em}
 .power-node.is-lit{border-color:var(--trace-color,var(--flow));box-shadow:0 0 0 1px color-mix(in srgb,var(--flow) 45%,transparent),0 0 13px color-mix(in srgb,var(--flow) 25%,transparent);background:#1b3048}.power-node.is-selected{outline:2px solid var(--trace-color,var(--flow));outline-offset:2px}.power-node.is-dim{opacity:.78;filter:grayscale(.85);border-color:#465365}.power-node.is-lit{opacity:1;filter:none}.ac-system .power-node.is-lit{--trace-color:#ef5555}.dc-system .power-source-card.dc-feed-a .power-node.is-lit{--trace-color:#ef5555}.dc-system .power-source-card.dc-feed-b .power-node.is-lit,.dc-system .power-source-card.dc-feed-b .power-node.is-selected{--trace-color:#438cf4}.power-node.is-lit{box-shadow:0 0 0 1px color-mix(in srgb,var(--trace-color,var(--flow)) 45%,transparent),0 0 13px color-mix(in srgb,var(--trace-color,var(--flow)) 25%,transparent)}
-.power-source-head>.power-node{border-width:1px;border-left:4px solid #8793a3;background:#1a2d45}.power-source-summary,.power-pdu-summary{display:block;list-style:none;cursor:pointer}.power-source-summary::-webkit-details-marker,.power-pdu-summary::-webkit-details-marker{display:none}.power-source-summary>.power-node,.power-pdu-summary>.power-node{margin:0}.power-source-summary:after,.power-pdu-summary:after{content:'＋';float:right;color:#aab7c7;font-size:12px;margin-top:-31px;margin-right:7px;pointer-events:none}.power-source-card[open]>.power-source-summary:after,.power-expand-pdu[open]>.power-pdu-summary:after{content:'−'}.power-expand-pdu{border:0;background:transparent;padding:0}.power-pdu-children{padding-top:5px}.power-source-downstream{position:relative;margin:9px 0 0 12px;padding:4px 0 0 17px;border-left:2px solid color-mix(in srgb,var(--flow) 75%,#31445f)}.power-trunk{display:none}.power-pdu-list{display:grid;gap:9px}.power-pdu-row{position:relative;min-width:0}.power-connector{position:absolute;left:-18px;top:20px;width:17px;height:2px;background:var(--flow);opacity:.85}.power-pdu-block{min-width:0}.power-branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin:8px 0 2px 11px;padding:8px 0 0 12px;border-left:2px solid color-mix(in srgb,var(--flow) 55%,#31445f)}.power-branch{min-width:0;position:relative}.power-mcb-wrap:before{content:"";position:absolute;left:-13px;top:21px;width:11px;height:2px;background:var(--flow)}.power-endpoints{display:grid;gap:5px;margin:6px 0 0 12px;padding-left:10px;border-left:1px dashed color-mix(in srgb,var(--flow) 55%,#31445f)}.power-endpoints .power-node{padding:7px 8px;background:#101f32}.power-empty{font-size:11px;color:var(--muted);padding:9px 11px;border:1px dashed #31445f;border-radius:8px;margin:5px 0}
+.power-source-head>.power-node{border-width:1px;border-left:4px solid #8793a3;background:#1a2d45}.power-source-summary,.power-pdu-summary{display:block;list-style:none;cursor:pointer}.power-source-summary::-webkit-details-marker,.power-pdu-summary::-webkit-details-marker{display:none}.power-source-summary>.power-node,.power-pdu-summary>.power-node{margin:0}.power-source-summary:after,.power-pdu-summary:after{content:"＋";float:right;color:#aab7c7;font-size:12px;margin-top:-31px;margin-right:7px;pointer-events:none}.power-source-card[open]>.power-source-summary:after,.power-expand-pdu[open]>.power-pdu-summary:after{content:"−"}.power-expand-pdu{border:0;background:transparent;padding:0}.power-pdu-children{padding-top:5px}.power-source-downstream{position:relative;margin:9px 0 0 12px;padding:4px 0 0 17px;border-left:2px solid color-mix(in srgb,var(--flow) 75%,#31445f)}.power-trunk{display:none}.power-pdu-list{display:grid;gap:9px}.power-pdu-row{position:relative;min-width:0}.power-connector{position:absolute;left:-18px;top:20px;width:17px;height:2px;background:var(--flow);opacity:.85}.power-pdu-block{min-width:0}.power-branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin:8px 0 2px 11px;padding:8px 0 0 12px;border-left:2px solid color-mix(in srgb,var(--flow) 55%,#31445f)}.power-branch{min-width:0;position:relative}.power-mcb-wrap:before{content:"";position:absolute;left:-13px;top:21px;width:11px;height:2px;background:var(--flow)}.power-endpoints{display:grid;gap:5px;margin:6px 0 0 12px;padding-left:10px;border-left:1px dashed color-mix(in srgb,var(--flow) 55%,#31445f)}.power-endpoints .power-node{padding:7px 8px;background:#101f32}.power-empty{font-size:11px;color:var(--muted);padding:9px 11px;border:1px dashed #31445f;border-radius:8px;margin:5px 0}
 .legacy-distribution{margin:12px 0;border:1px solid #2b405c;border-radius:12px;background:#0d1929}.legacy-distribution>summary{padding:12px 14px;cursor:pointer;color:#c6d7eb;font-size:12px;font-weight:700}.legacy-distribution-content{padding:0 10px 12px;border-top:1px solid #2b405c}.legacy-distribution-content .sectionbar{margin-top:10px}.legacy-distribution-content .stats{margin:10px 0}
 @media(max-width:580px){.power-system-section{padding:10px}.power-source-list{grid-template-columns:minmax(0,1fr)}.power-count{font-size:9px}.power-section-title h3{font-size:14px}.power-branches{grid-template-columns:minmax(0,1fr)}}
 
@@ -145,8 +132,8 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 .topology-dropdown{border:1px solid var(--line);border-radius:12px;background:#101d30;margin:10px 0;overflow:hidden}
 .topology-dropdown>summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px;cursor:pointer;list-style:none;font-weight:800;color:#dcecff}
 .topology-dropdown>summary::-webkit-details-marker{display:none}
-.topology-dropdown>summary:after{content:'＋';font-size:18px;color:var(--cyan);margin-left:auto}
-.topology-dropdown[open]>summary:after{content:'−'}
+.topology-dropdown>summary:after{content:"＋";font-size:18px;color:var(--cyan);margin-left:auto}
+.topology-dropdown[open]>summary:after{content:"−"}
 .topology-dropdown>summary small{font-size:11px;font-weight:500;color:var(--muted)}
 .topology-content{padding:0 10px 12px;border-top:1px solid #263750}
 .distribution-node{padding:8px;margin-bottom:7px}
@@ -283,14 +270,9 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 
 
 /* Status sinkronisasi database bersama */
-.cloud-status{
-  display:block;
-  width:100%;box-sizing:border-box;padding:7px clamp(14px,2vw,28px);
-  font-size:12px;color:#b9e7ff;background:rgba(14,165,233,.09);
-  border-bottom:1px solid rgba(56,189,248,.22)
-}
-.cloud-status[data-state="ok"]{color:#86efac;background:rgba(34,197,94,.08)}
-.cloud-status[data-state="error"]{color:#fca5a5;background:rgba(239,68,68,.08)}
+
+
+
 
 
 /* Electrical Distribution: satu trunk vertikal, cabang horizontal, hover hanya pada jalur terpilih. */
@@ -616,9 +598,9 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 
 /* KEMON DEVELOP LOGIN DESIGN */
 :root{
-  --kel-red:#e50914;
+  --kel-red:#22d3ee;
   --kel-orange:#ff302d;
-  --kel-navy:#080a0f;
+  --kel-navy:#071827;
 }
 
 .login-screen.kemon-login{
@@ -634,7 +616,7 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
   overflow-x:hidden;
   padding:45px 24px 24px;
   color:#f5f5f5;
-  background:#08090d url('./assets/kemon-login-bg.svg') center/cover no-repeat;
+  background:#08090d url("./assets/kemon-login-bg.svg") center/cover no-repeat;
 }
 
 .login-screen.kemon-login:before{
@@ -660,7 +642,7 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
   width:150px;
   max-width:35vw;
   height:auto;
-  filter:drop-shadow(0 10px 22px rgba(229,9,20,.35));
+  filter:drop-shadow(0 10px 22px rgba(34,211,238,.22));
 }
 
 .kemon-login .kemon-wordmark strong{
@@ -674,7 +656,7 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 .kemon-login .kemon-wordmark .kemon-develop{
   display:block;
   margin-top:5px;
-  color:#ed1c24;
+  color:#22d3ee;
   font-size:clamp(18px,3vw,28px);
   font-weight:800;
   letter-spacing:.45em;
@@ -696,7 +678,7 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 }
 
 .kemon-login .kemon-wordmark small b{
-  color:#ed1c24;
+  color:#22d3ee;
 }
 
 /* LOGIN PANEL */
@@ -714,9 +696,9 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
   box-sizing:border-box;
   padding:42px 46px;
   background:linear-gradient(145deg,rgba(17,18,23,.97),rgba(8,9,13,.97));
-  border:1px solid rgba(229,9,20,.65);
+  border:1px solid rgba(34,211,238,.52);
   border-radius:28px;
-  box-shadow:0 20px 60px #000b,0 0 28px rgba(229,9,20,.10);
+  box-shadow:0 20px 60px #000b,0 0 28px rgba(34,211,238,.09);
 }
 
 /* LOGIN TITLE */
@@ -733,9 +715,9 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
   flex-shrink:0;
   display:grid;
   place-items:center;
-  border:1px solid #ed1c24;
+  border:1px solid #22d3ee;
   border-radius:20px;
-  color:#ed1c24;
+  color:#22d3ee;
   font-size:36px;
 }
 
@@ -774,8 +756,8 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 }
 
 .kemon-input-wrap:focus-within{
-  border-color:#ed1c24;
-  box-shadow:0 0 0 3px rgba(229,9,20,.12);
+  border-color:#22d3ee;
+  box-shadow:0 0 0 3px rgba(34,211,238,.14);
 }
 
 .kemon-input-wrap>span{
@@ -805,14 +787,14 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
   width:100%;
   min-height:76px;
   margin-top:32px;
-  border:1px solid #ff3038;
+  border:1px solid #22d3ee;
   border-radius:16px;
-  background:linear-gradient(100deg,#c90012,#ff2029);
+  background:linear-gradient(105deg,#0891b2,#0d9488 58%,#14b8a6);
   color:#fff;
   font-size:23px;
   font-weight:800;
   letter-spacing:.12em;
-  box-shadow:0 8px 28px rgba(229,9,20,.25);
+  box-shadow:0 8px 28px rgba(8,145,178,.24);
 }
 
 .kemon-login-card .login-submit:active{
@@ -864,7 +846,7 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 
 .kemon-feature b{
   display:block;
-  color:#ed1c24;
+  color:#22d3ee;
   font-size:14px;
 }
 
@@ -885,7 +867,7 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
 }
 
 .kemon-copyright span{
-  color:#ed1c24;
+  color:#22d3ee;
 }
 
 /* TABLET */
@@ -1258,7 +1240,7 @@ footer{color:#70839d;font-size:11px;text-align:center;padding:25px}
    Class .android-portrait dipasang oleh JS berdasarkan UA + portrait.
    ========================================================== */
 @media (max-width: 600px) and (orientation: portrait) {
-  body.android-portrait header#appHeader { padding: 8px 10px; }
+  
   body.android-portrait .head {
     align-items: center;
     gap: 8px;
@@ -1278,7 +1260,7 @@ body.android-portrait .logo img {
   height: 40px;
 }
   body.android-portrait .brand b {
-  font-family: 'Oxanium', sans-serif;
+  font-family: "Oxanium", sans-serif;
   font-size: 14px;
   font-weight: 800;
   letter-spacing: .07em;
@@ -1294,30 +1276,13 @@ body.android-portrait .brand small {
   line-height: 1.2;
 }
   body.android-portrait .brand small { font-size: 9px; line-height: 1.2; }
-  body.android-portrait .head-actions {
-    gap: 5px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    max-width: 58%;
-    padding-bottom: 1px;
-    scrollbar-width: none;
-  }
-  body.android-portrait .head-actions::-webkit-scrollbar { display:none; }
-  body.android-portrait .head-actions button {
-    flex: 0 0 auto;
-    min-height: 34px;
-    padding: 7px 9px;
-    font-size: 10px;
-    border-radius: 9px;
-  }
+  
+  
+  
 
-  body.android-portrait .user-strip {
-    min-height: 36px;
-    padding: 7px 10px;
-    font-size: 9px;
-  }
-  body.android-portrait .user-strip button { min-height: 29px; padding: 5px 8px; }
-  body.android-portrait #cloudStatus { font-size: 9px !important; padding: 7px 10px !important; }
+  
+  
+  
 
   body.android-portrait .wrap {
     padding: 8px 10px 10px;
@@ -1460,15 +1425,15 @@ body.android-portrait .brand small {
 .survey-rack-accordion{width:100%;border:1px solid #30435e;border-radius:10px;background:#0c1727;overflow:hidden}
 .survey-rack-accordion>summary{display:flex;align-items:center;gap:9px;padding:11px 12px;cursor:pointer;list-style:none;font-size:12px;font-weight:800;color:#dcecff}
 .survey-rack-accordion>summary::-webkit-details-marker{display:none}
-.survey-rack-accordion>summary:after{content:'＋';margin-left:auto;color:#38bdf8;font-size:16px}
-.survey-rack-accordion[open]>summary:after{content:'−'}
+.survey-rack-accordion>summary:after{content:"＋";margin-left:auto;color:#38bdf8;font-size:16px}
+.survey-rack-accordion[open]>summary:after{content:"−"}
 .survey-rack-selected-count{margin-left:auto;color:#8bdcff;font-size:11px;font-weight:700}
 .survey-rack-accordion[open] .survey-rack-selected-count{margin-left:0}
 .survey-rack-accordion .survey-rack-picks{border:0;border-top:1px solid #263750;border-radius:0;padding:10px}
 .survey-rack-pick{background:#132238;min-width:0}
 .survey-rack-pick:has(input:checked){border-color:#168ac0;background:#12334b}
 .survey-rack-pick b{overflow-wrap:anywhere}
-.survey-device-row{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:10px;padding:10px;margin-bottom:8px;border:1px solid #263750;border-radius:10px;background:#0c1727}@media(max-width:580px){.survey-device-row{grid-template-columns:1fr}}\n
+.survey-device-row{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:10px;padding:10px;margin-bottom:8px;border:1px solid #263750;border-radius:10px;background:#0c1727}@media(max-width:580px){.survey-device-row{grid-template-columns:1fr}}
 /* COMPACT ENTERPRISE DASHBOARD — desktop/PC only. Mobile/Android rules stay untouched. */
 @media (min-width:901px){
   :root{--pc-ui-scale:1}
@@ -1477,7 +1442,7 @@ body.android-portrait .brand small {
   .head{max-width:1720px;gap:10px}
   .brand{gap:8px}
   .brand b{
-  font-family:'Orbitron',sans-serif;
+  font-family:"Orbitron",sans-serif;
   font-size:17px;
   font-weight:900;
   letter-spacing:.08em;
@@ -1550,7 +1515,7 @@ body.android-portrait .brand small {
   .wrap{padding:12px}
   #app .source-grid,#app .pdu-grid,#app .mcb-grid,#app .rack-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .topology-content .dist-tree{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .head-actions button{padding:6px 8px}
+  
 }
 @media (min-width:1200px) and (max-width:1599px){
   #app .source-grid,#app .pdu-grid,#app .mcb-grid,#app .rack-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -1618,9 +1583,9 @@ body.android-portrait .brand small {
   .brand .logo{width:42px;height:42px;min-width:42px;flex-basis:42px}
   .brand .logo img{width:34px;height:34px}
   .brand b{font-size:16px}
-  .head-actions button{padding:8px 12px;font-size:12px}
-  .user-strip{padding:7px 28px;font-size:11px}
-  .cloud-status{padding:6px 28px;font-size:11px}
+  
+  
+  
   .wrap{max-width:1720px;margin:0 auto;padding:22px 30px 28px}
   .hero{align-items:center;margin:8px 0 18px}
   .hero h1{font-size:29px;letter-spacing:-.025em}
@@ -1723,7 +1688,7 @@ body.android-portrait .brand small {
   .power-node-copy small{font-size:9px!important}
   .power-node-icon{width:24px!important;height:24px!important}
   .head{padding:10px 22px!important}
-  .head-actions button{padding:7px 10px!important;font-size:11px!important}
+  
 }
 @media (min-width:1251px) and (max-width:1600px){
   .topology-content .dist-tree{grid-template-columns:repeat(3,minmax(0,1fr))!important}
@@ -2068,6 +2033,36 @@ font-size:11px;}
 }
 </style>
 
+<style id="kemon-header-clean-single-source">
+/* Header KEMON: satu aturan responsif; indikator selalu sejajar di depan email. */
+#appHeader{width:100%;box-sizing:border-box;padding:8px 12px;background:#0b1423ed;border-bottom:1px solid var(--line);}
+#appHeader>.head{max-width:1720px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;min-width:0;}
+#appHeader .kemon-header-title{flex:0 0 auto;min-width:0;}
+#appHeader .head-actions{display:flex;flex:1 1 auto;align-items:center;justify-content:flex-start;gap:6px;min-width:0;max-width:100%;margin:0;padding:0 0 2px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+#appHeader .head-actions::-webkit-scrollbar{display:none;}
+#appHeader .head-actions>button{flex:0 0 auto;min-height:31px;padding:6px 9px;font-size:11px;white-space:nowrap;}
+#appHeader #userInfo.user-strip{display:inline-flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-self:flex-start;align-items:center!important;justify-content:flex-start!important;gap:8px;width:max-content!important;max-width:100%;min-width:0;min-height:30px;height:auto;margin:0;padding:5px 9px;background:#10243a;border:1px solid var(--line);border-radius:9px;box-sizing:border-box;overflow:hidden;white-space:nowrap;}
+#appHeader #userInfo[hidden],#appHeader #cloudStatus[hidden]{display:none!important;}
+#appHeader #userInfo>span{display:inline-flex!important;flex:0 0 auto;align-items:center!important;min-width:0;margin:0;padding:0;}
+#appHeader #userEmail{display:inline-block;max-width:min(70vw,260px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.2;font-weight:600;color:#e8f4ff;}
+#appHeader #cloudStatus.cloud-status{display:inline-block;position:static;flex:0 0 7px;width:7px;min-width:7px;height:7px;padding:0;margin:0;border:0;border-radius:50%;background:#22c55e;color:transparent;font-size:0;line-height:0;overflow:hidden;box-shadow:0 0 6px rgba(34,197,94,.7);}
+#appHeader #cloudStatus[data-state="error"]{background:#ef4444;box-shadow:0 0 6px rgba(239,68,68,.7);}
+#appHeader #cloudStatus[data-state="info"]{background:#f59e0b;box-shadow:0 0 6px rgba(245,158,11,.7);}
+@media(max-width:900px){
+ #appHeader{padding:7px 10px;}
+ #appHeader>.head{flex-direction:column;align-items:stretch;gap:6px;width:100%;}
+ #appHeader .kemon-header-title{width:100%;min-height:26px;}
+ #appHeader .head-actions{flex:0 0 auto;width:100%;max-width:100%;justify-content:flex-start;gap:5px;margin:0;padding:0 0 2px;}
+ #appHeader .head-actions>button{min-height:30px;padding:6px 8px;font-size:10px;}
+ #appHeader #userInfo.user-strip{align-self:flex-start;display:inline-flex!important;flex-direction:row!important;flex-wrap:nowrap!important;width:max-content!important;max-width:100%;min-height:30px;padding:5px 9px;}
+ #appHeader #userEmail{max-width:calc(100vw - 65px);font-size:10px;}
+}
+@media(min-width:901px){
+ #appHeader{padding:7px 18px;}
+ #appHeader>.head{gap:7px 12px;}
+ #appHeader .head-actions{justify-content:flex-end;}
+}
+</style>
 </head>
 <body>
 
@@ -2147,15 +2142,28 @@ font-size:11px;}
 
 </section>
  
-<div id="userInfo" class="user-strip" hidden><span>LOGIN SEBAGAI <b id="userEmail"></b></span><button id="logoutButton" class="ghost small" type="button">↪ Logout</button></div>
-<div id="cloudStatus" class="cloud-status" hidden role="status">☁ Menghubungkan ke database...</div>
-<header id="appHeader"><div class="head">
-<div style="display:flex;flex-direction:column;align-items:flex-start;flex:0 0 auto">
-<b>KEMON</b>
-<small style="display:block;margin-top:2px;font-size:10px;color:#8faec8">Monitoring System</small>
+
+<header id="appHeader">
+  <div class="head">
+<div class="kemon-header-title" style="display:flex;flex-direction:column;align-items:flex-start;flex:0 0 auto">
+  <b style="display:block;color:#00E5FF;transform:scaleX(2.0);transform-origin:left center">KEMON</b>
+  <small style="display:block;margin-top:2px;font-size:10px;color:#00BFFF;transform:scaleX(1.3);transform-origin:left center">Monitoring System</small>
 </div>
-<div class="head-actions"><button class="ghost small" onclick="openDownloadDialog()">⇩ Download</button><button class="ghost small" onclick="exportHTML()">⇩ Export HTML</button><button class="ghost small" onclick="exportData()">⇩ Backup</button><button class="ghost small" onclick="document.getElementById('importFile').click()">⇧ Import</button><button class="ghost small" onclick="showHelp()">Panduan</button><input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)"></div>
-</div></header>
+    <div class="head-actions">
+      <button class="ghost small" onclick="openDownloadDialog()">⇩ Download</button>
+      <button class="ghost small" onclick="exportHTML()">⇩ Export HTML</button>
+      <button class="ghost small" onclick="exportData()">⇩ Backup</button>
+      <button class="ghost small" onclick="document.getElementById('importFile').click()">⇧ Import</button>
+      <button class="ghost small" onclick="showHelp()">Panduan</button>
+      <button id="logoutButton" class="ghost small" type="button">↪ Logout</button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+    </div>
+    <div id="userInfo" class="user-strip" hidden>
+      <span id="cloudStatus" class="cloud-status cloud-indicator" hidden role="status" aria-label="Status koneksi cloud"></span>
+      <span><b id="userEmail"></b></span>
+    </div>
+  </div>
+</header>
 <div id="appShell" hidden>
 <main class="wrap">
  <div class="hero"><div>
@@ -2367,9 +2375,9 @@ function fmt(v,d=1){return num(v).toFixed(d)}
 function stat(label,value){return `<div class="stat"><span>${label}</span><strong>${value}</strong></div>`}
 function phaseReadings(s){
  return `<div class="phase-readings">
-  <div class="phase-reading phase-r"><b>R</b><strong>${fmt(s.R)}</strong><small>A</small></div>
-  <div class="phase-reading phase-s"><b>S</b><strong>${fmt(s.S)}</strong><small>A</small></div>
-  <div class="phase-reading phase-t"><b>T</b><strong>${fmt(s.T)}</strong><small>A</small></div>
+  <div class="phase-reading phase-r"><b>R</b><strong>${fmt(s.R,1)}</strong><small>A</small></div>
+  <div class="phase-reading phase-s"><b>S</b><strong>${fmt(s.S,1)}</strong><small>A</small></div>
+  <div class="phase-reading phase-t"><b>T</b><strong>${fmt(s.T,1)}</strong><small>A</small></div>
  </div>`;
 }
 function metrics(s,cap,voltage,unit='kVA'){let occ=acOccupancy(s,cap,voltage,unit);return `<div class="metrics"><div class="metric phase-r"><small><span class="phase-key"><i class="phase-dot r"></i>R</span></small><b>${fmt(s.R)} A</b></div><div class="metric phase-s"><small><span class="phase-key"><i class="phase-dot s"></i>S</span></small><b>${fmt(s.S)} A</b></div><div class="metric phase-t"><small><span class="phase-key"><i class="phase-dot t"></i>T</span></small><b>${fmt(s.T)} A</b></div></div>${occMarkup(occ)}<div class="sub" style="margin-top:6px">${imbalanceMarkup(s)}</div>` }
@@ -2506,7 +2514,7 @@ ${tab('DC','⎓ DC · Rectifier')}
    if(pick.kind==='MOVE'){usedMcbs.add(pick.c.m.id);usedSlots.add(pick.c.slot.id)}else{usedMcbs.add(pick.c.a.id);usedMcbs.add(pick.c.b.id)}
   }
   const selected=upsList.map(x=>`<option value="${clean(x.id)}" ${x.id===selectedId?'selected':''}>${clean(x.name)}</option>`).join('');
-  const phases=s=>['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],2)}</strong><small>A</small></div>`).join('');
+  const phases=s=>['R','S','T'].map(p=>`<div class="phase-reading phase-${p.toLowerCase()}"><b>${p}</b><strong>${fmt(s[p],1)}</strong><small>A</small></div>`).join('');
   const select=`<div class="panel" style="padding:14px;margin-bottom:12px"><label for="balanceUpsSelect">Pilih UPS</label><select id="balanceUpsSelect" style="width:100%;max-width:520px;padding:10px;border-radius:8px;background:#101d30;color:#e8f1fb;border:1px solid var(--line)" onchange="window.ttcBalanceSelectedUPS=this.value;window.ttcBalanceSimulation=null;render()">${selected}</select></div>`;
   const sim=window.ttcBalanceSimulation;
   const chosen=sim?.mode==='AC'&&sim.upsId===selectedId&&sim.kind!=='SWAP'?best.find(c=>c.m.id===sim.mcbId&&c.slot.id===sim.slotId):null;
@@ -2970,7 +2978,6 @@ function renderHome(root){
  ${homeTile('⌘','TOPOLOGY','Peta hubungan sumber listrik','topology','topology')}
  ${homeTile('＋','SURVEY PENAMBAHAN','Simulasi before / after UPS & Rectifier','survey','survey')}
  </div>
- <div class="notice">Occupancy ditampilkan pada UPS, IPDU, Rectifier, DCPDU, dan MCB. Warna: hijau 0–35%, kuning >35–<40%, merah ≥40%. Untuk DC, tegangan wajib diisi dan ditampilkan pada kartu. Data contoh awal dapat diedit atau diganti dengan data inventori aktual.</div>
  <div class="sectionbar"><div><h2>Ringkasan data</h2><p>Jumlah item yang tersimpan pada browser ini.</p></div></div>
  <div class="panel" style="padding:14px"><div class="sub">Total perangkat dengan Source A atau B: <b style="color:var(--txt)">${data.devices.filter(x=>x.sourceA||x.sourceB).length}</b> · Rack terdaftar: <b style="color:var(--txt)">${data.racks.length}</b> · MCB belum ditentukan fase: <b style="color:var(--txt)">${data.mcbs.filter(m=>m.system==='AC'&&m.type==='1P'&&!m.phase).length}</b></div></div>`;
 }
@@ -3084,7 +3091,19 @@ function renderMcbs(sys){
  let arr=mcbSort(data.mcbs.filter(m=>memberIds.has(m.parentId)));
  const a=members.find(x=>x.dualSourceRole==='A')||members[0],b=members.find(x=>x.dualSourceRole==='B');
  const heading=sys==='AC'&&members.length>1?`MCB · ${clean(a.dualSourceName||a.name)}`:`MCB · ${clean(p.name)}`;
- const mcbColumn=(member,role)=>{const list=arr.filter(m=>m.parentId===member.id);return `<section class="dual-mcb-column ${role==='A'?'dual-a':'dual-b'}"><h3>SOURCE ${role}</h3><div class="dual-mcb-grid">${list.map(m=>`<div class="dual-mcb-item">${mcbCard(m,sys)}</div>`).join('')||'<div class="empty">Belum ada MCB</div>'}</div></section>`};
+ 
+const mcbColumn=(member,role)=>{
+ const list=arr.filter(m=>m.parentId===member.id);
+ const slot=(member.sourceSlot||role||'A')==='B'?'B':'A';
+
+ return `<section class="dual-mcb-column ${role==='A'?'dual-a':'dual-b'}">
+  <h3>SOURCE ${slot}</h3>
+  <div class="dual-mcb-grid">
+   ${list.map(m=>`<div class="dual-mcb-item">${mcbCard(m,sys,slot)}</div>`).join('')||'<div class="empty">Belum ada MCB</div>'}
+  </div>
+ </section>`;
+};
+
  const dualLayout=sys==='AC'&&b?`<div class="dual-mcb-columns">${mcbColumn(a,'A')}${mcbColumn(b,'B')}</div>`:`<div class="grid mcb-grid">${arr.map(m=>mcbCard(m,sys)).join('')||'<div class="empty">Belum ada MCB pada '+clean(p.name)+'.</div>'}</div>`;
  document.getElementById('app').innerHTML=`<div class="sectionbar"><div><div class="eyebrow">${sys} · CIRCUIT BREAKER</div><h2>${heading}</h2><p>MCB Source A dan Source B tetap terpisah dan dihitung dari IPDU asal masing-masing.</p></div><div class="toolbar"><button class="ghost" onclick="openBulkMcbForm()">＋ MCB Masal</button><button class="primary" onclick="openForm('mcb')">＋ Tambah MCB</button></div></div><div class="inventory-list-scroll">${dualLayout}</div>`;
 }
@@ -3130,7 +3149,7 @@ function createBulkMcbs(sys,parentId,fd){
  logActivity('ADD','MCB MASAL',`${generated.length} MCB · ${pdu.name}`,null,{parentId,numbers:generated.map(m=>m.number),mcbType:sys==='AC'?String(fd.get('bulkMcbType')||'1P'):'DC',phaseSequence:sys==='AC'&&String(fd.get('bulkMcbType')||'1P')==='1P'?'R/S/T':(sys==='AC'?'R/S/T bersamaan':'Tidak berlaku untuk DC')});
  save();closeModal();renderMcbs(sys);
 }
-function mcbCard(m,sys){
+function mcbCard(m,sys,role){
  let dev=byId(data.devices,m.deviceId)||data.devices.find(d=>d.sourceA===m.id||d.sourceB===m.id||(d.sourceAIds||[]).includes(m.id)||(d.sourceBIds||[]).includes(m.id));
  const manualRackName=String(m.rackName||'').trim();
  // Nama Rack yang tersimpan langsung pada MCB adalah nilai terbaru.
@@ -3684,7 +3703,36 @@ function topologyDownloadExcel(){
  const headers=Object.keys(rows[0]||{'Jenis':'','Nama Perangkat':'','Induk / Jalur Utama':'','Input Tambahan':'','Kapasitas':'','Satuan':'','Lokasi':'','ID':''});
  const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const table=`<table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${headers.map(h=>`<td>${esc(r[h])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
- const blob=new Blob(['\ufeff',`<html><head><meta charset="utf-8"></head><body>${table}
+ const blob=new Blob(['\ufeff',`<html><head><meta charset="utf-8">
+<style id="kemon-logout-in-actions-final">
+/* Logout satu baris dengan Download/Export/Backup/Import/Panduan.
+   Kartu akun (email + status cloud) tetap terpisah di baris berikutnya. */
+
+
+
+
+
+
+
+
+
+
+
+@media(max-width:900px){
+ 
+ 
+ 
+ 
+ 
+ 
+}
+@media(min-width:901px){
+ 
+ 
+ 
+}
+</style>
+</head><body>${table}
 <style>
 /* KEMON Data Center palette: cool cyan + teal, keeping power-source and phase colors intact */
 .login-screen.kemon-login{--kemon-accent:#22d3ee;--kemon-accent2:#14b8a6;--kemon-glow:rgba(34,211,238,.18)}
@@ -3723,6 +3771,41 @@ function topologyDownloadExcel(){
   #app .source-inventory-toolbar input{width:min(48%,300px);max-width:none}
 }
 </style>
+
+
+<style id="kemon-unified-header-actions">
+/* Header terpadu: tombol aksi, email, indikator cloud, dan logout rata kanan. */
+
+
+
+
+
+
+
+
+
+
+
+/* Android / layar sempit: brand di atas, semua kontrol di bawah dan rata kanan. */
+@media(max-width:900px){
+  
+  
+  
+  
+  
+  
+  
+}
+
+/* PC: brand kiri, seluruh kelompok tombol rapat di kanan. */
+@media(min-width:901px){
+  
+  
+  
+}
+</style>
+
+
 
 </body></html>`],{type:'application/vnd.ms-excel;charset=utf-8'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='TTC_BSD_Topology.xls';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
@@ -4000,28 +4083,28 @@ function renderTopology(root){
  .topology-editor-panel>.toolbar button{width:100%;justify-self:stretch}
 }.topology-editor-panel h3{margin:0 0 10px;color:#dcecff;font-size:14px}.topology-panel-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}.topology-delete-panel{white-space:nowrap}.topology-panel-location{font-size:11px;color:#a8c5e8;margin:3px 0 5px 10px}
 /* ===== KEMON DEVELOP LOGIN — FINAL VISUAL MATCH ===== */
-.login-screen.kemon-login{min-height:100svh;padding:34px clamp(18px,4vw,44px) 28px;justify-content:flex-start;gap:0;background:radial-gradient(ellipse at 50% 25%,rgba(30,32,43,.42),transparent 55%),linear-gradient(180deg,#08090d 0%,#08090d 70%,#090a0f 100%);position:relative;isolation:isolate}
-.login-screen.kemon-login:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(132deg,transparent 0 10%,rgba(229,9,20,.9) 10.12%,transparent 10.35% 89.6%,rgba(229,9,20,.8) 89.8%,transparent 90%),linear-gradient(48deg,transparent 0 8%,rgba(229,9,20,.45) 8.12%,transparent 8.3% 91%,rgba(229,9,20,.5) 91.15%,transparent 91.35%),repeating-linear-gradient(135deg,transparent 0 110px,rgba(255,255,255,.018) 111px,transparent 113px);opacity:.8}
-.login-screen.kemon-login:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(135deg,transparent 0 16%,rgba(30,35,45,.36) 16.1% 16.3%,transparent 16.4%),linear-gradient(225deg,transparent 0 16%,rgba(30,35,45,.36) 16.1% 16.3%,transparent 16.4%),radial-gradient(circle at 5% 48%,#ed1c24 0 2px,transparent 3px),radial-gradient(circle at 95% 48%,#ed1c24 0 2px,transparent 3px);opacity:.7}
+.login-screen.kemon-login{min-height:100svh;padding:34px clamp(18px,4vw,44px) 28px;justify-content:flex-start;gap:0;background:radial-gradient(ellipse at 50% 25%,rgba(8,145,178,.18),transparent 58%),linear-gradient(180deg,#071827 0%,#081522 70%,#06111d 100%);position:relative;isolation:isolate}
+.login-screen.kemon-login:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(132deg,transparent 0 10%,rgba(34,211,238,.62) 10.12%,transparent 10.35% 89.6%,rgba(20,184,166,.58) 89.8%,transparent 90%),linear-gradient(48deg,transparent 0 8%,rgba(34,211,238,.30) 8.12%,transparent 8.3% 91%,rgba(20,184,166,.30) 91.15%,transparent 91.35%),repeating-linear-gradient(135deg,transparent 0 110px,rgba(255,255,255,.018) 111px,transparent 113px);opacity:.8}
+.login-screen.kemon-login:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(135deg,transparent 0 16%,rgba(30,35,45,.36) 16.1% 16.3%,transparent 16.4%),linear-gradient(225deg,transparent 0 16%,rgba(30,35,45,.36) 16.1% 16.3%,transparent 16.4%),radial-gradient(circle at 5% 48%,#22d3ee 0 2px,transparent 3px),radial-gradient(circle at 95% 48%,#22d3ee 0 2px,transparent 3px);opacity:.7}
 .kemon-login .kemon-brand-lockup{max-width:900px;margin:8px auto 44px;gap:12px}
-.kemon-login .kemon-logo-large{width:190px;max-width:34vw;filter:drop-shadow(0 10px 24px rgba(229,9,20,.3))}
+.kemon-login .kemon-logo-large{width:190px;max-width:34vw;filter:drop-shadow(0 10px 24px rgba(34,211,238,.22))}
 .kemon-login .kemon-wordmark strong{font-size:clamp(42px,6vw,66px);letter-spacing:.12em}
 .kemon-login .kemon-wordmark .kemon-develop{font-size:clamp(20px,3vw,30px);letter-spacing:.43em;margin-top:6px}
 .kemon-login .kemon-wordmark small{font-size:clamp(11px,1.5vw,14px);letter-spacing:.2em;margin-top:16px}
 .kemon-login .kemon-wordmark small+small{margin-top:8px;font-size:clamp(10px,1.3vw,13px)}
 .kemon-login-center{max-width:830px;width:100%;margin:0 auto}
-.login-card.kemon-login-card{width:100%;padding:48px 46px;border-radius:30px;background:linear-gradient(145deg,rgba(16,17,22,.97),rgba(7,8,12,.98));border:1px solid rgba(229,9,20,.72);box-shadow:0 22px 65px #000b,0 0 32px rgba(229,9,20,.1)}
+.login-card.kemon-login-card{width:100%;padding:48px 46px;border-radius:30px;background:linear-gradient(145deg,rgba(16,17,22,.97),rgba(7,8,12,.98));border:1px solid rgba(34,211,238,.52);box-shadow:0 22px 65px #000b,0 0 32px rgba(34,211,238,.09)}
 .kemon-login-title{gap:26px;margin-bottom:32px}
 .kemon-lock{width:84px;height:84px;border-radius:22px;font-size:0;position:relative}
-.kemon-lock:before{content:"";width:28px;height:31px;display:block;border:3px solid #ed1c24;border-radius:5px;position:absolute;top:34px}
-.kemon-lock:after{content:"";width:17px;height:17px;display:block;border:3px solid #ed1c24;border-bottom:0;border-radius:12px 12px 0 0;position:absolute;top:22px}
+.kemon-lock:before{content:"";width:28px;height:31px;display:block;border:3px solid #22d3ee;border-radius:5px;position:absolute;top:34px}
+.kemon-lock:after{content:"";width:17px;height:17px;display:block;border:3px solid #22d3ee;border-bottom:0;border-radius:12px 12px 0 0;position:absolute;top:22px}
 .kemon-login-title h2{font-size:34px;letter-spacing:.04em}
 .kemon-login-title p{font-size:17px}
 .kemon-login-card label{font-size:17px;margin:22px 0 12px}
 .kemon-input-wrap{min-height:82px;padding:0 24px;gap:20px;border-radius:17px;background:rgba(5,6,10,.86);border-color:#383941}
 .kemon-input-wrap>span{font-size:27px}
 .kemon-login-card .kemon-input-wrap input{padding:18px 0;font-size:21px}
-.kemon-login-card .login-submit{min-height:82px;margin-top:34px;border-radius:17px;font-size:25px;letter-spacing:.12em;background:linear-gradient(100deg,#c90012,#ff2029);box-shadow:0 8px 28px rgba(229,9,20,.28)}
+.kemon-login-card .login-submit{min-height:82px;margin-top:34px;border-radius:17px;font-size:25px;letter-spacing:.12em;background:linear-gradient(105deg,#0891b2,#0d9488 58%,#14b8a6);border:1px solid rgba(34,211,238,.55);box-shadow:0 8px 28px rgba(8,145,178,.24)}
 .kemon-login-foot{margin-top:30px;padding-top:23px;font-size:16px}
 .kemon-feature-strip{max-width:850px;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:54px auto 0}
 .kemon-feature{justify-content:center;gap:13px;padding:7px 10px;border-right:1px solid rgba(255,255,255,.16)}
@@ -4031,7 +4114,7 @@ function renderTopology(root){
 .kemon-feature small{font-size:14px;line-height:1.5}
 .kemon-copyright{margin:40px auto 0;font-size:15px}
 .kemon-password-toggle{flex:0 0 auto;background:transparent!important;border:0!important;color:#85858d!important;padding:8px!important;font-size:23px!important;min-width:42px;box-shadow:none!important}
-.kemon-password-toggle:hover{color:#ed1c24!important}
+.kemon-password-toggle:hover{color:#22d3ee!important}
 @media(max-width:900px){.login-screen.kemon-login{padding:28px 22px 24px}.kemon-login .kemon-brand-lockup{margin-bottom:34px}.kemon-login .kemon-logo-large{width:160px}.login-card.kemon-login-card{padding:38px 34px}.kemon-feature-strip{margin-top:40px}}
 @media(max-width:620px){
 .login-screen.kemon-login{padding:25px 18px 22px}
@@ -5040,7 +5123,9 @@ render();
  const clone=x=>JSON.parse(JSON.stringify(x??null));
  const setCloudStatus=(message,state='info')=>{
    cloudStatus.hidden=false;
-   cloudStatus.textContent=(state==='ok'?'● ':state==='error'?'! ':'☁ ')+message;
+   cloudStatus.textContent=(state==='ok'?'●':state==='error'?'●':'●');
+   cloudStatus.title=message;
+   cloudStatus.setAttribute('aria-label',message);
    cloudStatus.dataset.state=state;
  };
  const stopCloud=()=>{
@@ -5144,7 +5229,7 @@ render();
 
  async function startRealtimeSync(user){
    stopCloud();
-   setCloudStatus('Menghubungkan ke Firestore...', 'info');
+setCloudStatus('', 'info');
    const metaRef=window.ttcFirestore.doc(db,'sharedInventory','main');
    try{
      const meta=await window.ttcFirestore.getDoc(metaRef);
@@ -5393,16 +5478,7 @@ if ('serviceWorker' in navigator) {
 })();
 </script>
 
-<style id="kemon-desktop-logout-alignment">
-/* PC: Logout satu baris dengan Download, Backup, Import, dan Panduan.
-   Android/mobile tetap memakai posisi user-strip seperti sebelumnya. */
-@media (min-width:901px){
-  .head-actions{align-items:center;justify-content:flex-end;gap:7px}
-  .head-actions #logoutButton{padding:7px 10px!important;font-size:11px!important;border-color:#40516a!important;color:#dce8f7!important}
-  .head-actions #logoutButton:hover{border-color:#38bdf8!important;color:#fff!important}
-  #userInfo{min-height:0;padding:0 28px!important;font-size:11px}
-}
-
+<style>
 .activity-pager{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:9px 0 12px}
 .activity-pager .toolbar{align-items:center}
 
@@ -5492,23 +5568,6 @@ if ('serviceWorker' in navigator) {
  .kemon-copyright{margin-top:12px;font-size:9px}
 }
 </style>
-<script>
-(function(){
-  const logout=document.getElementById('logoutButton');
-  const actions=document.querySelector('#appHeader .head-actions');
-  const strip=document.getElementById('userInfo');
-  if(!logout||!actions||!strip)return;
-  function placeLogout(){
-    if(window.matchMedia('(min-width:901px)').matches){
-      if(logout.parentElement!==actions) actions.appendChild(logout);
-    }else if(logout.parentElement!==strip){
-      strip.appendChild(logout);
-    }
-  }
-  placeLogout();
-  window.addEventListener('resize',placeLogout,{passive:true});
-})();
-</script>
 
 
 <style>
@@ -5584,13 +5643,13 @@ if ('serviceWorker' in navigator) {
 <style id="kemon-header-spacing-refinement">
 /* Header ringkas: PC satu baris, HP dua baris yang rapat. */
 @media (min-width:901px){
-  #appHeader{padding:6px 18px!important}
-  #appHeader>.head{width:100%;max-width:none;margin:0;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;min-height:38px}
-  #appHeader>.head>div:first-child{flex:0 0 auto}
-  #appHeader .head-actions{display:flex;flex:0 1 auto;max-width:calc(100% - 150px);margin-left:auto;align-items:center;justify-content:flex-end;gap:6px;padding:0;overflow-x:auto;overflow-y:hidden}
-  #appHeader .head-actions button{flex:0 0 auto;min-height:30px;padding:6px 9px;font-size:11px}
-  #userInfo{min-height:31px;padding:4px 18px!important}
-  #cloudStatus{padding:4px 18px!important;font-size:11px}
+  
+  
+  
+  
+  
+  
+  
   #appShell>main.wrap{padding:9px 18px 14px!important}
   #appShell .hero{margin:0!important;gap:0}
   #appShell .nav{gap:7px;padding:2px 0 6px;margin:0 0 6px}
@@ -5599,14 +5658,14 @@ if ('serviceWorker' in navigator) {
   #app{padding-top:0}
 }
 @media (max-width:900px){
-  #appHeader{padding:7px 10px!important}
-  #appHeader>.head{display:flex;flex-direction:column;align-items:stretch;gap:5px;max-width:100%;width:100%}
-  #appHeader>.head>div:first-child{min-height:30px}
-  #appHeader .head-actions{display:flex;width:100%;max-width:100%;margin:0;padding:0 0 2px;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
-  #appHeader .head-actions::-webkit-scrollbar{display:none}
-  #appHeader .head-actions button{flex:0 0 auto;min-height:31px;padding:6px 8px;font-size:10px}
-  #userInfo{padding:6px 10px!important;min-height:32px}
-  #cloudStatus{padding:5px 10px!important;font-size:10px}
+  
+  
+  
+  
+  
+  
+  
+  
   #appShell>main.wrap{padding-top:7px}
   #appShell .hero{margin:0!important}
   #appShell .nav{padding:2px 0 7px;margin:0 0 7px;gap:6px}
@@ -5678,18 +5737,10 @@ body.kemon-handheld #crumb,
 body.kemon-handheld #app{
   width:100%!important;max-width:100%!important;min-width:0!important;
 }
-body.kemon-handheld #appShell>.head,
-body.kemon-handheld #appHeader>.head{
-  width:100%!important;max-width:100%!important;
-}
-body.kemon-handheld #appHeader{padding:7px 10px!important}
-body.kemon-handheld #appHeader>.head{
-  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;
-}
-body.kemon-handheld #appHeader .head-actions{
-  display:flex!important;width:100%!important;max-width:100%!important;margin:0!important;
-  padding:0 0 2px!important;justify-content:flex-start!important;overflow-x:auto!important;
-}
+
+
+
+
 body.kemon-handheld #appShell>main.wrap{padding:7px 13px 12px!important}
 body.kemon-handheld #appShell .hero{display:block!important;margin:0!important}
 body.kemon-handheld #app{display:block!important;max-height:calc(100dvh - 300px)!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important}
@@ -5773,6 +5824,56 @@ body.kemon-handheld .login-screen.kemon-login{padding:17px 15px 13px!important}
   #appShell>main.wrap{padding-top:10px!important;padding-bottom:10px!important}
   #app .stats .stat span{font-size:10px!important}
 }
+/* FONT REBALANCING - LEBIH TIPIS */
+#app .balance-side .phase-reading strong{
+  font-weight:500 !important;
+}
+
+
+/* KEMON - Compact account bar Android & Desktop */
+
+
+
+
+
+
+
+
+
+</style>
+
+<style id="kemon-header-layout-final-fix">
+/* FIX HEADER: kelompok tombol dan akun dipisah agar tidak saling menekan. */
+
+
+
+
+
+
+
+
+
+
+
+@media(max-width:900px){
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+}
+@media(min-width:901px){
+  
+  
+  
+}
+/* Atribut hidden tetap menjadi prioritas saat belum login / status belum tersedia. */
+
 </style>
 
 </body>
