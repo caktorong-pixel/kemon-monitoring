@@ -3848,7 +3848,7 @@ function mcbCard(m,sys,role){
    <div class="sub pac-mcb-voltage">Volt: <b>${pdu?.voltage??'—'} V</b></div>
    <div class="pac-mcb-spec"><div><span>KAP</span><b>${m.capacity??'—'} ${clean(m.capacityUnit||'A')}</b></div></div>
    <div class="pac-phase-readings">${phaseHtml}</div>
-   <div class="pac-mcb-service"><b>Ne.Id</b><div>▸ ${clean(m.deviceName||dev?.name||'Belum diisi')}</div></div>
+   <div class="pac-mcb-service"><b>Perangkat / Service</b><div>▸ ${clean(m.deviceName||dev?.name||'Belum diisi')}</div></div>
    <div class="pac-mcb-containment">Lokasi: <b>${clean(m.containment||rack?.containment||'—')}</b></div>
    <div class="cardfoot"><span class="sub">${clean(m.location||rack?.location||pdu?.location||'Lokasi belum diisi')}</span><div class="actions"><button class="small ghost" onclick="openForm('mcb','${m.id}')">Edit</button><button class="small danger" onclick="removeItem('mcb','${m.id}')">Hapus</button></div></div>
   </div>`;
@@ -5182,7 +5182,7 @@ function openForm(type,id=''){
    +formField('Perangkat / Service (opsional)','deviceName',item.deviceName||linked?.name,'text',null,false,false)
    +formField('Containment (opsional)','containment',item.containment||rack?.containment,'text',null,false,false);
  }
- if(type==='rack'){fields+=(id?formField('Nama Rack','name',item.name,'text',null,false,true):'')+formField('Koordinat Rack','coordinate',item.coordinate,'text',null,false,true)+formField('Containment','containment',item.containment,'text',null,false,true)+formField('Lantai','location',item.location,'text',null,false,true)+formField('Kapasitas Rack (U)','capacityU',item.capacityU||item.heightU||62,'number',null,false,true)+formField('Kapasitas MCB Rack Source A (A)','mcbCapacityA',item.mcbCapacityA,'number',null,true)+formField('Kapasitas MCB Rack Source B (A)','mcbCapacityB',item.mcbCapacityB,'number',null,true);}
+ if(type==='rack'){fields+=formField('Koordinat Rack','coordinate',item.coordinate,'text',null,false,true)+formField('Containment','containment',item.containment,'text',null,false,true)+formField('Lantai','location',item.location,'text',null,false,true)+formField('Kapasitas Rack (U)','capacityU',item.capacityU||item.heightU||62,'number',null,false,true)+formField('Kapasitas MCB Rack Source A (A)','mcbCapacityA',item.mcbCapacityA,'number',null,true)+formField('Kapasitas MCB Rack Source B (A)','mcbCapacityB',item.mcbCapacityB,'number',null,true);}
  if(type==='device'){const selectedRack=byId(data.racks,item.rackId||pendingDeviceRackId),isRackQuickAdd=!id&&!!pendingDeviceRackId;fields+=formField('Nama perangkat / service','name',item.name,'text',null,true,true)+formField('Status perangkat','status',item.status||'on','text',[{value:'on',label:'ON — Aktif'},{value:'off',label:'OFF — Tidak aktif'}]);if(isRackQuickAdd){fields+=`<div class="field full"><label>Rack tujuan</label><input value="${clean(selectedRack?.name||'')}" disabled><input type="hidden" name="rackId" value="${clean(selectedRack?.id||'')}"></div>`+`<div class="field"><label>Posisi U terpilih</label><input name="position" value="${clean(pendingDeviceStartU)}" readonly></div><input type="hidden" name="heightU" value="1">`;}else{fields+=formField('Rack','rackId',item.rackId,'text',data.racks.map(r=>({value:r.id,label:r.name+' · '+(r.location||'Lantai —')})),false,true)+formField('Posisi mulai (U)','position',item.position||'','text',null,false,true)+`<div class="field"><label>Tinggi perangkat (U)</label><input name="heightU" type="text" inputmode="numeric" list="heightUOptions" pattern="[0-9]+" value="${clean(item.heightU||1)}" required><datalist id="heightUOptions"><option value="1"><option value="2"><option value="4"><option value="8"></datalist></div>`+formField('Catatan','notes',item.notes,'text',null,true);}}
  document.getElementById('modalBody').innerHTML=`<h2>${title}</h2><form id="editForm"><div class="formgrid">${fields}</div><div class="hint">${type==='device'?'Perangkat mengikuti konfigurasi jalur daya Rack. Source A/B tidak perlu dipilih ulang.':'Kolom bertanda * wajib diisi.'}</div><div class="modalfoot"><button type="button" class="ghost" onclick="closeModal()">Batal</button><button class="primary" type="submit">Simpan</button></div></form>`;
  if(type==='device'){const hu=document.querySelector('#editForm [name="heightU"]');if(hu)hu.addEventListener('input',updateRackRecommendations);}
@@ -5585,7 +5585,7 @@ function exportActivityLog(){
 function downloadBlob(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 function openDownloadDialog(){
  const choices=[
-  ['inventory','Data Inventory','Ringkasan Rack, Rack Tanpa Service, dan Master Inventori'],
+  ['inventory','Data Inventory','Ringkasan Rack dan Rack Tanpa Service'],
   ['rackservice','Rack & Service','Detail kapasitas U, occupancy Rack, posisi perangkat, dan status ON/OFF'],
   ['ac','AC Power','UPS, IPDU, dan MCB sistem AC'],
   ['dc','DC Power','Rectifier, DCPDU, dan MCB sistem DC'],
@@ -5607,79 +5607,100 @@ function runSelectedDownload(){
 function exportExcel(selection){
  selection=Array.isArray(selection)&&selection.length?selection:['inventory','ac','dc','activity','distribution'];
  const includeInventory=selection.includes('inventory'),includeRackService=selection.includes('rackservice'),includeAC=selection.includes('ac'),includeDC=selection.includes('dc'),includeActivity=selection.includes('activity'),includeDistribution=selection.includes('distribution');
+ if(window.XLSX){
+ const wb=XLSX.utils.book_new();
  const allMcbs=data.mcbs||[],groups=new Map();
- // Identitas Rack tetap dipertahankan, tetapi setiap lantai dari IPDU/DCPDU menjadi grup terpisah.
- // Prioritas lokasi: IPDU/DCPDU -> UPS/Rectifier induk -> lokasi Rack.
+ const rackForExport=m=>{
+  let r=byId(data.racks,rackIdForMcb(m));
+  if(r)return r;
+  const name=String(m.rackName||m.coordinate||'').trim();
+  if(!name)return null;
+  const matches=(data.racks||[]).filter(x=>
+   String(x.coordinate||x.name||'').trim().toLowerCase()===name.toLowerCase()
+  );
+  return matches.length===1?matches[0]:{
+   id:'mcb-rack:'+name.toLowerCase()+'|'+String(m.containment||'').toLowerCase(),
+   name,coordinate:String(m.coordinate||name),containment:m.containment||'',
+   location:m.location||''
+  };
+ };
  const mcbFloor=m=>{
   const p=byId(data.ipdus,m.parentId)||byId(data.dcpdus,m.parentId);
-  const u=p&&(byId(data.ups,p.parentId)||byId(data.rectifiers,p.parentId));
-  return String(p?.location||u?.location||byId(data.racks,rackIdForMcb(m))?.location||'Lokasi belum diisi').trim();
+  const source=p&&(byId(data.ups,p.parentId)||byId(data.rectifiers,p.parentId));
+  return String(p?.location||source?.location||rackForExport(m)?.location||m.location||'Lokasi belum diisi').trim();
  };
  allMcbs.forEach(m=>{
-  const linkedDevice=deviceForMcb(m),rack=byId(data.racks,rackIdForMcb(m));if(!rack)return;
+  const rack=rackForExport(m);if(!rack)return;
   const floor=mcbFloor(m);
-  const rackIdentity=String(rack.id||[rack.name,rack.containment,rack.coordinate].join('|'));
-  const key=rackIdentity+'|FLOOR|'+floor.toLocaleLowerCase('id-ID');
-  if(!groups.has(key))groups.set(key,{rack,floor,A:[],B:[],devices:new Set(),hasService:false});
-  const g=groups.get(key);(m.sourceSlot==='B'?g.B:g.A).push(m);
-  const d=linkedDevice||byId(data.devices,m.deviceId);if(d?.name){g.devices.add(d.name);g.hasService=true;}
+  const key=[rack.id||rack.coordinate||rack.name,rack.containment||m.containment||'',floor].join('|').toLowerCase();
+  if(!groups.has(key))groups.set(key,{rack,floor,A:[],B:[],services:new Set(),hasService:false,totalLoad:0});
+  const g=groups.get(key);
+  (m.sourceSlot==='B'?g.B:g.A).push(m);
+  const d=deviceForMcb(m)||byId(data.devices,m.deviceId);
+  const service=String(d?.name||m.deviceName||'').trim();
+  if(service&&service!=='-'&&service.toLowerCase()!=='none'){g.services.add(service);g.hasService=true;}
+  g.totalLoad+=m.type==='3P'?num(m.loadR)+num(m.loadS)+num(m.loadT):num(m.load);
  });
- const unique=arr=>[...new Map(arr.map(x=>[x.id,x])).values()];
+ const unique=arr=>[...new Map(arr.map(x=>[x.id||JSON.stringify(x),x])).values()];
  const aggregate=items=>{
-  items=unique(items);const ups=[],pdus=[],mcbs=[],capsByUnit={};let load=0;
+  items=unique(items);const pdus=[],numbers=[],units={};let load=0;
   items.forEach(m=>{
-   const p=byId(data.ipdus,m.parentId)||byId(data.dcpdus,m.parentId),u=p&&(byId(data.ups,p.parentId)||byId(data.rectifiers,p.parentId));
-   if(u?.name&&!ups.includes(u.name))ups.push(u.name);if(p?.name&&!pdus.includes(p.name))pdus.push(p.name);
-   if(m.number&&!mcbs.includes(m.number))mcbs.push(m.number);
-   const unit=m.capacityUnit||'A';capsByUnit[unit]=(capsByUnit[unit]||0)+num(m.capacity);
+   const p=byId(data.ipdus,m.parentId)||byId(data.dcpdus,m.parentId);
+   if(p?.name)pdus.push(p.name);
+   if(m.number)numbers.push(m.number);
+   const unit=m.capacityUnit||'A';units[unit]=(units[unit]||0)+num(m.capacity);
    load+=m.type==='3P'?num(m.loadR)+num(m.loadS)+num(m.loadT):num(m.load);
   });
-  const unitKeys=Object.keys(capsByUnit).filter(k=>capsByUnit[k]!==0).sort();
-  const cap=unitKeys.length===0?'':unitKeys.length===1?`${fmt(capsByUnit[unitKeys[0]],2)} ${unitKeys[0]}`:unitKeys.map(k=>`${fmt(capsByUnit[k],2)} ${k}`).join(' + ');
-  // Occupancy hanya dihitung untuk kapasitas A; A dan kVA tidak pernah dijumlahkan/dikonversi di sini.
-  const occ=unitKeys.length===1&&unitKeys[0]==='A'&&capsByUnit.A>0?load/capsByUnit.A*100:'';
-  return {ups:naturalSort(ups).join('/'),pdus:naturalSort(pdus).join('/'),mcbs:naturalSort(mcbs).join('/'),cap,load:load||'',occ};
+  const keys=Object.keys(units).filter(k=>units[k]!==0).sort();
+  return {
+   pdu:naturalSort(pdus).join('/'),
+   mcb:naturalSort(numbers).join('/'),
+   cap:keys.length===0?'':keys.length===1?`${fmt(units[keys[0]],2)} ${keys[0]}`:keys.map(k=>`${fmt(units[k],2)} ${k}`).join(' + '),
+   load:load||'',
+   occ:keys.length===1&&keys[0]==='A'&&units.A>0?load/units.A*100:''
+  };
  };
- const out=[...groups.values()].filter(g=>g.hasService).map(g=>{const a=aggregate(g.A),b=aggregate(g.B),r=g.rack;return {
-  'LVMDP':'','TOB':'','Location':g.floor||r.location||'','Containment':r.containment||'','Koordinat Rack':r.coordinate||r.name||'',
-  'UPS A':a.ups,'IPDU A':a.pdus,'MCB NUMB A':a.mcbs,'KAP MCB A':a.cap,'Load A':a.load,
-  'UPS B':b.ups,'IPDU B':b.pdus,'MCB NUMB B':b.mcbs,'KAP MCB B':b.cap,'Load B':b.load,
-  'Occ Power A (%)':a.occ,'OCC Power B (%)':b.occ,'Service Perangkat':naturalSort([...g.devices]).join(' / ')
- };}).sort((a,b)=>naturalCompare(a.Location,b.Location)||naturalCompare(a.Containment,b.Containment)||naturalCompare(a['Koordinat Rack'],b['Koordinat Rack']));
- // Header dan urutan kolom mengikuti template Excel asli.
- const headers=['LVMDP','TOB','Location','Containment','Koordinat Rack','UPS A','IPDU A','MCB NUMB','KAP MCB','Load A','UPS B','IPDU B','MCB NUMB','KAP MCB','Load B','Occ Power A (%)','OCC Power B (%)','Service Perangkat'];
- if(window.XLSX){
-  const wb=XLSX.utils.book_new();
-  const ws=XLSX.utils.aoa_to_sheet([headers,...out.map(r=>[r.LVMDP,r.TOB,r.Location,r.Containment,r['Koordinat Rack'],r['UPS A'],r['IPDU A'],r['MCB NUMB A'],r['KAP MCB A'],r['Load A'],r['UPS B'],r['IPDU B'],r['MCB NUMB B'],r['KAP MCB B'],r['Load B'],r['Occ Power A (%)'],r['OCC Power B (%)'],r['Service Perangkat']])]);
-  ws['!cols']=headers.map(h=>({wch:Math.max(14,h.length+3)}));if(includeInventory)XLSX.utils.book_append_sheet(wb,ws,'Ringkasan Rack');
-  // Rack tanpa Service: mencakup Rack ber-MCB tanpa perangkat dan Rack kosong tanpa MCB.
-  const noServiceRows=[];const knownNoService=new Set();
-  [...groups.values()].filter(g=>!g.hasService).forEach(g=>{const r=g.rack;knownNoService.add(r.id);noServiceRows.push({Lokasi:g.floor||r.location||'',Containment:r.containment||'',Koordinat:r.coordinate||r.name||'', 'Nama Rack':r.name||'', 'Jumlah MCB':unique([...g.A,...g.B]).length, 'Nomor MCB':naturalSort(unique([...g.A,...g.B]),x=>x.number).map(x=>x.number).join(' / '), 'Service':'Belum ada'});});
-  (data.racks||[]).filter(r=>!knownNoService.has(r.id)&&!(data.devices||[]).some(d=>d.rackId===r.id)).forEach(r=>noServiceRows.push({Lokasi:r.location||'',Containment:r.containment||'',Koordinat:r.coordinate||r.name||'', 'Nama Rack':r.name||'', 'Jumlah MCB':0, 'Nomor MCB':'', 'Service':'Belum ada — Rack kosong / belum mendapat suplai'}));
-  noServiceRows.sort((a,b)=>naturalCompare(a.Lokasi,b.Lokasi)||naturalCompare(a.Containment,b.Containment)||naturalCompare(a.Koordinat,b.Koordinat));
-  if(includeInventory)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(noServiceRows),'Rack Tanpa Service');
-  // Master Inventori mencakup seluruh perangkat, termasuk yang belum terhubung.
-  const master=[];
-  (data.ups||[]).forEach(x=>master.push({Kategori:'UPS',Nama:x.name||'',Induk:'',Kapasitas:x.capacity??'',Satuan:x.capacityUnit||x.unit||'kVA',Tegangan:x.voltage||'',Lokasi:x.location||'',Rack:'',Containment:'',Source:'',Nomor:'',Phase:'',Load:'',Catatan:''}));
-  (data.rectifiers||[]).forEach(x=>master.push({Kategori:'Rectifier',Nama:x.name||'',Induk:'',Kapasitas:x.capacity??'',Satuan:x.capacityUnit||x.unit||'A',Tegangan:x.voltage||'',Lokasi:x.location||'',Rack:'',Containment:'',Source:'',Nomor:'',Phase:'',Load:'',Catatan:''}));
-  (data.ipdus||[]).forEach(x=>master.push({Kategori:'IPDU',Nama:x.name||'',Induk:byId(data.ups,x.parentId)?.name||'',Kapasitas:x.capacity??'',Satuan:x.capacityUnit||'kVA',Tegangan:x.voltage||'',Lokasi:x.location||byId(data.ups,x.parentId)?.location||'',Rack:'',Containment:'',Source:'',Nomor:'',Phase:'',Load:'',Catatan:''}));
-  (data.dcpdus||[]).forEach(x=>master.push({Kategori:'DCPDU',Nama:x.name||'',Induk:byId(data.rectifiers,x.parentId)?.name||'',Kapasitas:x.capacity??'',Satuan:x.capacityUnit||'A',Tegangan:x.voltage||'',Lokasi:x.location||byId(data.rectifiers,x.parentId)?.location||'',Rack:'',Containment:'',Source:'',Nomor:'',Phase:'',Load:'',Catatan:''}));
-  allMcbs.forEach(x=>{const p=byId(data.ipdus,x.parentId)||byId(data.dcpdus,x.parentId),u=p&&(byId(data.ups,p.parentId)||byId(data.rectifiers,p.parentId)),d=deviceForMcb(x),r=byId(data.racks,rackIdForMcb(x));master.push({Kategori:'MCB',Nama:x.number||'',Induk:p?.name||'',Kapasitas:x.capacity??'',Satuan:x.capacityUnit||'A',Tegangan:'',Lokasi:r?.location||'',Rack:r?.name||x.rackName||'',Containment:r?.containment||x.containment||'',Source:x.sourceSlot==='B'?'B':'A',Nomor:x.number||'',Phase:x.type==='3P'?'3P':(x.phase||''),Load:x.type==='3P'?num(x.loadR)+num(x.loadS)+num(x.loadT):num(x.load),Catatan:[u?.name,d?.name||x.deviceName].filter(Boolean).join(' / ')});});
-  (data.racks||[]).forEach(x=>master.push({Kategori:'Rack',Nama:x.name||'',Induk:'',Kapasitas:'',Satuan:'',Tegangan:'',Lokasi:x.location||'',Rack:x.name||'',Containment:x.containment||'',Source:'',Nomor:'',Phase:'',Load:'',Catatan:x.coordinate||''}));
-  (data.devices||[]).forEach(x=>master.push({Kategori:'Perangkat / Service',Nama:x.name||'',Induk:'',Kapasitas:'',Satuan:'',Tegangan:'',Lokasi:byId(data.racks,x.rackId)?.location||'',Rack:byId(data.racks,x.rackId)?.name||'',Containment:byId(data.racks,x.rackId)?.containment||'',Source:`A: ${(x.sourceAIds||[]).length||!!x.sourceA?'terhubung':'—'}; B: ${(x.sourceBIds||[]).length||!!x.sourceB?'terhubung':'—'}`,Nomor:'',Phase:'',Load:'',Catatan:x.notes||''}));
-  (data.distributionPanels||[]).forEach(x=>master.push({Kategori:'Panel Distribusi',Nama:x.name||'',Induk:byId(data.distributionPanels,x.parentId)?.name||'',Kapasitas:x.capacity??'',Satuan:x.capacityUnit||'',Tegangan:'',Lokasi:x.location||'',Rack:'',Containment:'',Source:'',Nomor:'',Phase:'',Load:'',Catatan:x.notes||''}));
-  master.sort((a,b)=>naturalCompare(a.Kategori,b.Kategori)||naturalCompare(a.Nama,b.Nama));
-  if(includeInventory)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(master),'Master Inventori');
-  const log=(data.activityLogs||[]).map(x=>({Waktu:x.timestamp,User:x.user,Aktivitas:x.action,Kategori:x.category,Objek:x.object,'Data Sebelumnya':JSON.stringify(x.before??''),'Data Terbaru':JSON.stringify(x.after??'')}));
+ const summary=[...groups.values()].filter(g=>g.hasService&&g.totalLoad>0).map(g=>{
+  const a=aggregate(g.A),b=aggregate(g.B),r=g.rack;
+  return {
+   LVMDP:'',TOB:'',Location:g.floor||r.location||'',
+   Containment:r.containment||'',
+   'Koordinat Rack':r.coordinate||r.name||'',
+   'IPDU A':a.pdu,'MCB NUMB A':a.mcb,'KAP MCB A':a.cap,'Load A':a.load,
+   'IPDU B':b.pdu,'MCB NUMB B':b.mcb,'KAP MCB B':b.cap,'Load B':b.load,
+   'Occ Power A (%)':a.occ,'OCC Power B (%)':b.occ,
+   'Service Perangkat':naturalSort([...g.services]).join(' / ')
+  };
+ }).sort((a,b)=>naturalCompare(a.Location,b.Location)||naturalCompare(a.Containment,b.Containment)||naturalCompare(a['Koordinat Rack'],b['Koordinat Rack']));
+ const headers=['LVMDP','TOB','Location','Containment','Koordinat Rack','IPDU A','MCB NUMB A','KAP MCB A','Load A','IPDU B','MCB NUMB B','KAP MCB B','Load B','Occ Power A (%)','OCC Power B (%)','Service Perangkat'];
+ if(includeInventory){
+  const ws=XLSX.utils.aoa_to_sheet([headers,...summary.map(r=>headers.map(h=>r[h]??''))]);
+  ws['!cols']=headers.map(h=>({wch:Math.max(14,h.length+3)}));
+  XLSX.utils.book_append_sheet(wb,ws,'Ringkasan Rack');
+ }
+ const noService=[],known=new Set();
+ [...groups.values()].filter(g=>!g.hasService||g.totalLoad<=0).forEach(g=>{
+  const r=g.rack;
+  if(String(r.id||'').startsWith('mcb-rack:'))return;
+  known.add(r.id);
+  const all=unique([...g.A,...g.B]);
+  noService.push({Lokasi:g.floor||r.location||'',Containment:r.containment||'',Koordinat:r.coordinate||r.name||'','Nama Rack':r.name||'','Jumlah MCB':all.length,'Nomor MCB':naturalSort(all.map(x=>x.number).filter(Boolean)).join(' / '),Service:g.hasService?'Load belum ada':'Belum ada'});
+ });
+ (data.racks||[]).filter(r=>!known.has(r.id)&&!(data.devices||[]).some(d=>d.rackId===r.id)).forEach(r=>{
+  noService.push({Lokasi:r.location||'',Containment:r.containment||'',Koordinat:r.coordinate||r.name||'','Nama Rack':r.name||'','Jumlah MCB':0,'Nomor MCB':'',Service:'Belum ada — Rack kosong / belum mendapat suplai'});
+ });
+ noService.sort((a,b)=>naturalCompare(a.Lokasi,b.Lokasi)||naturalCompare(a.Containment,b.Containment)||naturalCompare(a.Koordinat,b.Koordinat));
+ if(includeInventory)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(noService),'Rack Tanpa Service');
+ const log=(data.activityLogs||[]).map(x=>({Waktu:x.timestamp,User:x.user,Aktivitas:x.action,Kategori:x.category,Objek:x.object,'Data Sebelumnya':JSON.stringify(x.before??''),'Data Terbaru':JSON.stringify(x.after??'')}));
   if(includeRackService){
    const rackServiceRows=[];
    (data.racks||[]).forEach(r=>{
     const devices=(data.devices||[]).filter(d=>d.rackId===r.id),cap=rackCapacityU(r),used=rackDeviceOccupancy(devices,r),occ=cap>0?used/cap*100:0;
-    if(!devices.length)rackServiceRows.push({'Nama Rack':r.name||'','Lokasi':r.location||'','Containment':r.containment||'','Koordinat':r.coordinate||'','Kapasitas Rack (U)':cap,'U Terpakai':used,'Occupancy Rack (%)':Number(occ.toFixed(2)),'Perangkat':'—','Posisi U':'','Tinggi (U)':'','Status':''});
-    devices.forEach(d=>rackServiceRows.push({'Nama Rack':r.name||'','Lokasi':r.location||'','Containment':r.containment||'','Koordinat':r.coordinate||'','Kapasitas Rack (U)':cap,'U Terpakai':used,'Occupancy Rack (%)':Number(occ.toFixed(2)),'Perangkat':d.name||'','Posisi U':deviceStartU(d)||'','Tinggi (U)':deviceHeightU(d),'Status':String(d.status||'on').toUpperCase()}));
+    if(!devices.length)rackServiceRows.push({'Lokasi':r.location||'','Containment':r.containment||'','Koordinat Rack':r.coordinate||'','Kapasitas Rack (U)':cap,'U Terpakai':used,'Occupancy Rack (%)':Number(occ.toFixed(2)),'Perangkat':'—','Posisi U':'','Tinggi (U)':'','Status':''});
+    devices.forEach(d=>rackServiceRows.push({'Lokasi':r.location||'','Containment':r.containment||'','Koordinat Rack':r.coordinate||'','Kapasitas Rack (U)':cap,'U Terpakai':used,'Occupancy Rack (%)':Number(occ.toFixed(2)),'Perangkat':d.name||'','Posisi U':deviceStartU(d)||'','Tinggi (U)':deviceHeightU(d),'Status':String(d.status||'on').toUpperCase()}));
    });
-   rackServiceRows.sort((a,b)=>naturalCompare(a.Lokasi,b.Lokasi)||naturalCompare(a['Nama Rack'],b['Nama Rack'])||naturalCompare(a['Posisi U'],b['Posisi U']));
-   const rs=XLSX.utils.json_to_sheet(rackServiceRows);rs['!cols']=[18,16,16,16,16,12,18,24,12,12,12].map(wch=>({wch}));
+   rackServiceRows.sort((a,b)=>naturalCompare(a.Lokasi,b.Lokasi)||naturalCompare(a['Koordinat Rack'],b['Koordinat Rack'])||naturalCompare(a['Posisi U'],b['Posisi U']));
+   const rs=XLSX.utils.json_to_sheet(rackServiceRows);rs['!cols']=[14,16,18,16,12,18,24,12,12,12].map(wch=>({wch}));
    XLSX.utils.book_append_sheet(wb,rs,'Rack & Service');
   }
   if(includeActivity)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(log),'Activity Log');
@@ -5739,7 +5760,7 @@ function exportExcel(selection){
     return {
      'Rectifier':naturalSort([...g.rectifiers]).join(' / '),
      'Location':g.floor||r.location||'','Containment':r.containment||'',
-     'Koordinat Rack':r.coordinate||r.name||'',
+     'Koordinat Rack':r.coordinate||'',
      'DCPDU A':a.dcpdu,'MCB NUMB A':a.mcbs,'KAP MCB A':a.capacity,'Load A':a.load,
      'DCPDU B':b.dcpdu,'MCB NUMB B':b.mcbs,'KAP MCB B':b.capacity,'Load B':b.load,
      'Occ Power A (%)':occA,'OCC Power B (%)':occB,
@@ -5755,11 +5776,11 @@ function exportExcel(selection){
   XLSX.writeFile(wb,'TTC_BSD_Selected_Data.xlsx');
  }else{
   if(includeRackService){
-   const rows=[];(data.racks||[]).forEach(r=>{const devices=(data.devices||[]).filter(d=>d.rackId===r.id),cap=rackCapacityU(r),used=rackDeviceOccupancy(devices,r),occ=cap?used/cap*100:0;const base=[r.name||'',r.location||'',r.containment||'',r.coordinate||'',cap,used,occ.toFixed(2)];
+   const rows=[];(data.racks||[]).forEach(r=>{const devices=(data.devices||[]).filter(d=>d.rackId===r.id),cap=rackCapacityU(r),used=rackDeviceOccupancy(devices,r),occ=cap?used/cap*100:0;const base=[r.location||'',r.containment||'',r.coordinate||'',cap,used,occ.toFixed(2)];
     if(!devices.length)rows.push([...base,'','','','']);
     devices.forEach(d=>rows.push([...base,d.name||'',deviceStartU(d)||'',deviceHeightU(d),String(d.status||'on').toUpperCase()]));
    });
-   const hs=['Nama Rack','Lokasi','Containment','Koordinat','Kapasitas Rack (U)','U Terpakai','Occupancy Rack (%)','Perangkat','Posisi U','Tinggi (U)','Status'];
+   const hs=['Lokasi','Containment','Koordinat Rack','Kapasitas Rack (U)','U Terpakai','Occupancy Rack (%)','Perangkat','Posisi U','Tinggi (U)','Status'];
    const csv=[hs,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
    downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),'KEMON_Rack_Service.csv');
   }else if(includeInventory){
