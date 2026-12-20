@@ -2123,7 +2123,7 @@ font-size:11px;}
 
 <div id="kemonSplashScreen" aria-label="Kemon Monitoring sedang memuat">
   <div class="kemon-splash-content">
-    <img src="./assets/kemon-splash-logo.png" alt="Kemon Monitoring">
+    <img src="./assets/kemon-splash-logo.png" alt="Kemon Monitoring" loading="eager" fetchpriority="high" decoding="async">
     <div class="kemon-splash-title">KEMON MONITORING</div>
     <div class="kemon-loading-track" role="progressbar" aria-label="Memuat aplikasi">
       <span></span>
@@ -2172,20 +2172,32 @@ font-size:11px;}
 </style>
 <script>
 (function () {
+  // Pastikan splash terlihat cukup lama agar sempat tampil saat aplikasi dibuka.
+  var splashStartedAt = Date.now();
+  var MIN_SPLASH_TIME = 2200;
+  var splashHidden = false;
+
   function hideKemonSplash() {
     var splash = document.getElementById('kemonSplashScreen');
-    if (!splash || splash.dataset.hidden === '1') return;
-    splash.dataset.hidden = '1';
+    if (!splash || splashHidden) return;
+    splashHidden = true;
     splash.classList.add('kemon-splash-hide');
     window.setTimeout(function () {
       if (splash.parentNode) splash.parentNode.removeChild(splash);
     }, 650);
   }
-  window.addEventListener('load', function () {
-    window.setTimeout(hideKemonSplash, 900);
-  }, { once: true });
-  // Fallback so a slow external resource cannot leave the splash stuck.
-  window.setTimeout(hideKemonSplash, 5000);
+
+  function hideAfterMinimumTime() {
+    var elapsed = Date.now() - splashStartedAt;
+    var remaining = Math.max(0, MIN_SPLASH_TIME - elapsed);
+    window.setTimeout(hideKemonSplash, remaining);
+  }
+
+  // Normal: tunggu seluruh halaman selesai dimuat, lalu penuhi durasi minimum.
+  window.addEventListener('load', hideAfterMinimumTime, { once: true });
+
+  // Fallback lebih longgar untuk koneksi lambat; tidak memotong splash terlalu cepat.
+  window.setTimeout(hideKemonSplash, 12000);
 })();
 </script>
 
