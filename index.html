@@ -3074,6 +3074,63 @@ function save(){
  if(window.ttcCloudReady&&typeof window.ttcCloudSave==='function')window.ttcCloudSave(data);
  else queueOfflineChanges();
 }
+// Migrasi idempoten: bangun kembali relasi Rack & Service dari seluruh MCB lama.
+// Posisi U yang sudah terisi tidak dipindahkan; hanya perangkat tanpa posisi yang dialokasikan.
+function migrateLegacyMcbRackServices(){
+ const mcbs=data.mcbs||[],devices=data.devices||[],racks=data.racks||[];
+ const norm=v=>String(v??'').trim().toLocaleLowerCase('id-ID');
+ const slotIds=(d,slot)=>{
+  const key=slot==='B'?'sourceBIds':'sourceAIds',legacy=slot==='B'?d.sourceB:d.sourceA;
+  return [...new Set([...(Array.isArray(d[key])?d[key]:[]),legacy].filter(Boolean).map(String))];
+ };
+ let changed=false,unplaced=[];
+ for(const m of mcbs){
+  const service=String(m.deviceName||'').trim();
+  if(!service)continue;
+  let linked=devices.find(d=>String(d.id)===String(m.deviceId||''))||
+   devices.find(d=>d.sourceA===m.id||d.sourceB===m.id||slotIds(d,'A').includes(String(m.id))||slotIds(d,'B').includes(String(m.id)));
+  let rack=(m.rackId&&racks.find(r=>String(r.id)===String(m.rackId)))||
+   (linked?.rackId&&racks.find(r=>String(r.id)===String(linked.rackId)))||
+   racks.find(r=>norm(r.name)===norm(m.rackName)&&(!m.location||norm(r.location)===norm(m.location)));
+  // Migrasi tidak membuat Rack baru secara diam-diam; Rack harus sudah terdaftar.
+  if(!rack)continue;
+  let device=linked;
+  if(device&&device.rackId&&String(device.rackId)!==String(rack.id)){
+   const shared=mcbs.some(x=>String(x.id)!==String(m.id)&&(String(x.deviceId||'')===String(device.id)||slotIds(device,'A').includes(String(x.id))||slotIds(device,'B').includes(String(x.id))));
+   if(shared)device=null;
+  }
+  if(!device)device=devices.find(d=>String(d.rackId)===String(rack.id)&&norm(d.name)===norm(service))||null;
+  if(!device){
+   device={id:uid(),name:service,rackId:rack.id,sourceA:'',sourceB:'',sourceAIds:[],sourceBIds:[],position:'',heightU:1,status:'on',notes:''};
+   devices.push(device);changed=true;
+  }
+  const oldPosition=String(device.position??'').trim();
+  if(!oldPosition){
+   const h=Math.max(1,Math.min(62,parseInt(device.heightU||1,10)||1));
+   const cap=rackCapacityU(rack),occupied=devices.filter(d=>d!==device&&String(d.rackId)===String(rack.id));
+   let chosen=0;
+   for(let u=1;u<=cap-h+1;u++){
+    const clash=occupied.some(d=>{const start=deviceStartU(d);return start&&u<=start+deviceHeightU(d)-1&&start<=u+h-1;});
+    if(!clash){chosen=u;break;}
+   }
+   if(chosen){device.position=String(chosen);device.heightU=h;changed=true;}
+   else unplaced.push(`${service} (${rack.name})`);
+  }
+  if(device.name!==service){device.name=service;changed=true;}
+  if(String(device.rackId)!==String(rack.id)){device.rackId=rack.id;changed=true;}
+  const slot=m.sourceSlot==='B'?'B':'A';
+  const a=slotIds(device,'A'),b=slotIds(device,'B'),target=slot==='B'?b:a;
+  if(!target.includes(String(m.id))){target.push(String(m.id));changed=true;}
+  device.sourceAIds=a;device.sourceBIds=b;device.sourceA=a[0]||'';device.sourceB=b[0]||'';
+  if(String(m.deviceId||'')!==String(device.id)){m.deviceId=device.id;changed=true;}
+  if(String(m.rackId||'')!==String(rack.id)){m.rackId=rack.id;changed=true;}
+  if(String(m.deviceName||'')!==service){m.deviceName=service;changed=true;}
+  if(String(m.rackName||'')!==String(rack.name||'')){m.rackName=rack.name||'';changed=true;}
+ }
+ if(changed){data.devices=devices;data.racks=racks;data.mcbs=mcbs;save();}
+ if(unplaced.length)console.warn('KEMON: Rack penuh, Service belum mendapat posisi U:',[...new Set(unplaced)]);
+ return {changed,unplaced:[...new Set(unplaced)]};
+}
 window.ttcGetInventoryData=()=>data;
 window.ttcApplyCloudData=next=>{
  const localTopologyPanels=data.topologyPanels||[],localTopologyLinks=data.topologyLinks||[];
@@ -3085,6 +3142,8 @@ window.ttcApplyCloudData=next=>{
  data.distributionPanels=data.distributionPanels||[];
  data.distributionLinks=data.distributionLinks||[];
  data.activityLogs=data.activityLogs||[];
+ // Semua koleksi cloud sudah digabung sebelum fungsi ini dipanggil.
+ migrateLegacyMcbRackServices();
  localStorage.setItem(KEY,JSON.stringify(data));
  render();
 };
@@ -3093,6 +3152,7 @@ window.ttcApplyCloudCollection=(key,rows)=>{
  const incoming=JSON.stringify(rows||[]);
  if(current===incoming)return;
  data[key]=rows||[];
+ if(key==='mcbs'||key==='devices'||key==='racks')migrateLegacyMcbRackServices();
  localStorage.setItem(KEY,JSON.stringify(data));
  render();
 };
@@ -5357,7 +5417,23 @@ function saveForm(type,id,fd){
      device=data.devices.find(d=>d.rackId===rack.id&&d.name.trim().toLowerCase()===obj.deviceName.toLowerCase()&&!hasOtherFeed(d));
      if(!device){device={id:uid(),name:obj.deviceName,rackId:rack.id,sourceA:'',sourceB:'',sourceAIds:[],sourceBIds:[],position:'',notes:''};data.devices.push(device)}
     }
-    device.name=obj.deviceName;device.rackId=rack.id;
+    // Otomatis tempatkan service pada U pertama yang kosong saat MCB disimpan.
+    // Perangkat yang sudah memiliki posisi di Rack yang sama tetap mempertahankan posisinya.
+    const sameRack=String(device.rackId||'')===String(rack.id);
+    const deviceHeight=Math.max(1,Math.min(62,parseInt(device.heightU||1,10)||1));
+    const rackCap=rackCapacityU(rack);
+    const occupiedDevices=(data.devices||[]).filter(d=>d.id!==device.id&&d.rackId===rack.id);
+    const positionIsFree=start=>{
+     if(!start||start<1||start+deviceHeight-1>rackCap)return false;
+     return !occupiedDevices.some(d=>{const other=deviceStartU(d);if(!other)return false;const end=other+deviceHeightU(d)-1;return start<=end&&other<=start+deviceHeight-1;});
+    };
+    let assignedU=sameRack?deviceStartU(device):null;
+    if(!positionIsFree(assignedU)){
+     assignedU=0;
+     for(let u=1;u<=rackCap-deviceHeight+1;u++){if(positionIsFree(u)){assignedU=u;break;}}
+    }
+    if(!assignedU)return alert(`Rack ${rack.name} penuh. Tidak ada ruang kosong untuk perangkat ${deviceHeight}U. MCB tidak disimpan.`);
+    device.name=obj.deviceName;device.rackId=rack.id;device.position=String(assignedU);device.heightU=deviceHeight;device.status=device.status||'on';
     device.sourceAIds=Array.isArray(device.sourceAIds)?device.sourceAIds.filter(Boolean):[device.sourceA].filter(Boolean);
     device.sourceBIds=Array.isArray(device.sourceBIds)?device.sourceBIds.filter(Boolean):[device.sourceB].filter(Boolean);
     device.sourceAIds=device.sourceAIds.filter(x=>x!==obj.id);device.sourceBIds=device.sourceBIds.filter(x=>x!==obj.id);
@@ -5521,56 +5597,58 @@ async function exportHTML(){
   }
 }
 
-function prepareLiveHTML(source){
-
-  const liveConfig = {
+function prepareTesHTML(source){
+  // Konfigurasi Firebase Tes diambil dari file Kemon Monitoring Tes terakhir.
+  // Project ID dan API key memang sama; appId + measurementId membedakan aplikasi Tes.
+  const tesConfig = {
     apiKey: 'AIzaSyCgeGBh8o2u2HOx2I9eWUonFCJD_tj3I_Y',
     authDomain: 'ttc-bsd-electrical-inventory.firebaseapp.com',
     projectId: 'ttc-bsd-electrical-inventory',
     storageBucket: 'ttc-bsd-electrical-inventory.firebasestorage.app',
     messagingSenderId: '841755081879',
-    appId: '1:841755081879:web:979e4e91eb56f5c0c53dd2',
-    measurementId: 'G-HZ6PQLN876'
+    appId: '1:841755081879:web:e585357192d60ee5c53dd2',
+    measurementId: 'G-D77E6XVSTJ'
   };
-
-  const configPattern =
-    /const\s+config\s*=\s*\{[^}]*projectId\s*:\s*['"]kelmon-monitoring-test['"][^}]*\}\s*;/;
-
-  if (!configPattern.test(source)) {
-    throw new Error('Konfigurasi Firebase Tes tidak ditemukan.');
+  const liveAppId = '1:841755081879:web:979e4e91eb56f5c0c53dd2';
+  const tesAppId = tesConfig.appId;
+  const configMatch = source.match(/const\s+config\s*=\s*\{[\s\S]*?\}\s*;/);
+  if (!configMatch) {
+    throw new Error('Blok konfigurasi Firebase tidak ditemukan. Export dibatalkan.');
   }
-
-  const replacement =
-    'const config = ' + JSON.stringify(liveConfig, null, 2) + ';';
-
-  const result = source.replace(configPattern, replacement);
-
-  if (configPattern.test(result)) {
-    throw new Error('Firebase Tes masih aktif. Export dibatalkan.');
+  const appIdMatch = configMatch[0].match(/appId\s*:\s*['"]([^'"]+)['"]/);
+  if (!appIdMatch) {
+    throw new Error('App ID Firebase tidak ditemukan. Export dibatalkan.');
   }
-
-  // Bersihkan iframe Firebase Auth yang mungkin ikut tersalin
-  // dari tampilan aplikasi Tes saat Export memakai fallback outerHTML.
-  const cleanResult = result.replace(
+  const currentAppId = appIdMatch[1];
+  if (currentAppId === tesAppId) {
+    throw new Error('File ini sudah menggunakan Firebase Tes. Export Live → Tes dibatalkan agar tidak salah arah.');
+  }
+  if (currentAppId !== liveAppId) {
+    throw new Error('Firebase Live tidak dikenali. Export dibatalkan demi keamanan.');
+  }
+  const replacement = 'const config = ' + JSON.stringify(tesConfig, null, 2) + ';';
+  const result = source.replace(configMatch[0], replacement);
+  if (result === source || !result.includes(tesAppId) || result.includes(liveAppId)) {
+    throw new Error('Konfigurasi Firebase Live gagal dialihkan ke Tes. Export dibatalkan.');
+  }
+  // Bersihkan iframe Firebase Auth yang mungkin ikut tersalin dari tampilan aktif.
+  return result.replace(
     /<iframe\b(?=[^>]*\bsrc\s*=\s*["'][^"']*\/__\/auth\/iframe[^"']*["'])[^>]*>[\s\S]*?<\/iframe>/gi,
     ''
   );
-
-  return cleanResult;
 }
 
-
 function downloadKemonHTML(source){
-  let liveSource;
+  let tesSource;
 
   try {
-    liveSource = prepareLiveHTML(source);
+    tesSource = prepareTesHTML(source);
   } catch(error) {
     alert('EXPORT DIBATALKAN!\n\n' + error.message);
     return;
   }
 
-  const blob=new Blob([liveSource],{
+  const blob=new Blob([tesSource],{
     type:'text/html;charset=utf-8'
   });
 
@@ -5878,6 +5956,8 @@ function exportExcel(selection){
 }
 
 function showHelp(){alert('Panduan singkat:\\n1. Tambahkan UPS/Rectifier, lalu IPDU/DCPDU, lalu MCB.\\n2. Untuk MCB 1 Phase AC, pilih fase R/S/T agar beban masuk ke perhitungan fase.\\n3. Untuk MCB 3 Phase, isi Load R/S/T.\\n4. Tambahkan Rack dan perangkat. Source A/B opsional.\\n5. Data tersimpan di browser ini. Gunakan Backup untuk memindahkan data ke perangkat lain.\\n\\nCatatan: aplikasi ini belum tersambung ke Firebase/server.')}
+// Migrasi lokal dijalankan juga sebelum tampilan pertama.
+migrateLegacyMcbRackServices();
 // Bersihkan Rack yatim yang sudah tidak memiliki MCB/suplai, termasuk sisa data
 // dari penghapusan UPS versi sebelumnya. Rack dengan MCB yang masih ada tetap aman.
 function cleanupOrphanRacksOnStartup(){
