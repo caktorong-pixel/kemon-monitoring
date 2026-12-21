@@ -2124,6 +2124,7 @@ font-size:11px;}
 <div id="kemonSplashScreen" aria-label="Kemon Monitoring sedang memuat">
   <div class="kemon-splash-content">
     <img src="./assets/kemon-splash-logo.png" alt="Kemon Monitoring">
+    <div class="kemon-splash-title">KEMON MONITORING</div>
     <div class="kemon-loading-track" role="progressbar" aria-label="Memuat aplikasi">
       <span></span>
     </div>
@@ -2181,10 +2182,9 @@ font-size:11px;}
     }, 650);
   }
   window.addEventListener('load', function () {
-    window.setTimeout(hideKemonSplash, 5000);
+    window.setTimeout(hideKemonSplash, 900);
   }, { once: true });
-
-  // Fallback
+  // Fallback so a slow external resource cannot leave the splash stuck.
   window.setTimeout(hideKemonSplash, 5000);
 })();
 </script>
@@ -3128,16 +3128,7 @@ function setPage(p){
  const changed=p!==page||!!selectedSource||!!selectedPdu||!!selectedMcb;
  page=p;selectedSource='';selectedPdu='';selectedMcb='';selectedCoolingPanel='';search='';
  const app=document.getElementById('app');if(app)app.scrollTop=0;
- // Rack & Service dirender langsung saat menu dipilih agar tidak tertinggal
- // markup menu sebelumnya pada alur render umum.
- if(p==='rack'&&app){
-   app.classList.add('rack-page');
-   document.querySelectorAll('#nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page==='rack'));
-   renderRacks(app);
- }else{
-   if(app)app.classList.remove('rack-page');
-   render();
- }
+ render();
  // Perpindahan antar-menu bukan drill-down; ganti state saat ini agar Back
  // tidak harus melewati setiap menu yang pernah dibuka.
  if(changed){try{history.replaceState({ttcView:ttcViewState()},'',location.href);}catch(e){}}
@@ -4561,54 +4552,6 @@ function topologyDownloadExcel(){
 
 
 
-
-<style id="kemon-splash-login-color-match">
-/* Samakan palet login dengan splash screen: hitam, cyan, dan teal */
-#kemonSplashScreen { background:#05080d !important; }
-.kemon-loading-track { background:#17313a !important; }
-.kemon-loading-track span { background:linear-gradient(90deg,#22d3ee,#14b8a6) !important; }
-.login-screen.kemon-login {
-  --kemon-accent:#22d3ee; --kemon-accent2:#14b8a6;
-  background:#05080d !important;
-}
-.login-screen.kemon-login:before {
-  background:linear-gradient(180deg,rgba(5,8,13,.78),rgba(5,8,13,.94)) !important;
-}
-.kemon-login .kemon-logo-large {
-  filter:drop-shadow(0 4px 12px rgba(34,211,238,.16)) !important;
-}
-.kemon-login .kemon-wordmark .kemon-develop,
-.kemon-login .kemon-wordmark small b,
-.kemon-login .kemon-feature>span,
-.kemon-login .kemon-feature b { color:#22d3ee !important; }
-.kemon-login .kemon-wordmark small { color:#91a8c0 !important; }
-.login-card.kemon-login-card {
-  background:linear-gradient(145deg,#0d1117,#080c12) !important;
-  border:1px solid #164e63 !important;
-  box-shadow:0 0 0 1px rgba(34,211,238,.05),0 18px 45px rgba(0,0,0,.45) !important;
-}
-.kemon-login .kemon-lock {
-  color:#22d3ee !important; border-color:#22d3ee !important;
-  background:rgba(34,211,238,.06) !important;
-}
-.kemon-login .kemon-input-wrap {
-  background:rgba(3,7,12,.9) !important; border-color:#303943 !important;
-}
-.kemon-login .kemon-input-wrap:focus-within,
-.kemon-login input:focus {
-  border-color:#22d3ee !important;
-  box-shadow:0 0 0 2px rgba(34,211,238,.17),0 0 12px rgba(34,211,238,.12) !important;
-}
-.kemon-login .kemon-password-toggle { color:#22d3ee !important; }
-.kemon-login .login-submit {
-  background:linear-gradient(110deg,#0891b2,#0d9488 58%,#14b8a6) !important;
-  border:1px solid #22d3ee !important;
-  box-shadow:0 7px 22px rgba(8,145,178,.22) !important;
-}
-.kemon-login .kemon-feature-strip { border-color:#164e63 !important; }
-.kemon-login .kemon-copyright span { color:#22d3ee !important; }
-</style>
-
 </body></html>`],{type:'application/vnd.ms-excel;charset=utf-8'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='TTC_BSD_Topology.xls';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
@@ -5523,39 +5466,44 @@ async function exportHTML(){
   const originalText=button?button.textContent:'⇩ Export HTML';
   if(button){button.disabled=true;button.textContent='Menyiapkan...';}
 
+  let source='';
+  let fetchError=null;
   try{
-    // Ambil file HTML asli dari server SPCK/hosting, bukan DOM halaman yang sedang tampil.
+    // Batasi waktu fetch agar tombol tidak tertahan selamanya oleh server/Service Worker.
     const sourceURL=window.location.href.split('#')[0].split('?')[0];
     const controller=new AbortController();
-    const timeoutId=setTimeout(()=>controller.abort(),60000);
-    let source='';
+    const timeoutId=setTimeout(()=>controller.abort(),8000);
     try{
-      const response=await fetch(sourceURL,{
+      const response=await fetch(sourceURL+(sourceURL.includes('?')?'&':'?')+'_kemon_export='+Date.now(),{
         method:'GET',
-        cache:'reload',
+        cache:'no-store',
         credentials:'same-origin',
         signal:controller.signal
       });
       if(!response.ok)throw new Error('HTTP '+response.status);
       source=await response.text();
+      if(!/<html[\s>]/i.test(source)||!/<script[\s>]/i.test(source)){
+        throw new Error('Sumber HTML tidak valid');
+      }
     }finally{
       clearTimeout(timeoutId);
     }
-
-    if(!/<html[\s>]/i.test(source)||!/<script[\s>]/i.test(source)){
-      throw new Error('Sumber HTML tidak valid.');
-    }
-    if(!/projectId\s*:\s*['"]kelmon-monitoring-test['"]/i.test(source)){
-      throw new Error('File sumber bukan KEMON TES atau konfigurasi Firebase TES tidak ditemukan. Export dibatalkan.');
-    }
-
-    // downloadKemonHTML akan mengganti Firebase TES menjadi LIVE.
-    downloadKemonHTML(source);
   }catch(error){
-    const detail=error?.name==='AbortError'
-      ?'Pembacaan file melebihi 60 detik.'
-      :(error?.message||String(error));
-    alert('EXPORT DIBATALKAN.\n\n'+detail+'\n\nFile TES tidak diubah dan tidak ada file LIVE yang dibuat.');
+    fetchError=error;
+    // Fallback langsung dari dokumen aktif; tidak menunggu fetch lagi.
+    source='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  }
+
+  try{
+    downloadKemonHTML(source);
+    if(fetchError){
+      const detail=fetchError.name==='AbortError'
+        ?'Server/Service Worker tidak merespons dalam 8 detik.'
+        :fetchError.message;
+      alert('HTML diekspor dari tampilan aplikasi yang sedang terbuka. Periksa hasilnya sebelum mengganti file LIVE.\n\nDetail: '+detail);
+    }
+  }catch(error){
+    alert('Export HTML gagal: '+(error?.message||error));
   }finally{
     if(button){button.disabled=false;button.textContent=originalText;}
   }
@@ -6716,53 +6664,5 @@ body.kemon-handheld .login-screen.kemon-login{padding:17px 15px 13px!important}
 </style>
 
 
-
-
-<style id="kemon-splash-login-color-match">
-/* Samakan palet login dengan splash screen: hitam, cyan, dan teal */
-#kemonSplashScreen { background:#05080d !important; }
-.kemon-loading-track { background:#17313a !important; }
-.kemon-loading-track span { background:linear-gradient(90deg,#22d3ee,#14b8a6) !important; }
-.login-screen.kemon-login {
-  --kemon-accent:#22d3ee; --kemon-accent2:#14b8a6;
-  background:#05080d !important;
-}
-.login-screen.kemon-login:before {
-  background:linear-gradient(180deg,rgba(5,8,13,.78),rgba(5,8,13,.94)) !important;
-}
-.kemon-login .kemon-logo-large {
-  filter:drop-shadow(0 4px 12px rgba(34,211,238,.16)) !important;
-}
-.kemon-login .kemon-wordmark .kemon-develop,
-.kemon-login .kemon-wordmark small b,
-.kemon-login .kemon-feature>span,
-.kemon-login .kemon-feature b { color:#22d3ee !important; }
-.kemon-login .kemon-wordmark small { color:#91a8c0 !important; }
-.login-card.kemon-login-card {
-  background:linear-gradient(145deg,#0d1117,#080c12) !important;
-  border:1px solid #164e63 !important;
-  box-shadow:0 0 0 1px rgba(34,211,238,.05),0 18px 45px rgba(0,0,0,.45) !important;
-}
-.kemon-login .kemon-lock {
-  color:#22d3ee !important; border-color:#22d3ee !important;
-  background:rgba(34,211,238,.06) !important;
-}
-.kemon-login .kemon-input-wrap {
-  background:rgba(3,7,12,.9) !important; border-color:#303943 !important;
-}
-.kemon-login .kemon-input-wrap:focus-within,
-.kemon-login input:focus {
-  border-color:#22d3ee !important;
-  box-shadow:0 0 0 2px rgba(34,211,238,.17),0 0 12px rgba(34,211,238,.12) !important;
-}
-.kemon-login .kemon-password-toggle { color:#22d3ee !important; }
-.kemon-login .login-submit {
-  background:linear-gradient(110deg,#0891b2,#0d9488 58%,#14b8a6) !important;
-  border:1px solid #22d3ee !important;
-  box-shadow:0 7px 22px rgba(8,145,178,.22) !important;
-}
-.kemon-login .kemon-feature-strip { border-color:#164e63 !important; }
-.kemon-login .kemon-copyright span { color:#22d3ee !important; }
-</style>
 
 </body></html>
