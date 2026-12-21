@@ -2121,53 +2121,64 @@ font-size:11px;}
 <script src="https://apis.google.com/js/api.js?onload=__iframefcb268858" type="text/javascript" charset="UTF-8" gapi_processed="true"></script></head><div id="eruda" style="all: initial;"></div><div class="__chobitsu-hide__" style="all: initial;"></div>
 <body class="kemon-handheld android-portrait">
 
-<div id="kemonSplashScreen" aria-label="Kemon Monitoring sedang memuat">
+<div id="kemonSplashScreen" aria-label="KEMON Monitoring sedang memuat">
   <div class="kemon-splash-content">
-    <img src="./assets/kemon-splash-logo.png" alt="Kemon Monitoring" loading="eager" fetchpriority="high" decoding="async">
-    <div class="kemon-splash-title">KEMON MONITORING</div>
+    <img src="./assets/kemon-splash-logo.png" alt="KEMON MONITORING" loading="eager" fetchpriority="high" decoding="async">
     <div class="kemon-loading-track" role="progressbar" aria-label="Memuat aplikasi">
       <span></span>
     </div>
   </div>
-</div>
-<style>
+  <div class="kemon-splash-copyright">© 2026 KEMON DEVELOP — All Rights Reserved.</div>
+</div><style>
 #kemonSplashScreen {
   position:fixed; inset:0; z-index:999999;
-  display:flex; align-items:center; justify-content:center;
-  background:#000; opacity:1; visibility:visible;
-  transition:opacity .55s ease, visibility .55s ease;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:24px;
+  box-sizing:border-box;
+  background:radial-gradient(circle at 50% 38%,#172b43 0%,#0b1220 48%,#070c14 100%);
+  color:#e8edf5; text-align:center;
+  opacity:1; visibility:visible;
+  transition:opacity .35s ease,visibility .35s ease;
 }
 .kemon-splash-content {
-  width:min(88vw,560px); display:flex; flex-direction:column;
+  display:flex; flex-direction:column;
   align-items:center; justify-content:center; text-align:center;
 }
 #kemonSplashScreen img {
-  display:block; width:100%; max-height:62vh;
-  height:auto; object-fit:contain;
-}
-.kemon-splash-title {
-  margin-top:18px; color:#f4f4f5; font-size:13px;
-  font-weight:700; letter-spacing:3.5px;
+  display:block;
+  width:190px; max-width:58vw;
+  height:auto; max-height:190px;
+  object-fit:contain;
+  margin-bottom:22px;
 }
 .kemon-loading-track {
-  position:relative; width:148px; height:3px; margin-top:22px;
-  overflow:hidden; border-radius:10px; background:#292929;
+  position:relative; width:132px; height:3px; margin-top:30px;
+  overflow:hidden; border-radius:8px; background:#26384d;
 }
 .kemon-loading-track span {
-  position:absolute; top:0; left:-42%; width:42%; height:100%;
-  border-radius:10px; background:#e5e7eb;
+  position:absolute; top:0; left:0; width:42%; height:100%;
+  border-radius:8px; background:#5b9bea;
   animation:kemonLoadingMove 1.25s ease-in-out infinite;
 }
+.kemon-splash-copyright {
+  position:absolute; bottom:22px;
+  color:#718096; font-size:10px;
+  font-family:Arial,sans-serif;
+}
 @keyframes kemonLoadingMove {
-  0% { left:-42%; }
-  100% { left:100%; }
+  0% { transform:translateX(-110%); }
+  100% { transform:translateX(260%); }
 }
 #kemonSplashScreen.kemon-splash-hide {
   opacity:0; visibility:hidden; pointer-events:none;
 }
-@media (prefers-reduced-motion: reduce) {
+@media(max-width:560px) {
+  #kemonSplashScreen img { width:170px; max-height:170px; }
+}
+@media(prefers-reduced-motion:reduce) {
   #kemonSplashScreen { transition:none; }
-  .kemon-loading-track span { animation:none; left:0; width:100%; }
+  .kemon-loading-track span { animation:none; transform:none; width:100%; }
 }
 </style>
 <script>
