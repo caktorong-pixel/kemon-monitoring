@@ -21,3 +21,6 @@ window.ttcFirestore = firestoreMod;
 window.ttcFirebaseApp = app;
 window.ttcFirebaseAuth = auth;
 window.ttcFirebaseDB = db;
+console.log('Firebase Project:', app.options.projectId);
+console.log('Firebase Auth:', auth);
+console.log('Firebase DB:', db);
