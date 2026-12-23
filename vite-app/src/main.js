@@ -1,5 +1,5 @@
-
 import './style.css'
+import './services/firebase/firebase-sync.js'
 
 // KEMON Application Entry Point
 
