@@ -18,3 +18,6 @@ const auth = authMod.getAuth(app);
 const db = firestoreMod.getFirestore(app);
 
 window.ttcFirestore = firestoreMod;
+window.ttcFirebaseApp = app;
+window.ttcFirebaseAuth = auth;
+window.ttcFirebaseDB = db;
