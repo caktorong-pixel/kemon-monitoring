@@ -1,8 +1,6 @@
 import './style.css'
 import './services/firebase/firebase-sync.js'
 
-// KEMON Application Entry Point
-
 const app = document.querySelector('#app')
 
 if (!app) {
@@ -13,14 +11,16 @@ app.innerHTML = `
   <div id="kemon-app">
     <div id="kemon-loading">
       <p>KEMON</p>
-     const fbApp = window.ttcFirebaseApp;
+      <span id="firebase-status">Checking Firebase...</span>
+    </div>
+  </div>
+`
+
+const fbApp = window.ttcFirebaseApp
 
 document.getElementById('firebase-status').textContent =
   fbApp
     ? 'Firebase SDK siap: ' + fbApp.options.projectId
-    : 'Firebase belum terbaca';
-    </div>
-  </div>
-`
+    : 'Firebase belum terbaca'
 
 console.log('KEMON application initialized')
