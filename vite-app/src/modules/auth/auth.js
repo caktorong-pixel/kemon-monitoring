@@ -1,3 +1,4 @@
+
 import { renderLoginView } from './login-view.js';
 
 import {
@@ -5,7 +6,7 @@ import {
   signInWithEmailAndPassword
 } from '../../services/firebase/firebase-auth.js';
 
-export function initAuth(container) {
+export function initAuth(container, onLoginSuccess) {
   renderLoginView(container);
 
   const form = document.getElementById('loginForm');
@@ -21,13 +22,17 @@ export function initAuth(container) {
     message.textContent = 'Memeriksa akun...';
 
     try {
-      await signInWithEmailAndPassword(
+      const credential = await signInWithEmailAndPassword(
         auth,
         emailInput.value.trim(),
         passwordInput.value
       );
 
-      message.textContent = 'Login berhasil.';
+      message.textContent = 'Login berhasil. Membuka dashboard...';
+
+      if (typeof onLoginSuccess === 'function') {
+        onLoginSuccess(credential.user);
+      }
     } catch (error) {
       message.textContent = 'Login gagal: ' + error.message;
     } finally {

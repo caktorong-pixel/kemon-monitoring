@@ -8,11 +8,56 @@ export function renderDashboardOverview(root, {
 }) {
   setCrumb([{ label: 'Overview' }]);
 
-  let totalLoad = data.ups.reduce(
-    (a, x) => a + Object.values(sumSource(x, 'AC'))
-      .reduce((u, v) => u + v, 0),
-    0
+ const upsLoads = data.ups.map(ups => {
+  const load = sumSource(ups, 'AC');
+
+  return {
+    name: ups.name,
+    R: load.R,
+    S: load.S,
+    T: load.T,
+    total: load.R + load.S + load.T
+  };
+});
+
+const totalR = upsLoads.reduce((sum, x) => sum + x.R, 0);
+const totalS = upsLoads.reduce((sum, x) => sum + x.S, 0);
+const totalT = upsLoads.reduce((sum, x) => sum + x.T, 0);
+const totalLoad = totalR + totalS + totalT;
+
+// Tambahan perhitungan LOAD dan OCCUPANCY UPS
+const upsPowerSummary = upsLoads.map(ups => {
+  const source = data.ups.find(x => x.name === ups.name);
+
+  const voltage = parseFloat(
+    String(source?.voltage || '').replace(',', '.')
   );
+
+  const capacity = Number(source?.capacity) || 0;
+
+  const peakCurrent = Math.max(ups.R, ups.S, ups.T);
+
+  const loadKVA =
+    voltage > 0
+      ? (Math.sqrt(3) * voltage * peakCurrent) / 1000
+      : null;
+
+  const occupancy =
+    loadKVA !== null && capacity > 0
+      ? (loadKVA / capacity) * 100
+      : null;
+
+  return {
+    name: ups.name,
+    loadKVA,
+    occupancy
+  };
+});
+
+const totalKVA = upsPowerSummary.reduce(
+  (sum, ups) => sum + (ups.loadKVA ?? 0),
+  0
+);
 
   root.innerHTML = `
     <div class="stats">
@@ -22,6 +67,49 @@ export function renderDashboardOverview(root, {
       ${stat('PANEL PAC', (data.coolingPanels || []).length)}
       ${stat('MCB / PERANGKAT', data.mcbs.length + ' / ' + data.devices.length)}
     </div>
+<div class="panel" style="padding:14px;margin-bottom:16px">
+  <h3>RINGKASAN BEBAN UPS</h3>
+
+  <div class="stats">
+    ${stat('TOTAL R', totalR.toFixed(2) + ' A')}
+    ${stat('TOTAL S', totalS.toFixed(2) + ' A')}
+    ${stat('TOTAL T', totalT.toFixed(2) + ' A')}
+    
+    ${stat('TOTAL BEBAN', totalLoad.toFixed(2) + ' A')}
+  </div>
+</div>
+
+<div class="panel" style="padding:14px;margin-bottom:16px">
+  <h3>UPS LOAD & OCCUPANCY</h3>
+
+  <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr>
+          <th style="text-align:left;padding:10px">UPS</th>
+          <th style="text-align:right;padding:10px">LOAD</th>
+          <th style="text-align:right;padding:10px">OCCUPANCY</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${upsPowerSummary.map(ups => `
+          <tr>
+            <td style="padding:10px;border-top:1px solid var(--border)">
+              ${ups.name}
+            </td>
+            <td style="text-align:right;padding:10px;border-top:1px solid var(--border)">
+              ${ups.loadKVA === null ? '-' : ups.loadKVA.toFixed(2) + ' kVA'}
+            </td>
+            <td style="text-align:right;padding:10px;border-top:1px solid var(--border)">
+              ${ups.occupancy === null ? '-' : ups.occupancy.toFixed(2) + ' %'}
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>
+
 
     <div class="sectionbar">
       <div>
