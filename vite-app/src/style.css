@@ -58,7 +58,9 @@
 }
 
 .login-card.kemon-login-card {
+  box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
   padding: 25px 30px;
   border-radius: 20px;
   background: rgba(12, 23, 39, .96);
@@ -382,4 +384,3 @@
     box-shadow: 0 8px 28px rgba(34, 211, 238, .25);
   }
 }
-Stylesheet */
