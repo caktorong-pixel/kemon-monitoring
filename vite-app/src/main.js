@@ -1,6 +1,7 @@
 
 
 
+import './styles/base.css';
 import './style.css';
 
 import { initSplash } from './modules/splash.js';
