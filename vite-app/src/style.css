@@ -1,386 +1,857 @@
-/* KEMON - Main 
-/* ==========================================
-   KEMON LOGIN
-   Extracted and consolidated from index (16).html
-   ========================================== */
+/* KEMON LOGIN CSS
+   Consolidated from index (16).html.
+   Original login rules are preserved in cascade order, including later overrides.
+   Background asset path is adjusted for vite-app/src/style.css.
+*/
+* { box-sizing: border-box; }
+body { margin: 0; }
 
-.login-screen.kemon-login {
-  min-height: 100vh;
-  min-height: 100dvh;
-  width: 100%;
+/* KEMON DEVELOP LOGIN DESIGN */
+:root{
+  --kel-red:#e50914;
+  --kel-orange:#ff302d;
+  --kel-navy:#080a0f;
+}
+
+.login-screen.kemon-login{
+  min-height:100svh;
+  width:100%;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  position:relative;
+  isolation:isolate;
+  overflow-x:hidden;
+  padding:45px 24px 24px;
+  color:#f5f5f5;
+  background:#08090d url("../../assets/kemon-login-bg.svg") center/cover no-repeat;
+}
+
+.login-screen.kemon-login:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(180deg,rgba(5,6,10,.55),rgba(5,6,10,.78));
+}
+
+/* BRANDING */
+.kemon-login .kemon-brand-lockup{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:12px;
+  margin-bottom:38px;
+}
+
+.kemon-login .kemon-logo-large{
+  width:150px;
+  max-width:35vw;
+  height:auto;
+  filter:drop-shadow(0 10px 22px rgba(229,9,20,.35));
+}
+
+.kemon-login .kemon-wordmark strong{
+  display:block;
+  color:#f5f5f5;
+  font-size:clamp(38px,7vw,62px);
+  letter-spacing:.12em;
+  line-height:1.1;
+}
+
+.kemon-login .kemon-wordmark .kemon-develop{
+  display:block;
+  margin-top:5px;
+  color:#ed1c24;
+  font-size:clamp(18px,3vw,28px);
+  font-weight:800;
+  letter-spacing:.45em;
+}
+
+.kemon-login .kemon-wordmark small{
+  display:block;
+  margin-top:15px;
+  color:#c7c7cb;
+  font-size:12px;
+  letter-spacing:.22em;
+  font-weight:600;
+}
+
+.kemon-login .kemon-wordmark small+small{
+  margin-top:8px;
+  font-size:10px;
+  letter-spacing:.18em;
+}
+
+.kemon-login .kemon-wordmark small b{
+  color:#ed1c24;
+}
+
+/* LOGIN PANEL */
+.kemon-login-center{
+  width:100%;
+  max-width:830px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:0;
+}
+
+.login-card.kemon-login-card{
+  width:100%;
+  box-sizing:border-box;
+  padding:42px 46px;
+  background:linear-gradient(145deg,rgba(17,18,23,.97),rgba(8,9,13,.97));
+  border:1px solid rgba(229,9,20,.65);
+  border-radius:28px;
+  box-shadow:0 20px 60px #000b,0 0 28px rgba(229,9,20,.10);
+}
+
+/* LOGIN TITLE */
+.kemon-login-title{
+  display:flex;
+  align-items:center;
+  gap:22px;
+  margin-bottom:32px;
+}
+
+.kemon-lock{
+  width:82px;
+  height:82px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border:1px solid #ed1c24;
+  border-radius:20px;
+  color:#ed1c24;
+  font-size:36px;
+}
+
+.kemon-login-title h2{
+  margin:0;
+  color:#fff;
+  font-size:30px;
+  letter-spacing:.04em;
+}
+
+.kemon-login-title p{
+  margin:8px 0 0;
+  color:#a7a7ad;
+  font-size:16px;
+}
+
+/* INPUT */
+.kemon-login-card label{
+  display:block;
+  margin:20px 0 10px;
+  color:#d0d0d5;
+  font-size:16px;
+  font-weight:700;
+}
+
+.kemon-input-wrap{
+  min-height:76px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  padding:0 22px;
+  border:1px solid #383941;
+  border-radius:16px;
+  background:rgba(5,6,10,.85);
+  box-sizing:border-box;
+}
+
+.kemon-input-wrap:focus-within{
+  border-color:#ed1c24;
+  box-shadow:0 0 0 3px rgba(229,9,20,.12);
+}
+
+.kemon-input-wrap>span{
+  flex-shrink:0;
+  color:#85858d;
+  font-size:25px;
+}
+
+.kemon-login-card .kemon-input-wrap input{
+  width:100%;
+  min-width:0;
+  padding:18px 0;
+  border:0;
+  outline:none;
+  background:transparent;
+  color:#fff;
+  font-size:19px;
+  box-shadow:none;
+}
+
+.kemon-login-card .kemon-input-wrap input::placeholder{
+  color:#777780;
+}
+
+/* LOGIN BUTTON */
+.kemon-login-card .login-submit{
+  width:100%;
+  min-height:76px;
+  margin-top:32px;
+  border:1px solid #ff3038;
+  border-radius:16px;
+  background:linear-gradient(100deg,#c90012,#ff2029);
+  color:#fff;
+  font-size:23px;
+  font-weight:800;
+  letter-spacing:.12em;
+  box-shadow:0 8px 28px rgba(229,9,20,.25);
+}
+
+.kemon-login-card .login-submit:active{
+  transform:scale(.99);
+}
+
+/* LOGIN FOOTER */
+.kemon-login-foot{
+  margin-top:28px;
+  padding-top:22px;
+  border-top:1px solid rgba(255,255,255,.12);
+  color:#aaaab1;
+  text-align:center;
+  font-size:14px;
+}
+
+#loginMessage{
+  color:#fff;
+}
+
+/* FEATURE STRIP */
+.kemon-feature-strip{
+  width:100%;
+  max-width:850px;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin-top:48px;
+}
+
+.kemon-feature{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  min-width:0;
+  padding:8px;
+  border-right:1px solid rgba(255,255,255,.15);
+}
+
+.kemon-feature:last-child{
+  border-right:0;
+}
+
+.kemon-feature>span{
+  color:#85858d;
+  font-size:34px;
+}
+
+.kemon-feature b{
+  display:block;
+  color:#ed1c24;
+  font-size:14px;
+}
+
+.kemon-feature small{
+  display:block;
+  margin-top:4px;
+  color:#a5a5ad;
+  font-size:11px;
+  line-height:1.5;
+}
+
+/* COPYRIGHT */
+.kemon-copyright{
+  margin-top:38px;
+  color:#aaaab1;
+  font-size:14px;
+  text-align:center;
+}
+
+.kemon-copyright span{
+  color:#ed1c24;
+}
+
+/* TABLET */
+@media(max-width:900px){
+  .login-screen.kemon-login{
+    padding:35px 22px 24px;
+  }
+
+  .login-card.kemon-login-card{
+    padding:32px;
+  }
+
+  .kemon-feature-strip{
+    margin-top:35px;
+  }
+}
+
+/* MOBILE */
+@media(max-width:620px){
+  .login-screen.kemon-login{
+    min-height:100svh;
+    padding:28px 18px 24px;
+    background-position:center;
+    background-attachment:scroll;
+  }
+
+  .kemon-login .kemon-brand-lockup{
+    margin-bottom:28px;
+    gap:8px;
+  }
+
+  .kemon-login .kemon-logo-large{
+    width:95px;
+    max-width:30vw;
+  }
+
+  .kemon-login .kemon-wordmark strong{
+    font-size:36px;
+  }
+
+  .kemon-login .kemon-wordmark .kemon-develop{
+    font-size:18px;
+  }
+
+  .kemon-login .kemon-wordmark small{
+    margin-top:10px;
+    font-size:9px;
+    letter-spacing:.13em;
+  }
+
+  .kemon-login .kemon-wordmark small+small{
+    font-size:8px;
+  }
+
+  .login-card.kemon-login-card{
+    padding:25px 20px;
+    border-radius:22px;
+  }
+
+  .kemon-login-title{
+    gap:14px;
+    margin-bottom:22px;
+  }
+
+  .kemon-lock{
+    width:62px;
+    height:62px;
+    border-radius:16px;
+    font-size:28px;
+  }
+
+  .kemon-login-title h2{
+    font-size:23px;
+  }
+
+  .kemon-login-title p{
+    font-size:13px;
+  }
+
+  .kemon-login-card label{
+    font-size:14px;
+    margin-top:18px;
+  }
+
+  .kemon-input-wrap{
+    min-height:62px;
+    padding:0 15px;
+    gap:12px;
+  }
+
+  .kemon-input-wrap>span{
+    font-size:21px;
+  }
+
+  .kemon-login-card .kemon-input-wrap input{
+    font-size:16px;
+  }
+
+  .kemon-login-card .login-submit{
+    min-height:64px;
+    font-size:19px;
+    margin-top:25px;
+  }
+
+  .kemon-login-foot{
+    font-size:11px;
+    margin-top:22px;
+    padding-top:17px;
+  }
+
+  .kemon-feature-strip{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:15px 5px;
+    margin-top:30px;
+  }
+
+  .kemon-feature{
+    justify-content:flex-start;
+    padding:7px;
+    gap:9px;
+  }
+
+  .kemon-feature>span{
+    font-size:27px;
+  }
+
+  .kemon-feature b{
+    font-size:12px;
+  }
+
+  .kemon-feature small{
+    font-size:10px;
+  }
+
+  .kemon-copyright{
+    margin-top:28px;
+    font-size:11px;
+  }
+ }              
+
+/* KEMON LOGIN - COMPACT LAYOUT */
+.login-screen.kemon-login{
+  padding:24px 18px 16px;
+  gap:0;
+}
+
+.kemon-login .kemon-brand-lockup{
+  margin-bottom:24px;
+  gap:6px;
+}
+
+.kemon-login .kemon-logo-large{
+  width:105px;
+}
+
+.kemon-login .kemon-wordmark strong{
+  font-size:clamp(30px,5vw,44px);
+}
+
+.kemon-login .kemon-wordmark .kemon-develop{
+  font-size:17px;
+  margin-top:3px;
+}
+
+.kemon-login .kemon-wordmark small{
+  font-size:9px;
+  margin-top:8px;
+}
+
+.kemon-login-center{
+  max-width:690px;
+}
+
+.login-card.kemon-login-card{
+  padding:28px 32px;
+  border-radius:22px;
+}
+
+.kemon-login-title{
+  gap:14px;
+  margin-bottom:20px;
+}
+
+.kemon-lock{
+  width:58px;
+  height:58px;
+  font-size:27px;
+}
+
+.kemon-login-title h2{
+  font-size:23px;
+}
+
+.kemon-login-title p{
+  font-size:13px;
+}
+
+.kemon-login-card label{
+  margin:14px 0 7px;
+  font-size:14px;
+}
+
+.kemon-input-wrap{
+  min-height:58px;
+  padding:0 16px;
+}
+
+.kemon-input-wrap>span{
+  font-size:21px;
+}
+
+.kemon-login-card .kemon-input-wrap input{
+  padding:12px 0;
+  font-size:16px;
+}
+
+.kemon-login-card .login-submit{
+  min-height:60px;
+  margin-top:22px;
+  font-size:19px;
+}
+
+.kemon-login-foot{
+  margin-top:20px;
+  padding-top:15px;
+  font-size:12px;
+}
+
+.kemon-feature-strip{
+  max-width:720px;
+  margin-top:28px;
+  gap:6px;
+}
+
+.kemon-feature{
+  gap:8px;
+  padding:5px;
+}
+
+.kemon-feature>span{
+  font-size:27px;
+}
+
+.kemon-feature b{
+  font-size:12px;
+}
+
+.kemon-feature small{
+  font-size:10px;
+}
+
+.kemon-copyright{
+  margin-top:24px;
+  font-size:11px;
+}
+
+/* COMPACT MOBILE */
+@media(max-width:620px){
+  .login-screen.kemon-login{
+    padding:20px 16px 16px;
+  }
+
+  .kemon-login .kemon-brand-lockup{
+    margin-bottom:20px;
+  }
+
+  .kemon-login .kemon-logo-large{
+    width:78px;
+  }
+
+  .kemon-login .kemon-wordmark strong{
+    font-size:30px;
+  }
+
+  .kemon-login .kemon-wordmark .kemon-develop{
+    font-size:15px;
+  }
+
+  .kemon-login .kemon-wordmark small{
+    font-size:8px;
+    margin-top:7px;
+  }
+
+  .login-card.kemon-login-card{
+    padding:21px 17px;
+    border-radius:19px;
+  }
+
+  .kemon-login-title{
+    gap:12px;
+    margin-bottom:16px;
+  }
+
+  .kemon-lock{
+    width:49px;
+    height:49px;
+    font-size:23px;
+  }
+
+  .kemon-login-title h2{
+    font-size:19px;
+  }
+
+  .kemon-login-title p{
+    font-size:11px;
+  }
+
+  .kemon-login-card label{
+    margin-top:13px;
+    font-size:12px;
+  }
+
+  .kemon-input-wrap{
+    min-height:49px;
+    padding:0 12px;
+    gap:10px;
+  }
+
+  .kemon-input-wrap>span{
+    font-size:18px;
+  }
+
+  .kemon-login-card .kemon-input-wrap input{
+    font-size:14px;
+  }
+
+  .kemon-login-card .login-submit{
+    min-height:51px;
+    margin-top:19px;
+    font-size:16px;
+  }
+
+  .kemon-login-foot{
+    margin-top:16px;
+    padding-top:13px;
+    font-size:10px;
+  }
+
+  .kemon-feature-strip{
+    margin-top:23px;
+    gap:10px 3px;
+  }
+
+  .kemon-feature{
+    gap:7px;
+    padding:4px;
+  }
+
+  .kemon-feature>span{
+    font-size:23px;
+  }
+
+    .kemon-feature b{
+    font-size:11px;
+  }
+
+  .kemon-feature small{
+    font-size:9px;
+  }
+
+  .kemon-copyright{
+    margin-top:16px;
+    font-size:10px;
+  }
+}
+
+/* Later override: KEMON LOGIN REFRESH (source lines 6301-6356) */
+
+/* KEMON LOGIN REFRESH — cleaner, tighter, enterprise look */
+
+
+/* Later override: KEMON LOGIN REFRESH (source lines 6301-6356) */
+
+/* KEMON LOGIN REFRESH — cleaner, tighter, enterprise look */
+.login-screen.kemon-login{
+  padding:clamp(16px,3vh,28px) 18px 16px;
+  justify-content:center;
+}
+.kemon-login .kemon-brand-lockup{margin-bottom:18px;gap:5px}
+.kemon-login .kemon-logo-large{width:86px;max-width:24vw}
+.kemon-login .kemon-wordmark strong{font-size:clamp(29px,4.5vw,43px);letter-spacing:.14em}
+.kemon-login .kemon-wordmark .kemon-develop{font-size:15px;letter-spacing:.38em;margin-top:3px}
+.kemon-login .kemon-wordmark small{font-size:9px;letter-spacing:.15em;margin-top:7px}
+.kemon-login .kemon-wordmark small+small{font-size:8px;margin-top:5px}
+.kemon-login-center{max-width:520px}
+.login-card.kemon-login-card{padding:25px 30px;border-radius:20px;border-color:rgba(237,28,36,.48);box-shadow:0 20px 55px #000b,0 0 24px rgba(229,9,20,.08)}
+.kemon-login-title{gap:13px;margin-bottom:18px}
+.kemon-lock{width:54px;height:54px;border-radius:15px;font-size:25px;background:rgba(237,28,36,.08)}
+.kemon-login-title h2{font-size:clamp(20px,3vw,24px);letter-spacing:0}
+.kemon-login-title p{font-size:12px;line-height:1.5;margin-top:5px}
+.kemon-login-card label{font-size:13px;margin:13px 0 7px}
+.kemon-input-wrap{min-height:55px;padding:0 15px;gap:12px;border-radius:12px}
+.kemon-input-wrap>span{font-size:20px;color:#a0a0aa}
+.kemon-login-card .kemon-input-wrap input{font-size:16px;padding:12px 0}
+.kemon-login-card .kemon-password-toggle{color:#ed1c24;border:0;background:transparent;font-size:18px;padding:8px;min-width:34px;cursor:pointer}
+.kemon-login-card .kemon-password-toggle:focus-visible{outline:2px solid #ed1c24;outline-offset:2px;border-radius:7px}
+.kemon-login-card .login-submit{min-height:57px;margin-top:20px;border-radius:12px;font-size:16px;letter-spacing:.06em}
+.kemon-login-foot{margin-top:17px;padding-top:13px;font-size:11px}
+.kemon-feature-strip{max-width:570px;margin-top:18px;gap:4px}
+.kemon-feature{gap:7px;padding:5px;border-right-color:rgba(255,255,255,.09)}
+.kemon-feature>span{font-size:23px;color:#ed1c24}
+.kemon-feature b{font-size:11px;letter-spacing:.04em}
+.kemon-feature small{font-size:9px;line-height:1.35;color:#b5b5bd}
+.kemon-copyright{margin-top:15px;font-size:10px;color:#8d8d96}
+@media(max-width:620px){
+ .login-screen.kemon-login{padding:17px 15px 13px;justify-content:center}
+ .kemon-login .kemon-brand-lockup{margin-bottom:16px;gap:4px}
+ .kemon-login .kemon-logo-large{width:65px;max-width:24vw}
+ .kemon-login .kemon-wordmark strong{font-size:29px}
+ .kemon-login .kemon-wordmark .kemon-develop{font-size:14px}
+ .kemon-login .kemon-wordmark small{font-size:8px;letter-spacing:.11em}
+ .kemon-login .kemon-wordmark small+small{font-size:7px}
+ .login-card.kemon-login-card{padding:20px 17px;border-radius:18px}
+ .kemon-login-title{gap:11px;margin-bottom:14px}
+ .kemon-lock{width:47px;height:47px;font-size:22px;border-radius:13px}
+ .kemon-login-title h2{font-size:20px}
+ .kemon-login-title p{font-size:11px}
+ .kemon-login-card label{font-size:12px;margin:12px 0 6px}
+ .kemon-input-wrap{min-height:51px;padding:0 12px;gap:10px}
+ .kemon-login-card .kemon-input-wrap input{font-size:15px}
+ .kemon-login-card .login-submit{min-height:53px;font-size:14px;margin-top:18px}
+ .kemon-login-foot{font-size:10px;margin-top:14px;padding-top:12px}
+ .kemon-feature-strip{margin-top:14px;gap:4px}
+ .kemon-feature{gap:5px;padding:4px}
+ .kemon-feature>span{font-size:20px}
+ .kemon-feature b{font-size:10px}
+ .kemon-feature small{font-size:8px}
+ .kemon-copyright{margin-top:12px;font-size:9px}
+}
+
+
+/* Later override: cyan-teal palette and final branding (source lines 6361-6426) */
+
+/* KEMON Data Center palette: cool cyan + teal, keeping power-source and phase colors intact */
+.login-screen.kemon-login{--kemon-accent:#22d3ee;--kemon-accent2:#14b8a6;--kemon-glow:rgba(34,211,238,.18)}
+.kemon-login .kemon-develop,.kemon-login .kemon-feature>span,.kemon-login .kemon-feature b{color:#22d3ee!important}
+.kemon-login .kemon-login-card{border-color:#164e63!important;box-shadow:0 0 0 1px rgba(34,211,238,.05),0 18px 45px rgba(0,0,0,.24)!important}
+.kemon-login .kemon-lock{color:#22d3ee!important;border-color:#22d3ee!important}
+.kemon-login .kemon-lock:before,.kemon-login .kemon-lock:after{border-color:#22d3ee!important}
+.kemon-login .kemon-input-wrap:focus-within,.kemon-login input:focus{border-color:#22d3ee!important;box-shadow:0 0 0 2px rgba(34,211,238,.17),0 0 12px rgba(34,211,238,.12)!important}
+.kemon-login .kemon-password-toggle{color:#22d3ee!important}
+.kemon-login .login-submit{background:linear-gradient(110deg,#0891b2,#0d9488 58%,#14b8a6)!important;border-color:#22d3ee!important;box-shadow:0 7px 22px rgba(8,145,178,.22)!important}
+.kemon-login .login-submit:hover{filter:brightness(1.08)}
+.kemon-login:after{background:linear-gradient(135deg,transparent 0 16%,rgba(34,211,238,.16) 16.1% 16.3%,transparent 16.4%),linear-gradient(225deg,transparent 0 16%,rgba(20,184,166,.16) 16.1% 16.3%,transparent 16.4%),radial-gradient(circle at 5% 48%,#22d3ee 0 2px,transparent 3px),radial-gradient(circle at 95% 48%,#14b8a6 0 2px,transparent 3px)!important}
+.kemon-login .kemon-feature-strip{border-color:#164e63!important}
+.kemon-login .kemon-copyright span{color:#22d3ee!important}
+@media(prefers-reduced-motion:no-preference){.kemon-login .login-submit{transition:filter .2s,box-shadow .2s}.kemon-login .login-submit:hover{box-shadow:0 8px 28px rgba(34,211,238,.25)!important}}
+
+
+/* ===== KEMON LOGIN BRANDING: CLEAN ENTERPRISE DATA CENTER ===== */
+.login-screen.kemon-login{
+  padding-top:28px;
+}
+.kemon-login .kemon-brand-lockup{
+  gap:5px;
+  margin-bottom:22px;
+}
+.kemon-login .kemon-logo-large{
+  width:68px;
+  max-width:22vw;
+  filter:drop-shadow(0 4px 10px rgba(56,189,248,.16));
+}
+.kemon-login .kemon-wordmark strong{
+  font-size:clamp(30px,5vw,42px);
+  letter-spacing:.16em;
+  line-height:1.08;
+  color:#eaf4ff;
+}
+.kemon-login .kemon-wordmark .kemon-develop{
+  margin-top:4px;
+  color:#38bdf8;
+  font-size:13px;
+  letter-spacing:.32em;
+  font-weight:700;
+}
+.kemon-login .kemon-wordmark small{
+  margin-top:8px;
+  color:#91a8c0;
+  font-size:9px;
+  letter-spacing:.14em;
+  font-weight:500;
+}
+.kemon-login .kemon-wordmark small+small{
+  margin-top:4px;
+  font-size:8px;
+  letter-spacing:.12em;
+}
+.kemon-login .kemon-wordmark small b{
+  color:#38bdf8;
+}
+@media(max-width:620px){
+  .login-screen.kemon-login{padding-top:22px}
+  .kemon-login .kemon-brand-lockup{gap:4px;margin-bottom:20px}
+  .kemon-login .kemon-logo-large{width:52px;max-width:18vw}
+  .kemon-login .kemon-wordmark strong{font-size:29px;letter-spacing:.14em}
+  .kemon-login .kemon-wordmark .kemon-develop{font-size:11px;letter-spacing:.3em}
+  .kemon-login .kemon-wordmark small{font-size:8px;letter-spacing:.1em;margin-top:7px}
+  .kemon-login .kemon-wordmark small+small{font-size:7px;letter-spacing:.09em}
+}
+/* =====================================
+   KEMON SPLASH SCREEN
+   Original from index (10).html
+===================================== */
+
+#kemonSplashScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .55s ease, visibility .55s ease;
+}
+
+.kemon-splash-content {
+  width: min(88vw, 560px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  text-align: center;
+}
+
+#kemonSplashScreen img {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  height: auto;
+  object-fit: contain;
+}
+
+.kemon-loading-track {
   position: relative;
+  width: 148px;
+  height: 3px;
+  margin-top: 22px;
   overflow: hidden;
-  isolation: isolate;
-  padding: 28px 20px 18px;
-  background:
-    radial-gradient(ellipse at 50% 42%, rgba(13, 148, 136, .12), transparent 58%),
-    linear-gradient(145deg, #07111e, #0b1727 55%, #07111e);
-  color: #eaf4ff;
-  --kemon-accent: #22d3ee;
-  --kemon-accent2: #14b8a6;
-  --kemon-glow: rgba(34, 211, 238, .18);
+  border-radius: 10px;
+  background: #292929;
 }
 
-.login-screen.kemon-login::before {
-  content: "";
+.kemon-loading-track span {
   position: absolute;
-  inset: 0;
-  z-index: -1;
+  top: 0;
+  left: -42%;
+  width: 42%;
+  height: 100%;
+  border-radius: 10px;
+  background: #e5e7eb;
+  animation: kemonLoadingMove 1.25s ease-in-out infinite;
+}
+
+@keyframes kemonLoadingMove {
+  0% { left: -42%; }
+  100% { left: 100%; }
+}
+
+#kemonSplashScreen.kemon-splash-hide {
+  opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  background:
-    linear-gradient(rgba(34, 211, 238, .025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(34, 211, 238, .025) 1px, transparent 1px);
-  background-size: 42px 42px;
 }
 
-.login-screen.kemon-login::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 5% 48%, #22d3ee 0 2px, transparent 3px),
-    radial-gradient(circle at 95% 48%, #14b8a6 0 2px, transparent 3px);
-  opacity: .7;
-}
-
-/* LOGIN CONTAINER */
-
-.kemon-login-center {
-  width: 100%;
-  max-width: 520px;
-  margin: auto 0;
-}
-
-.login-card.kemon-login-card {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 100%;
-  padding: 25px 30px;
-  border-radius: 20px;
-  background: rgba(12, 23, 39, .96);
-  border: 1px solid #164e63;
-  box-shadow:
-    0 0 0 1px rgba(34, 211, 238, .05),
-    0 18px 45px rgba(0, 0, 0, .24);
-}
-
-/* LOGIN TITLE */
-
-.kemon-login-title {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  margin-bottom: 18px;
-}
-
-.kemon-login-title h2 {
-  margin: 0;
-  color: #eaf4ff;
-  font-size: clamp(20px, 3vw, 24px);
-  letter-spacing: 0;
-}
-
-.kemon-login-title p {
-  margin: 5px 0 0;
-  color: #91a8c0;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-/* LOGIN ICON */
-
-.kemon-login .kemon-lock {
-  width: 54px;
-  height: 54px;
-  flex: 0 0 54px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 15px;
-  color: #22d3ee;
-  background: rgba(34, 211, 238, .08);
-  border: 1px solid #164e63;
-  font-size: 25px;
-}
-
-/* INPUT */
-
-.kemon-login-card label {
-  display: block;
-  margin: 13px 0 7px;
-  color: #cbd5e1;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.kemon-input-wrap {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 55px;
-  padding: 0 15px;
-  border: 1px solid rgba(148, 163, 184, .2);
-  border-radius: 12px;
-  background: rgba(4, 12, 24, .75);
-  transition: border-color .2s, box-shadow .2s;
-}
-
-.kemon-input-wrap > span {
-  flex-shrink: 0;
-  color: #a0a0aa;
-  font-size: 20px;
-}
-
-.kemon-login .kemon-input-wrap:focus-within,
-.kemon-login input:focus {
-  border-color: #22d3ee !important;
-  box-shadow:
-    0 0 0 2px rgba(34, 211, 238, .17),
-    0 0 12px rgba(34, 211, 238, .12) !important;
-}
-
-.kemon-login-card .kemon-input-wrap input {
-  width: 100%;
-  min-width: 0;
-  padding: 12px 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: #eaf4ff;
-  font-size: 16px;
-}
-
-.kemon-login-card .kemon-input-wrap input::placeholder {
-  color: #718096;
-}
-
-/* PASSWORD TOGGLE */
-
-.kemon-login .kemon-password-toggle {
-  flex-shrink: 0;
-  min-width: 34px;
-  padding: 8px;
-  border: 0;
-  background: transparent;
-  color: #22d3ee !important;
-  font-size: 18px;
-  cursor: pointer;
-}
-
-.kemon-login .kemon-password-toggle:focus-visible {
-  outline: 2px solid #22d3ee;
-  outline-offset: 2px;
-  border-radius: 7px;
-}
-
-/* LOGIN BUTTON */
-
-.kemon-login .login-submit {
-  width: 100%;
-  min-height: 57px;
-  margin-top: 20px;
-  border: 1px solid #22d3ee;
-  border-radius: 12px;
-  background: linear-gradient(
-    110deg,
-    #0891b2,
-    #0d9488 58%,
-    #14b8a6
-  ) !important;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: .06em;
-  cursor: pointer;
-  box-shadow: 0 7px 22px rgba(8, 145, 178, .22);
-}
-
-.kemon-login .login-submit:hover {
-  filter: brightness(1.08);
-}
-
-/* LOGIN MESSAGE */
-
-.login-card #loginMessage {
-  min-height: 16px;
-  margin-top: 12px;
-  color: #fbbf24;
-  font-size: 12px;
-}
-
-/* LOGIN FOOTER */
-
-.kemon-login-foot {
-  margin-top: 17px;
-  padding-top: 13px;
-  border-top: 1px solid rgba(148, 163, 184, .14);
-  color: #91a8c0;
-  text-align: center;
-  font-size: 11px;
-}
-
-/* FEATURE STRIP */
-
-.kemon-login .kemon-feature-strip {
-  width: 100%;
-  max-width: 570px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  margin-top: 18px;
-  border: 1px solid #164e63;
-  border-radius: 12px;
-  background: rgba(12, 23, 39, .55);
-}
-
-.kemon-login .kemon-feature {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 5px;
-  border-right: 1px solid rgba(255, 255, 255, .09);
-}
-
-.kemon-login .kemon-feature:last-child {
-  border-right: 0;
-}
-
-.kemon-login .kemon-feature > span {
-  flex-shrink: 0;
-  color: #22d3ee !important;
-  font-size: 23px;
-}
-
-.kemon-login .kemon-feature b {
-  display: block;
-  color: #22d3ee !important;
-  font-size: 11px;
-  letter-spacing: .04em;
-}
-
-.kemon-login .kemon-feature small {
-  display: block;
-  margin-top: 4px;
-  color: #b5b5bd;
-  font-size: 9px;
-  line-height: 1.35;
-}
-
-/* COPYRIGHT */
-
-.kemon-login .kemon-copyright {
-  margin-top: 15px;
-  color: #8d8d96;
-  text-align: center;
-  font-size: 10px;
-}
-
-.kemon-login .kemon-copyright span {
-  color: #22d3ee !important;
-  font-weight: 700;
-}
-
-/* MOBILE RESPONSIVE */
-
-@media (max-width: 620px) {
-  .login-screen.kemon-login {
-    padding: 17px 15px 13px;
-    justify-content: center;
+@media (prefers-reduced-motion: reduce) {
+  #kemonSplashScreen {
+    transition: none;
   }
 
-  .login-card.kemon-login-card {
-    padding: 20px 17px;
-    border-radius: 18px;
-  }
-
-  .kemon-login-title {
-    gap: 11px;
-    margin-bottom: 14px;
-  }
-
-  .kemon-login .kemon-lock {
-    width: 47px;
-    height: 47px;
-    flex-basis: 47px;
-    font-size: 22px;
-    border-radius: 13px;
-  }
-
-  .kemon-login-title h2 {
-    font-size: 20px;
-  }
-
-  .kemon-login-title p {
-    font-size: 11px;
-  }
-
-  .kemon-login-card label {
-    font-size: 12px;
-    margin: 12px 0 6px;
-  }
-
-  .kemon-input-wrap {
-    min-height: 51px;
-    padding: 0 12px;
-    gap: 10px;
-  }
-
-  .kemon-login-card .kemon-input-wrap input {
-    font-size: 15px;
-  }
-
-  .kemon-login .login-submit {
-    min-height: 53px;
-    font-size: 14px;
-    margin-top: 18px;
-  }
-
-  .kemon-login-foot {
-    font-size: 10px;
-    margin-top: 14px;
-    padding-top: 12px;
-  }
-
-  .kemon-login .kemon-feature-strip {
-    margin-top: 14px;
-    gap: 4px;
-  }
-
-  .kemon-login .kemon-feature {
-    gap: 5px;
-    padding: 4px;
-  }
-
-  .kemon-login .kemon-feature > span {
-    font-size: 20px;
-  }
-
-  .kemon-login .kemon-feature b {
-    font-size: 10px;
-  }
-
-  .kemon-login .kemon-feature small {
-    font-size: 8px;
-  }
-
-  .kemon-login .kemon-copyright {
-    margin-top: 12px;
-    font-size: 9px;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .kemon-login .login-submit {
-    transition: filter .2s, box-shadow .2s;
-  }
-
-  .kemon-login .login-submit:hover {
-    box-shadow: 0 8px 28px rgba(34, 211, 238, .25);
+  .kemon-loading-track span {
+    animation: none;
+    left: 0;
+    width: 100%;
   }
 }

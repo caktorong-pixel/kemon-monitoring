@@ -6,8 +6,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>vite-app</title>
   </head>
-  <body>
-    <div id="app"></div>
+<body>
+
+  <div id="kemonSplashScreen" aria-label="Kemon Monitoring sedang memuat">
+    <div class="kemon-splash-content">
+      <img src="/assets/kemon-splash-logo.png" alt="Kemon Monitoring">
+
+      <div class="kemon-loading-track" role="progressbar" aria-label="Memuat aplikasi">
+        <span></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
