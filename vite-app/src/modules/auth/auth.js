@@ -3,7 +3,7 @@ import { renderLoginView } from './login-view.js';
 import {
   auth,
   signInWithEmailAndPassword
-} from '../../services/firebase/firebase-sync.js';
+} from '../../services/firebase/firebase-auth.js';
 
 export function initAuth(container) {
   renderLoginView(container);
